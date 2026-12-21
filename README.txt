@@ -1,31 +1,23 @@
-CAG WEBSITE - REPLACEMENT FILES
+COUNSELOR AWAH GROUP (CAG) - WEBSITE CONTENT EXPANSION
 
-This package is for the existing Cloudflare Pages project cag-global.
-It uses the same flat root-file layout as the current GitHub repository.
+This package expands the existing CAG website with:
+- CALS: seven academic departments, an initial course catalogue, a featured free leadership course, a 17-lesson pathway, proposed assessments and certificate information.
+- CARE: real-estate service descriptions and property enquiry pathway. It does not invent or advertise unverified properties.
+- CALF: community empowerment programme descriptions, volunteer enquiry pathway and accurate organisational-status wording.
+- Clear notices explaining which online academy features are still being implemented.
 
-FILES TO REPLACE IN YOUR EXISTING GITHUB REPOSITORY:
-- index.html
-- package.json
-- main.jsx
-- style.css
-- supabase.js
+HOW TO PUBLISH
+1. Extract this ZIP on your phone or computer.
+2. Open the existing GitHub repository: https://github.com/calsglobal1/Cag-global-
+3. Open the main branch, choose Add file > Upload files.
+4. Upload and replace these five files at the repository root: index.html, main.jsx, style.css, supabase.js, package.json.
+5. Commit the changes to main.
+6. Cloudflare Pages should automatically deploy. Wait for Success, then visit https://cag-global.pages.dev.
 
-IMPORTANT:
-1. Keep these five files together in the repository root (not inside a folder).
-2. Keep Cloudflare build command: npm run build
-3. Keep Cloudflare build output directory: dist
-4. Keep Framework preset: None
-5. Cloudflare environment variable names must be exactly:
-   VITE_SUPABASE_URL
-   VITE_SUPABASE_ANON_KEY
-6. VITE_SUPABASE_URL value should be your Supabase project URL.
-7. VITE_SUPABASE_ANON_KEY value should be your Supabase publishable key.
-8. Never put a Supabase service-role key or secret key in website code.
-
-This version is designed not to crash the entire public website if the
-Supabase environment variables are missing. The public pages can still load;
-the student portal and database-backed contact form will show a clear message
-until Supabase is configured.
-
-After replacing and committing the files, Cloudflare Pages should deploy
-automatically. Test the public site first, then test student login.
+IMPORTANT
+- Keep the files at the repository root, not inside a new folder.
+- Do not upload the ZIP itself as the website source.
+- Do not delete the repository or change Cloudflare build settings.
+- This update publishes information and catalogue pages. It does NOT yet implement the complete LMS: course lesson delivery, exams, payment verification, automatic certificates, admin dashboard, or full translations still require backend development and testing.
+- Course durations and free/paid classifications are proposed catalogue details and can be changed before enrolment opens.
+- CARE property listings will only be added after details are verified. CALF is not represented as a registered charity or government-endorsed organisation.

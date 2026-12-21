@@ -22,6 +22,62 @@ const arms = [
     icon: HeartHandshake }
 ];
 
+
+const departments = [
+  { name: "Leadership & Management", courses: [
+    ["Foundations of Transformational Leadership", "Free", "2 weeks", "Understand leadership, self-leadership, integrity, vision and positive influence."],
+    ["Leadership and Personal Effectiveness", "Paid", "3 weeks", "Build discipline, productivity, personal accountability and leadership confidence."],
+    ["Team Building and Management", "Paid", "3 weeks", "Learn delegation, motivation, team culture and performance management."],
+    ["Strategic Thinking and Decision Making", "Paid", "2 weeks", "Use practical frameworks to analyse problems and make responsible decisions."],
+    ["Emotional Intelligence in Leadership", "Paid", "2 weeks", "Develop self-awareness, empathy and relationship skills."],
+    ["Conflict Resolution and Negotiation", "Paid", "3 weeks", "Manage disagreements constructively and negotiate with integrity."]
+  ]},
+  { name: "Public Speaking & Communication", courses: [
+    ["Public Speaking Fundamentals", "Paid", "3 weeks", "Plan, structure and deliver clear, confident presentations."],
+    ["Overcoming Stage Fright", "Paid", "2 weeks", "Manage speaking anxiety through preparation and practice."],
+    ["Voice, Articulation and Body Language", "Paid", "2 weeks", "Use vocal variety, clear speech and purposeful non-verbal communication."],
+    ["Storytelling, Persuasion and Audience Engagement", "Paid", "3 weeks", "Use stories and ethical persuasion to connect with audiences."]
+  ]},
+  { name: "Entrepreneurship & Business Development", courses: [
+    ["Entrepreneurship Foundations", "Paid", "3 weeks", "Identify opportunities and understand the foundations of starting a business."],
+    ["Business Model and Business Planning", "Paid", "3 weeks", "Develop a practical business model, plan and basic financial assumptions."],
+    ["Small Business Operations", "Paid", "3 weeks", "Understand customer service, record keeping and daily operations."],
+    ["Innovation and Opportunity Identification", "Paid", "2 weeks", "Turn community needs and ideas into testable opportunities."]
+  ]},
+  { name: "Sales & Marketing", courses: [
+    ["Sales Skills and Customer Relations", "Paid", "3 weeks", "Understand customer needs, ethical selling and follow-up."],
+    ["Digital Marketing Fundamentals", "Paid", "3 weeks", "Learn content, audience targeting and basic campaign planning."],
+    ["Personal Branding and Professional Presence", "Paid", "2 weeks", "Build a consistent and credible professional identity."],
+    ["Negotiation and Client Management", "Paid", "2 weeks", "Prepare for negotiations and maintain productive client relationships."]
+  ]},
+  { name: "Digital & Technology Skills", courses: [
+    ["Computer and Internet Literacy", "Paid", "2 weeks", "Build confidence with devices, files, email and safe internet use."],
+    ["Graphic Design Fundamentals", "Paid", "4 weeks", "Learn visual communication and create simple digital designs."],
+    ["Video Editing and Content Creation", "Paid", "4 weeks", "Plan, edit and publish clear short-form video content."],
+    ["Productivity Tools for Work and Study", "Paid", "2 weeks", "Use documents, spreadsheets and presentations effectively."]
+  ]},
+  { name: "Personal Development & Purpose", courses: [
+    ["Purpose Discovery and Personal Vision", "Paid", "2 weeks", "Reflect on values, strengths and meaningful goals."],
+    ["Goal Setting and Self-Discipline", "Paid", "2 weeks", "Create realistic goals and consistent action routines."],
+    ["Confidence and Personal Effectiveness", "Paid", "2 weeks", "Strengthen confidence, resilience and responsible habits."],
+    ["Time Management and Productivity", "Paid", "2 weeks", "Prioritise tasks and manage time more intentionally."]
+  ]},
+  { name: "Financial Education", courses: [
+    ["Personal Financial Literacy", "Paid", "3 weeks", "Understand budgeting, saving, spending and financial goals."],
+    ["Money Management and Budgeting", "Paid", "2 weeks", "Build a workable budget and track everyday finances."],
+    ["Introduction to Business Finance", "Paid", "3 weeks", "Understand revenue, costs, cash flow and basic business records."]
+  ]}
+].map((department, di) => ({ ...department, id: di + 1, courses: department.courses.map((c, ci) => ({ id: `${di+1}-${ci+1}`, title:c[0], feeType:c[1], duration:c[2], summary:c[3], department:department.name, modules: ["Introduction and learning objectives", "Core concepts and practical examples", "Applied activity or case study", "Review, assessment and next steps"] }) ) }));
+
+const flagshipLessons = [
+  "What Is Leadership?", "Leadership Versus Management", "Different Styles of Leadership",
+  "Self-Leadership and Personal Responsibility", "Understanding Your Strengths and Development Areas", "Discipline, Integrity and Character",
+  "Understanding Transformational Leadership", "Leading Through Vision and Purpose", "Inspiring and Empowering Others",
+  "Effective Communication", "Building Trust and Relationships", "Leading by Example",
+  "Decision Making and Problem Solving", "Handling Challenges and Conflicts", "Becoming an Agent of Positive Change",
+  "Developing Your Personal Leadership Vision", "Creating Your Leadership Development Plan"
+];
+
 function App() {
   const [page, setPage] = useState("Home");
   const [session, setSession] = useState(null);
@@ -30,6 +86,7 @@ function App() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [courses, setCourses] = useState([]);
+  const [selectedCourse, setSelectedCourse] = useState(null);
   const [enrolments, setEnrolments] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -71,8 +128,9 @@ function App() {
       }).catch(() => {});
   }, [session]);
 
-  const go = (nextPage) => {
+  const go = (nextPage, course = null) => {
     setPage(nextPage);
+    if (course) setSelectedCourse(course);
     setMessage("");
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -193,17 +251,66 @@ function App() {
         <h2 className="arm-slogan">{currentArm.slogan}</h2>
         {page === "CALS" ? <>
           <div className="portal-callout"><GraduationCap size={34} /><div><h3>CALS Global Online Academy</h3>
-            <p>Learn at your pace and develop practical skills for personal and professional growth.</p></div>
+            <p>Free and paid learning programmes designed to develop capable, confident and responsible people.</p></div>
             <button onClick={() => go(session ? "Dashboard" : "Student Login")}>Student Portal</button></div>
-          <h2>Available Courses</h2>
-          {courses.length ? courses.map((course) => <article className="course" key={course.id}>
-            <div><b>{course.title}</b><p>{course.summary}</p></div>
-            <button onClick={() => enrol(course.id)}>Enrol</button>
-          </article>) : <p className="muted">Course listings will appear here when published by the academy administrator.</p>}
-        </> : <div className="arm-detail"><p>{page === "CARE"
-          ? "For property information, real-estate enquiries and opportunities, contact our team."
-          : "Our foundation arm is being developed around youth empowerment, education support, mentorship and community development."}</p>
-          <button onClick={() => go("Contact")}>Make an enquiry</button></div>}
+          <div className="notice"><b>How learning works:</b> Learners can explore the course catalogue. Free-course access and paid-course enrolment will be activated as the student platform and payment verification workflow are completed. Certificates are intended for learners who complete the required lessons and pass the course assessment.</div>
+          <h2>Academic Departments & Course Catalogue</h2>
+          <p className="muted">The catalogue below is the initial programme offering. Course duration and fee classification are proposed and may be adjusted before enrolment opens.</p>
+          {departments.map((dept) => <div className="department" key={dept.id}>
+            <h3>{String(dept.id).padStart(2,"0")} · {dept.name}</h3>
+            <div className="course-grid">{dept.courses.map((course) => <article className="course-card" key={course.id}>
+              <span className={course.feeType === "Free" ? "badge free" : "badge paid"}>{course.feeType}</span>
+              <h4>{course.title}</h4><p>{course.summary}</p>
+              <small>{course.duration} · {course.department}</small>
+              <button className="text-button" onClick={() => go("Course Details", course)}>View course <ChevronRight size={16}/></button>
+            </article>)}</div>
+          </div>)}
+          <h2>Featured Free Course</h2>
+          <article className="featured-course"><span className="badge free">FREE · 2 WEEKS</span><h3>Foundations of Transformational Leadership</h3>
+            <p>An introductory programme covering leadership principles, personal responsibility, integrity, vision, influence and practical leadership development.</p>
+            <b>Learning pathway: 17 lessons · practical activities · module quizzes · final assessment · personal leadership project.</b>
+            <h4>Course lessons</h4><ol className="lesson-list">{flagshipLessons.map((lesson, i) => <li key={lesson}>Lesson {i+1}: {lesson}</li>)}</ol>
+            <p><b>Assessment plan:</b> Module quizzes (20%), practical assignments (20%), final examination (40%) and personal leadership project (20%). Proposed pass mark: 70%.</p>
+            <p className="muted">Certificate: Certificate in Foundations of Transformational Leadership, issued after successful completion and verification by the academy.</p>
+          </article>
+        </> : page === "CARE" ? <>
+          <div className="section-heading"><label>PROPERTY & REAL ESTATE SERVICES</label><h2>Property solutions and real-estate support</h2><p>CARE is being developed to connect clients with property information and real-estate services. Availability, ownership and transaction details must be verified before any commitment.</p></div>
+          <div className="service-grid">{[
+            ["Property Sales", "Enquiries and support for people interested in buying residential or commercial property."],
+            ["House & Apartment Rentals", "Rental enquiries and assistance identifying suitable accommodation."],
+            ["Land Sales & Acquisition", "Initial enquiries relating to land opportunities, subject to title and legal due diligence."],
+            ["Property Management", "Enquiries about property oversight, tenant coordination and maintenance support."],
+            ["Real Estate Investment", "General information and discussions about property investment considerations and risks."],
+            ["Property Marketing", "A channel for owners and authorised representatives to enquire about listing properties."]
+          ].map(([title,desc]) => <article className="service-card" key={title}><Building2/><h3>{title}</h3><p>{desc}</p></article>)}</div>
+          <div className="notice"><b>Property listings:</b> Verified property listings will be published here as they become available. No property is currently being advertised as available through this page. CARE does not guarantee title, returns or transaction outcomes; independent legal and ownership checks are essential.</div>
+          <div className="arm-detail"><h3>Looking to buy, rent, sell or manage a property?</h3><p>Send an enquiry with the location, property type and service you need.</p><button onClick={() => go("Contact")}>Make a property enquiry</button></div>
+        </> : <>
+          <div className="section-heading"><label>COMMUNITY EMPOWERMENT & SOCIAL IMPACT</label><h2>Building stronger communities through opportunity</h2><p>CALF focuses on initiatives that support learning, leadership, youth development and practical community progress.</p></div>
+          <div className="service-grid">{[
+            ["Youth Empowerment", "Leadership, life skills and personal development activities that help young people prepare for positive participation in society."],
+            ["Education Support", "Initiatives that encourage access to learning resources, educational guidance and scholarship information when available."],
+            ["Community Outreach", "Community-focused activities shaped by local needs, consultation and responsible delivery."],
+            ["Mentorship & Guidance", "Opportunities for learners and young people to connect with mentors and positive role models."],
+            ["Leadership Awareness", "Workshops and campaigns promoting integrity, service, responsibility and constructive citizenship."],
+            ["Volunteer Engagement", "A pathway for people who wish to contribute time, skills or professional support to approved initiatives."]
+          ].map(([title,desc]) => <article className="service-card" key={title}><HeartHandshake/><h3>{title}</h3><p>{desc}</p></article>)}</div>
+          <h2>Our programme approach</h2><ol className="approach-list"><li>Identify a community need and consult relevant stakeholders.</li><li>Define objectives, beneficiaries, resources and safeguarding measures.</li><li>Deliver activities responsibly with suitable partners and permissions.</li><li>Document outcomes and share transparent project updates.</li></ol>
+          <div className="notice"><b>Projects and donations:</b> Specific projects, fundraising channels and donation options will be published only when formally approved and operational. CALF is part of a founder-established initiative and is not presented as a registered charity or government-endorsed organisation.</div>
+          <div className="arm-detail"><h3>Volunteer or propose a community initiative</h3><p>Tell us about your skills, interests or community idea.</p><button onClick={() => go("Contact")}>Contact CALF</button></div>
+        </>}
+      </section>}
+
+      {page === "Course Details" && selectedCourse && <section className="wrap inner-page">
+        <label>CALS GLOBAL ONLINE ACADEMY / COURSE DETAILS</label><h1>{selectedCourse.title}</h1>
+        <p className="lead dark">{selectedCourse.summary}</p>
+        <div className="course-meta"><span className={selectedCourse.feeType === "Free" ? "badge free" : "badge paid"}>{selectedCourse.feeType}</span><span>{selectedCourse.duration}</span><span>{selectedCourse.department}</span></div>
+        <h2>What you will learn</h2><p>Build practical knowledge through guided lessons, examples, reflection and activities. The course is designed to connect learning with real-life situations and responsible action.</p>
+        <h2>Learning modules</h2><ol className="approach-list">{selectedCourse.modules.map((m) => <li key={m}>{m}</li>)}</ol>
+        {selectedCourse.title === "Foundations of Transformational Leadership" && <><h2>Detailed lesson pathway</h2><ol className="lesson-list">{flagshipLessons.map((lesson,i)=><li key={lesson}>Lesson {i+1}: {lesson}</li>)}</ol></>}
+        <h2>Assessment and certificate</h2><p>Assessment may include quizzes, practical assignments, a final examination and a course project, as specified in the course learning area. Certificates are issued only after course requirements and passing criteria have been met and verified.</p>
+        <div className="notice">Course enrolment, lessons, examinations, payment processing and automatic certificate issuance are being implemented in stages. This page is the published course catalogue, not confirmation that online enrolment or payment is active.</div>
+        <button onClick={() => go("Student Login")}>Go to Student Portal</button> <button className="secondary" onClick={() => go("CALS")}>Back to CALS</button>
       </section>}
 
       {page === "Student Login" && <section className="auth">
