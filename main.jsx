@@ -81,6 +81,7 @@ const flagshipLessons = [
 function App() {
   const [page, setPage] = useState("Home");
   const [session, setSession] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -104,6 +105,15 @@ function App() {
       data.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) { setProfile(null); return; }
+    let active = true;
+    supabase.from("profiles").select("full_name,role").eq("id", session.user.id).maybeSingle()
+      .then(({ data }) => { if (active) setProfile(data || null); })
+      .catch(() => { if (active) setProfile(null); });
+    return () => { active = false; };
+  }, [session]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -208,6 +218,7 @@ function App() {
           <button className="cta" onClick={() => go(session ? "Dashboard" : "Student Login")}>
             {session ? "Dashboard" : "Student Login"}
           </button>
+          {profile?.role === "admin" && <button className="cta" onClick={() => go("Administration")}>Administration</button>}
         </nav>
       </header>
 
@@ -329,6 +340,8 @@ function App() {
         {message && <p className="message">{message}</p>}
       </section>}
 
+      {page === "Administration" && <AdminPanel session={session} profile={profile} />}
+
       {page === "Dashboard" && <section className="wrap inner-page">
         <label>CALS STUDENT PORTAL</label><h1>My Learning Dashboard</h1>
         {!session ? <button onClick={() => go("Student Login")}>Sign in first</button> : <>
@@ -370,6 +383,65 @@ function App() {
       </footer>
     </>
   );
+}
+
+
+function AdminPanel({ session, profile }) {
+  const [tab, setTab] = useState("Overview");
+  const [courses, setCourses] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [notice, setNotice] = useState("");
+  const [title, setTitle] = useState("");
+  const [summary, setSummary] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function refresh() {
+    if (!supabase) return;
+    const [c,p,m] = await Promise.all([
+      supabase.from("courses").select("*").order("created_at",{ascending:false}),
+      supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
+      supabase.from("contact_messages").select("*").order("created_at",{ascending:false})
+    ]);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]);
+    if ([c.error,p.error,m.error].some(Boolean)) setNotice("Some records could not load. Check administrator access policies in Supabase.");
+  }
+  useEffect(()=>{refresh();},[]);
+  async function addCourse(e) {
+    e.preventDefault(); if(!title.trim()) return;
+    setBusy(true); setNotice("");
+    const {error}=await supabase.from("courses").insert({title:title.trim(),summary:summary.trim(),category:"CALS",published:true});
+    setBusy(false); setNotice(error?error.message:"Course added and published.");
+    if(!error){setTitle("");setSummary("");refresh();}
+  }
+  async function reviewPayment(id,status) {
+    setBusy(true);setNotice("");
+    const {error}=await supabase.from("payment_submissions").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
+    setBusy(false);setNotice(error?error.message:"Payment marked "+status+".");
+    if(!error)refresh();
+  }
+  if(!session||profile?.role!=="admin") return <section className="wrap inner-page"><h1>Administrator access required</h1><p>This area is restricted to authorised CAG administrators.</p></section>;
+  return <section className="wrap inner-page">
+    <label>CAG MANAGEMENT</label><h1>Administration Dashboard</h1>
+    <p>Welcome, {profile.full_name||session.user.email}. Manage core website records here.</p>
+    <div className="admin-tabs">{["Overview","Courses","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}</button>)}</div>
+    {notice&&<p className="notice">{notice}</p>}
+    {tab==="Overview"&&<div className="cards">
+      <article className="card"><h3>Courses</h3><strong>{courses.length}</strong><p>Course records</p></article>
+      <article className="card"><h3>Payments</h3><strong>{payments.length}</strong><p>Payment submissions</p></article>
+      <article className="card"><h3>Messages</h3><strong>{messages.length}</strong><p>Contact messages</p></article>
+    </div>}
+    {tab==="Courses"&&<><h2>Add a course</h2><form className="admin-form" onSubmit={addCourse}>
+      <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Course title" required/>
+      <textarea value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Short course description"/>
+      <button className="cta" disabled={busy}>Publish course</button>
+    </form><h2>Existing courses</h2>{courses.map(c=><div className="admin-row" key={c.id}><b>{c.title}</b><span>{c.published?"Published":"Draft"}</span></div>)}</>}
+    {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
+      <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small></div>
+      {p.status==="pending"&&<div className="admin-actions"><button onClick={()=>reviewPayment(p.id,"approved")} disabled={busy}>Approve</button><button onClick={()=>reviewPayment(p.id,"rejected")} disabled={busy}>Reject</button></div>}
+    </div>):<p>No payment submissions found.</p>)}
+    {tab==="Messages"&&(messages.length?messages.map(m=><div className="admin-row" key={m.id}><div><b>{m.subject||"Website enquiry"}</b><p>{m.name} · {m.email}</p><p>{m.message}</p></div></div>):<p>No contact messages found.</p>)}
+    <button className="secondary" onClick={refresh}>Refresh records</button>
+  </section>;
 }
 
 function Arm({ arm, go }) {
