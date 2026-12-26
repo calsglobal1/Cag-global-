@@ -415,7 +415,12 @@ function AdminPanel({ session, profile }) {
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false})
     ]);
     setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]);
-    if ([c.error,p.error,m.error].some(Boolean)) setNotice("Some records could not load. Check administrator access policies in Supabase.");
+    const errors = [
+      c.error && "Courses: " + c.error.message,
+      p.error && "Payments: " + p.error.message,
+      m.error && "Messages: " + m.error.message
+    ].filter(Boolean);
+    setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
   }
   useEffect(()=>{refresh();},[]);
   async function addCourse(e) {
