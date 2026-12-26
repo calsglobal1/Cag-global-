@@ -88,6 +88,11 @@ function App() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [courses, setCourses] = useState([]);
+  const [lessons, setLessons] = useState([]);
+  const [selectedCourse, setSelectedCourse] = useState("");
+  const [lessonTitle, setLessonTitle] = useState("");
+  const [lessonContent, setLessonContent] = useState("");
+  const [lessonVideo, setLessonVideo] = useState("");
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [enrolments, setEnrolments] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -415,10 +420,13 @@ function AdminPanel({ session, profile }) {
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false})
     ]);
     setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]);
+    const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
+    setLessons(l.data||[]);
     const errors = [
       c.error && "Courses: " + c.error.message,
       p.error && "Payments: " + p.error.message,
-      m.error && "Messages: " + m.error.message
+      m.error && "Messages: " + m.error.message,
+      l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
   }
@@ -429,6 +437,30 @@ function AdminPanel({ session, profile }) {
     const {error}=await supabase.from("courses").insert({title:title.trim(),summary:summary.trim(),category:"CALS",published:true});
     setBusy(false); setNotice(error?error.message:"Course added and published.");
     if(!error){setTitle("");setSummary("");refresh();}
+  }
+  async function addLesson(e) {
+    e.preventDefault();
+    if (!selectedCourse || !lessonTitle.trim()) { setNotice("Choose a course and enter a lesson title."); return; }
+    setBusy(true); setNotice("");
+    const nextPosition = lessons.filter(x => x.course_id === selectedCourse).length + 1;
+    const { error } = await supabase.from("lessons").insert({
+      course_id: selectedCourse,
+      title: lessonTitle.trim(),
+      content: lessonContent.trim(),
+      video_url: lessonVideo.trim() || null,
+      position: nextPosition
+    });
+    setBusy(false);
+    setNotice(error ? error.message : "Lesson added successfully.");
+    if (!error) { setLessonTitle(""); setLessonContent(""); setLessonVideo(""); await refresh(); }
+  }
+  async function deleteLesson(id) {
+    if (!window.confirm("Delete this lesson? This cannot be undone.")) return;
+    setBusy(true);
+    const { error } = await supabase.from("lessons").delete().eq("id", id);
+    setBusy(false);
+    setNotice(error ? error.message : "Lesson deleted.");
+    if (!error) await refresh();
   }
   async function reviewPayment(id,status) {
     setBusy(true);setNotice("");
@@ -451,7 +483,25 @@ function AdminPanel({ session, profile }) {
       <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Course title" required/>
       <textarea value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Short course description"/>
       <button className="cta" disabled={busy}>Publish course</button>
-    </form><h2>Existing courses</h2>{courses.map(c=><div className="admin-row" key={c.id}><b>{c.title}</b><span>{c.published?"Published":"Draft"}</span></div>)}</>}
+    </form><h2>Existing courses</h2>{courses.map(c=><div className="admin-row" key={c.id}><b>{c.title}</b><span>{c.published?"Published":"Draft"}</span></div>)}
+    <h2>Lesson management</h2>
+    <p>Select a course, then add its lessons in teaching order.</p>
+    <form className="admin-form" onSubmit={addLesson}>
+      <select value={selectedCourse} onChange={e=>setSelectedCourse(e.target.value)} required>
+        <option value="">Choose a course</option>
+        {courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}
+      </select>
+      <input value={lessonTitle} onChange={e=>setLessonTitle(e.target.value)} placeholder="Lesson title" required/>
+      <textarea value={lessonContent} onChange={e=>setLessonContent(e.target.value)} placeholder="Lesson content or learning notes" rows="5"/>
+      <input value={lessonVideo} onChange={e=>setLessonVideo(e.target.value)} placeholder="Optional video URL (https://...)"/>
+      <button className="cta" disabled={busy || !selectedCourse}>Add lesson</button>
+    </form>
+    <h2>Existing lessons</h2>
+    {lessons.filter(x=>!selectedCourse || x.course_id===selectedCourse).length ? lessons.filter(x=>!selectedCourse || x.course_id===selectedCourse).map(lesson=><div className="admin-row" key={lesson.id}>
+      <div><b>{lesson.position}. {lesson.title}</b><p>{courses.find(x=>x.id===lesson.course_id)?.title || "Course"}</p></div>
+      <button className="secondary" disabled={busy} onClick={()=>deleteLesson(lesson.id)}>Delete</button>
+    </div>) : <p>No lessons added yet.</p>}
+    </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
       <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small></div>
       {p.status==="pending"&&<div className="admin-actions"><button onClick={()=>reviewPayment(p.id,"approved")} disabled={busy}>Approve</button><button onClick={()=>reviewPayment(p.id,"rejected")} disabled={busy}>Reject</button></div>}
