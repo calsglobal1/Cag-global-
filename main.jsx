@@ -88,11 +88,6 @@ function App() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [courses, setCourses] = useState([]);
-  const [lessons, setLessons] = useState([]);
-  const [selectedCourse, setSelectedCourse] = useState("");
-  const [lessonTitle, setLessonTitle] = useState("");
-  const [lessonContent, setLessonContent] = useState("");
-  const [lessonVideo, setLessonVideo] = useState("");
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [enrolments, setEnrolments] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -406,6 +401,11 @@ function App() {
 function AdminPanel({ session, profile }) {
   const [tab, setTab] = useState("Overview");
   const [courses, setCourses] = useState([]);
+  const [lessons, setLessons] = useState([]);
+  const [selectedCourse, setSelectedCourse] = useState("");
+  const [lessonTitle, setLessonTitle] = useState("");
+  const [lessonContent, setLessonContent] = useState("");
+  const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
