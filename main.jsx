@@ -82,6 +82,7 @@ function App() {
   const [page, setPage] = useState("Home");
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -107,11 +108,16 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!supabase || !session?.user?.id) { setProfile(null); return; }
+    if (!supabase || !session?.user?.id) { setProfile(null); setIsAdmin(false); return; }
     let active = true;
-    supabase.from("profiles").select("full_name,role").eq("id", session.user.id).maybeSingle()
-      .then(({ data }) => { if (active) setProfile(data || null); })
-      .catch(() => { if (active) setProfile(null); });
+    async function checkAdmin() {
+      const { data, error } = await supabase.from("profiles").select("full_name,role").eq("id", session.user.id).maybeSingle();
+      if (!active) return;
+      setProfile(data || null);
+      setIsAdmin(data?.role === "admin");
+      if (error) console.error("Profile role lookup failed:", error);
+    }
+    checkAdmin().catch(error => console.error("Profile lookup failed:", error));
     return () => { active = false; };
   }, [session]);
 
@@ -218,7 +224,7 @@ function App() {
           <button className="cta" onClick={() => go(session ? "Dashboard" : "Student Login")}>
             {session ? "Dashboard" : "Student Login"}
           </button>
-          {profile?.role === "admin" && <button className="cta" onClick={() => go("Administration")}>Administration</button>}
+          {isAdmin && <button className="cta" onClick={() => go("Administration")}>Administration</button>}
         </nav>
       </header>
 
@@ -340,7 +346,7 @@ function App() {
         {message && <p className="message">{message}</p>}
       </section>}
 
-      {page === "Administration" && <AdminPanel session={session} profile={profile} />}
+      {page === "Administration" && <AdminPanel session={session} profile={isAdmin ? { ...profile, role: "admin" } : profile} />}
 
       {page === "Dashboard" && <section className="wrap inner-page">
         <label>CALS STUDENT PORTAL</label><h1>My Learning Dashboard</h1>
