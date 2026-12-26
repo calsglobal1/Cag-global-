@@ -111,11 +111,17 @@ function App() {
     if (!supabase || !session?.user?.id) { setProfile(null); setIsAdmin(false); return; }
     let active = true;
     async function checkAdmin() {
-      const { data, error } = await supabase.from("profiles").select("full_name,role").eq("id", session.user.id).maybeSingle();
+      const [profileResult, adminResult] = await Promise.all([
+        supabase.from("profiles").select("full_name,role").eq("id", session.user.id).maybeSingle(),
+        supabase.rpc("is_admin")
+      ]);
       if (!active) return;
-      setProfile(data || null);
-      setIsAdmin(data?.role === "admin");
-      if (error) console.error("Profile role lookup failed:", error);
+      const roleIsAdmin = profileResult.data?.role === "admin";
+      const functionIsAdmin = adminResult.data === true;
+      setProfile(profileResult.data || (functionIsAdmin ? { full_name: session.user.email, role: "admin" } : null));
+      setIsAdmin(roleIsAdmin || functionIsAdmin);
+      if (profileResult.error) console.error("Profile role lookup failed:", profileResult.error);
+      if (adminResult.error) console.error("Admin function check failed:", adminResult.error);
     }
     checkAdmin().catch(error => console.error("Profile lookup failed:", error));
     return () => { active = false; };
