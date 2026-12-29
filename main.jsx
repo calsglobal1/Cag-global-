@@ -517,21 +517,27 @@ function App() {
           <p>Your score: <b>{examResult.score}%</b> · Required: {examResult.pass_mark}%</p>
           {examResult.passed && <>
             <p>Certificate code: <b>{examResult.certificate_code || "Issued"}</b></p>
-            <article id="cals-certificate" style={{background:"#fff",color:"#17233b",border:"8px double #b08a3c",padding:"34px 22px",marginTop:"24px",textAlign:"center",borderRadius:"4px"}}>
-              <p style={{letterSpacing:"4px",fontWeight:700,color:"#9a762f"}}>COUNSELOR AWAH GROUP</p>
-              <h2 style={{fontSize:"30px",margin:"12px 0"}}>CERTIFICATE OF COMPLETION</h2>
-              <p>This certificate is proudly presented to</p>
-              <h1 style={{fontSize:"28px",textTransform:"uppercase",color:"#14294b"}}>{certificateRecord?.profiles?.full_name || profile?.full_name || session?.user?.email || "Successful Learner"}</h1>
-              <p>for successfully completing the course</p>
-              <h2 style={{color:"#9a762f"}}>{certificateRecord?.courses?.title || learningCourse?.title || "CALS Global Online Academy"}</h2>
-              <p>and passing the final examination with a score of <b>{examResult.score}%</b>.</p>
-              <p style={{marginTop:"24px"}}>Issued: {certificateRecord?.issued_at ? new Date(certificateRecord.issued_at).toLocaleDateString() : new Date().toLocaleDateString()}</p>
-              <p>Certificate ID: <b>{examResult.certificate_code}</b></p>
-              <p style={{marginTop:"28px",fontWeight:700}}>Awah Clinton Akwa</p>
-              <p style={{marginTop:"-8px"}}>Founder &amp; Visionary Leader</p>
-              <p style={{fontSize:"12px",marginTop:"24px"}}>Verify this certificate using its unique ID through the CAG certificate verification service.</p>
+            <article id="cals-certificate" className="cals-certificate">
+              <div className="certificate-inner">
+                <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span> CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
+                <div className="certificate-emblem">CAG</div>
+                <p className="certificate-kicker">PROUDLY RECOGNISES ACHIEVEMENT</p>
+                <h2 className="certificate-title">CERTIFICATE <span>OF COMPLETION</span></h2>
+                <div className="certificate-rule"><i /></div>
+                <p className="certificate-presented">This certificate is proudly presented to</p>
+                <h1 className="certificate-recipient">{certificateRecord?.profiles?.full_name || profile?.full_name || session?.user?.email || "Successful Learner"}</h1>
+                <p className="certificate-description">In recognition of successfully completing the course</p>
+                <h2 className="certificate-course">{certificateRecord?.courses?.title || learningCourse?.title || "CALS Global Online Academy"}</h2>
+                <p className="certificate-description">and passing the final examination with a score of <strong>{examResult.score}%</strong>.</p>
+                <div className="certificate-footer">
+                  <div className="certificate-date"><strong>{certificateRecord?.issued_at ? new Date(certificateRecord.issued_at).toLocaleDateString() : new Date().toLocaleDateString()}</strong><span>DATE OF ISSUE</span></div>
+                  <div className="certificate-seal"><span>★</span><small>CALS<br/>ACHIEVEMENT</small></div>
+                  <div className="certificate-signature"><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
+                </div>
+                <div className="certificate-bottomline"><span>Certificate ID: <strong>{examResult.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
+              </div>
             </article>
-            <button className="cta" type="button" onClick={()=>window.print()}>Print / Save Certificate as PDF</button>
+            <button className="cta certificate-print-button" type="button" onClick={()=>window.print()}>Print / Save Certificate as PDF</button>
           </>}
           {!examResult.passed && <button onClick={()=>{setExamResult(null);setExamAnswers({});startFinalExam();}}>Try again</button>}
         </article>}
