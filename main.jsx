@@ -1234,7 +1234,7 @@ Successful change combines a clear reason, participation, practical planning, ho
         <p><b>Learner:</b> {s.profiles?.full_name||"Student"} · <b>Programme:</b> {s.programme_assignments?.academic_programmes?.title||"Programme"}</p>
         <p><b>Department / level:</b> {s.programme_assignments?.academic_programmes?.department||"—"} · {s.programme_assignments?.academic_programmes?.level||"—"}</p>
         <div className="assignment-submission-text">{s.submission_text||"No written response provided."}</div>
-        {s.file_path&&<p><b>Attached file reference:</b> {s.file_path}</p>}
+        {s.file_path&&<p><b>Attachment:</b> <button className="text-button" disabled={openingFile===s.file_path} onClick={()=>openAssignmentFile(s.file_path)}>{openingFile===s.file_path?"Preparing secure link...":"View submitted attachment"}</button></p>}
         {s.feedback&&<div className="submission-feedback"><b>Previous administrator feedback:</b><p>{s.feedback}</p></div>}
         <label className="review-feedback-label" htmlFor={"review-feedback-"+s.id}>Feedback to learner</label>
         <textarea id={"review-feedback-"+s.id} className="review-feedback-input" value={reviewFeedback[s.id]??s.feedback??""} onChange={e=>setReviewFeedback(v=>({...v,[s.id]:e.target.value}))} placeholder="Write specific feedback, strengths and any improvements required..."/>
@@ -1256,7 +1256,7 @@ Successful change combines a clear reason, participation, practical planning, ho
 
 
 function ProgrammeCatalogue({ session, onLogin }) {
-  const [programmes,setProgrammes]=useState([]); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
+  const [programmes,setProgrammes]=useState([]); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState(""); const [assignmentFiles,setAssignmentFiles]=useState({}); const [openingFile,setOpeningFile]=useState("");
   useEffect(()=>{load();},[]);
   async function load(){
     const {data,error}=await supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,pass_mark,programme_courses(course_id,courses(title,summary,duration))").eq("published",true).order("department").order("level");
@@ -1306,9 +1306,25 @@ function ProgrammeStudentArea({session,go,openLearning}) {
     if(a.error)setNotice(a.error.message);else setAssignments(a.data||[]); if(s.error)setNotice(s.error.message);else setSubmissions(s.data||[]);
   }
   async function submitAssignment(id){
-    const textValue=drafts[id]||""; if(!textValue.trim()){setNotice("Please write your assignment response before submitting.");return;}
-    setBusy(true);setNotice(""); const {error}=await supabase.rpc("submit_programme_assignment",{p_assignment_id:id,p_submission_text:textValue,p_file_path:null}); setBusy(false);
-    if(error){setNotice(error.message);return;} setNotice("Assignment submitted. It will be reviewed by the programme administrator."); await load();
+    const textValue=drafts[id]||""; const file=assignmentFiles[id];
+    if(!textValue.trim()&&!file){setNotice("Please write your assignment response or attach a file before submitting.");return;}
+    setBusy(true);setNotice(""); let filePath=null;
+    if(file){
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      filePath=session.user.id+"/"+id+"/"+Date.now()+"-"+safeName;
+      const {error:uploadError}=await supabase.storage.from("assignment-submissions").upload(filePath,file,{upsert:false});
+      if(uploadError){setBusy(false);setNotice("File upload failed: "+uploadError.message);return;}
+    }
+    const {error}=await supabase.rpc("submit_programme_assignment",{p_assignment_id:id,p_submission_text:textValue,p_file_path:filePath}); setBusy(false);
+    if(error){setNotice("Submission could not be saved: "+error.message);return;}
+    setAssignmentFiles(v=>({...v,[id]:null})); setNotice("Assignment submitted successfully. It will be reviewed by the programme administrator."); await load();
+  }
+  async function openAssignmentFile(path){
+    if(!path)return; setOpeningFile(path);
+    const {data,error}=await supabase.storage.from("assignment-submissions").createSignedUrl(path,300);
+    setOpeningFile("");
+    if(error){setNotice("Could not open attachment: "+error.message);return;}
+    window.open(data.signedUrl,"_blank","noopener,noreferrer");
   }
   async function openExam(programmeId){
     const {data,error}=await supabase.from("programme_exams").select("id,title,instructions,pass_mark,published").eq("programme_id",programmeId).eq("published",true).maybeSingle();
@@ -1334,7 +1350,7 @@ function ProgrammeStudentArea({session,go,openLearning}) {
         <div className="programme-progress">{(()=>{const status=progress[row.programme_id]||{};const lessonTotal=Number(status.lesson_total||0);const lessonDone=Number(status.lessons_completed||0);const assignmentTotal=Number(status.assignments_required||0);const assignmentDone=Number(status.assignments_accepted||0);const percentage=lessonTotal?Math.round(lessonDone/lessonTotal*100):0;const ready=lessonTotal>0&&lessonDone>=lessonTotal&&assignmentDone>=assignmentTotal;return <><p><b>Learning progress:</b> {lessonDone} / {lessonTotal} lessons completed ({percentage}%)</p><progress className="programme-progress-bar" max="100" value={percentage}>{percentage}%</progress><p><b>Assignments:</b> {assignmentDone} / {assignmentTotal} approved</p><p className={ready?"readiness-ready":"readiness-pending"}><b>{ready?"Ready for final examination":"Completion requirements"}</b> — {ready?"All lessons and required assignments have been completed and approved.":`${Math.max(0,lessonTotal-lessonDone)} lessons and ${Math.max(0,assignmentTotal-assignmentDone)} assignment approvals remaining.`}</p></>})()}{progress[row.programme_id]?.latest_exam_score!=null&&<p><b>Latest examination:</b> {progress[row.programme_id].latest_exam_score}% · {progress[row.programme_id].latest_exam_passed?"Passed":"Not passed"}</p>}</div>
         <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>openLearning({id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
         <h4>Shared programme assignments</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.title}</b><p>{a.instructions}</p><p>Status: <b className={"submission-status "+(sub?.status||"not-submitted")}>{sub?.status==="accepted"?"Approved":sub?.status==="submitted"?"Awaiting review":sub?.status==="rejected"?"Changes requested": "Not submitted"}</b>{sub?.submitted_at?" · Submitted "+new Date(sub.submitted_at).toLocaleDateString():""}</p>{sub?.feedback&&<p className="submission-feedback"><b>Administrator feedback:</b> {sub.feedback}</p>}
-          {sub?.status!=="accepted"&&<><textarea value={drafts[a.id]||""} onChange={e=>setDrafts(v=>({...v,[a.id]:e.target.value}))} placeholder="Write your assignment response..." rows="4"/><button disabled={busy} onClick={()=>submitAssignment(a.id)}>{sub?"Resubmit assignment":"Submit assignment"}</button></>}</div>;})}
+          {sub?.status!=="accepted"&&<><textarea value={drafts[a.id]||""} onChange={e=>setDrafts(v=>({...v,[a.id]:e.target.value}))} placeholder="Write your assignment response..." rows="4"/><label className="file-upload-label">Attach your assignment document (optional)<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" onChange={e=>setAssignmentFiles(v=>({...v,[a.id]:e.target.files?.[0]||null}))}/></label>{assignmentFiles[a.id]&&<small>Selected: {assignmentFiles[a.id].name}</small>}<button disabled={busy} onClick={()=>submitAssignment(a.id)}>{sub?"Resubmit assignment":"Submit assignment"}</button></>}</div>;})}
         <h4>One general examination · {p?.pass_mark||70}% pass mark</h4><p className="muted">The final examination becomes available after every lesson is completed and all required assignments are approved.</p><button disabled={busy||row.status!=="active"||Number(progress[row.programme_id]?.lessons_completed||0)<Number(progress[row.programme_id]?.lesson_total||0)||Number(progress[row.programme_id]?.assignments_accepted||0)<Number(progress[row.programme_id]?.assignments_required||0)} onClick={()=>openExam(row.programme_id)}>Open programme examination</button><button className="secondary" onClick={load}>Refresh programme status</button>
         {cert&&<><article id={"programme-certificate-"+row.programme_id} className="cals-certificate printable-certificate">
           <div className="certificate-inner">
