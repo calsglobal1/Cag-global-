@@ -595,6 +595,7 @@ function AdminPanel({ session, profile }) {
   const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
+  const [reviewFeedback, setReviewFeedback] = useState({});
   const [academicProgrammes, setAcademicProgrammes] = useState([]);
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
@@ -613,7 +614,7 @@ function AdminPanel({ session, profile }) {
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
       supabase.from("exams").select("*").order("course_id"),
-      supabase.from("programme_assignment_submissions").select("*,programme_assignments(title,programme_id,academic_programmes(title))").order("submitted_at",{ascending:false}),
+      supabase.from("programme_assignment_submissions").select("*,profiles!programme_assignment_submissions_student_id_fkey(full_name),programme_assignments(title,programme_id,required,academic_programmes(title,department,level))").order("submitted_at",{ascending:false}),
       supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,published,pass_mark,programme_courses(course_id,courses(title)),programme_exams(id,title,published,pass_mark,programme_exam_questions(id))").order("department").order("level")
     ]);
     setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(ap.data||[]);
@@ -1226,14 +1227,23 @@ Successful change combines a clear reason, participation, practical planning, ho
         </div>
       </article>):<p>No programme records found.</p>}
     </>}
-    {tab==="Assignments"&&<><h2>Programme Assignment Reviews</h2>
-      {programmeSubmissions.length?programmeSubmissions.map(s=><article className="admin-row" key={s.id}>
-        <div><b>{s.programme_assignments?.title||"Programme assignment"}</b><p>Student ID: {s.student_id} · {s.programme_assignments?.academic_programmes?.title||"Programme"}</p>
-          <p>{s.submission_text||"File submission: "+(s.file_path||"No text provided")}</p><small>Status: {s.status}</small>
-          {s.feedback&&<p>Previous feedback: {s.feedback}</p>}
+    {tab==="Assignments"&&<><div className="assignment-review-heading"><div><h2>Programme Assignment Reviews</h2><p>Read each learner's work, provide clear feedback and approve only when the required work meets the programme standard.</p></div><span className="badge level">{programmeSubmissions.length} submissions</span></div>
+      {programmeSubmissions.length?programmeSubmissions.map(s=><article className="assignment-review-card" key={s.id}>
+        <div className="assignment-review-meta"><span className={"submission-status "+(s.status||"submitted")}>{s.status==="accepted"?"Approved":s.status==="revision_required"?"Changes requested":s.status==="under_review"?"Under review":"Awaiting review"}</span><small>{s.submitted_at?"Submitted "+new Date(s.submitted_at).toLocaleString():"Submission date unavailable"}</small></div>
+        <h3>{s.programme_assignments?.title||"Programme assignment"}</h3>
+        <p><b>Learner:</b> {s.profiles?.full_name||"Student"} · <b>Programme:</b> {s.programme_assignments?.academic_programmes?.title||"Programme"}</p>
+        <p><b>Department / level:</b> {s.programme_assignments?.academic_programmes?.department||"—"} · {s.programme_assignments?.academic_programmes?.level||"—"}</p>
+        <div className="assignment-submission-text">{s.submission_text||"No written response provided."}</div>
+        {s.file_path&&<p><b>Attached file reference:</b> {s.file_path}</p>}
+        {s.feedback&&<div className="submission-feedback"><b>Previous administrator feedback:</b><p>{s.feedback}</p></div>}
+        <label className="review-feedback-label" htmlFor={"review-feedback-"+s.id}>Feedback to learner</label>
+        <textarea id={"review-feedback-"+s.id} className="review-feedback-input" value={reviewFeedback[s.id]??s.feedback??""} onChange={e=>setReviewFeedback(v=>({...v,[s.id]:e.target.value}))} placeholder="Write specific feedback, strengths and any improvements required..."/>
+        <div className="admin-actions">
+          <button disabled={busy} onClick={()=>reviewProgrammeSubmission(s.id,"accepted",reviewFeedback[s.id]??"Your assignment has met the programme requirements. Well done.")}>Approve assignment</button>
+          <button className="secondary" disabled={busy||!(reviewFeedback[s.id]??s.feedback??"").trim()} onClick={()=>reviewProgrammeSubmission(s.id,"revision_required",reviewFeedback[s.id]??s.feedback)}>Request improvements</button>
+          <button className="secondary" disabled={busy} onClick={()=>reviewProgrammeSubmission(s.id,"under_review",reviewFeedback[s.id]??s.feedback??"Your submission is being reviewed.")}>Mark under review</button>
         </div>
-        <div className="admin-actions"><button disabled={busy} onClick={()=>reviewProgrammeSubmission(s.id,"accepted","Accepted. Well done.")}>Accept</button><button className="secondary" disabled={busy} onClick={()=>{const feedback=window.prompt("Feedback for the student (what should be improved)?");if(feedback!==null)reviewProgrammeSubmission(s.id,"revision_required",feedback);}}>Request revision</button></div>
-      </article>):<p>No programme assignment submissions yet.</p>}
+      </article>):<p>No programme assignment submissions yet. New learner submissions will appear here.</p>}
     </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
       <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small></div>
