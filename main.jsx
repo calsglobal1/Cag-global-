@@ -1146,10 +1146,17 @@ Successful change combines a clear reason, participation, practical planning, ho
     if(error){setNotice("Could not open payment proof: "+error.message);return;}
     window.open(data.signedUrl,"_blank","noopener,noreferrer");
   }
-  async function reviewPayment(id,status) {
+  async function reviewPayment(payment,status) {
     setBusy(true);setNotice("");
-    const {error}=await supabase.rpc("review_cag_programme_payment",{p_payment_id:id,p_status:status});
-    setBusy(false);setNotice(error?error.message:"Payment "+status+" and programme access updated where applicable.");
+    let error=null;
+    if(payment.programme_id){
+      const result=await supabase.rpc("review_cag_programme_payment",{p_payment_id:payment.id,p_status:status});
+      error=result.error;
+    }else{
+      const result=await supabase.from("payment_submissions").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",payment.id);
+      error=result.error;
+    }
+    setBusy(false);setNotice(error?error.message:"Payment "+status+".");
     if(!error)refresh();
   }
   if(!session||profile?.role!=="admin") return <section className="wrap inner-page"><h1>Administrator access required</h1><p>This area is restricted to authorised CAG administrators.</p></section>;
@@ -1262,7 +1269,7 @@ Successful change combines a clear reason, participation, practical planning, ho
     </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
       <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small>{p.proof_file_path&&<p><button className="text-button" disabled={openingPaymentProof===p.proof_file_path} onClick={()=>openPaymentProof(p.proof_file_path)}>{openingPaymentProof===p.proof_file_path?"Preparing secure link...":"View payment receipt"}</button></p>}</div>
-      {p.status==="pending"&&<div className="admin-actions"><button onClick={()=>reviewPayment(p.id,"approved")} disabled={busy}>Approve</button><button onClick={()=>reviewPayment(p.id,"rejected")} disabled={busy}>Reject</button></div>}
+      {p.status==="pending"&&<div className="admin-actions"><button onClick={()=>reviewPayment(p,"approved")} disabled={busy}>Approve</button><button onClick={()=>reviewPayment(p,"rejected")} disabled={busy}>Reject</button></div>}
     </div>):<p>No payment submissions found.</p>)}
     {tab==="Messages"&&(messages.length?messages.map(m=><div className="admin-row" key={m.id}><div><b>{m.subject||"Website enquiry"}</b><p>{m.name} · {m.email}</p><p>{m.message}</p></div></div>):<p>No contact messages found.</p>)}
     <button className="secondary" onClick={refresh}>Refresh records</button>
