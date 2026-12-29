@@ -1014,6 +1014,52 @@ Successful change combines a clear reason, participation, practical planning, ho
       newQuestions.length + " questions generated from the course lessons. Review them below before publishing.");
     if (!error) await loadExamQuestions(exam.id);
   }
+  async function replaceWithDistinctQuestions() {
+    const exam = exams.find(x => x.id === selectedExam);
+    if (!exam) { setNotice("Choose an examination first."); return; }
+    if (!window.confirm("Replace all existing questions in this draft examination with a new set of 20 distinct questions?")) return;
+    const bank = [
+      ["What is the central purpose of leadership? ",["To influence people toward a shared worthwhile goal","To control every decision","To avoid responsibility","To seek personal recognition"],0],
+      ["Which action best demonstrates responsible leadership?",["Taking credit for every success","Listening to concerns and accepting accountability","Avoiding difficult conversations","Making promises without plans"],1],
+      ["What is a key difference between leadership and management?",["Leadership concerns only rules","Management never involves planning","Leadership creates direction while management organises work and resources","They are exactly the same"],2],
+      ["Why does an effective organisation need both leadership and management?",["Inspiration alone guarantees results","Rules make vision unnecessary","Only managers contribute","Direction and organised execution support one another"],3],
+      ["Which behaviour is most associated with transformational leadership?",["Inspiring people to grow and contribute to a shared vision","Demanding obedience without explanation","Avoiding innovation","Rewarding only personal loyalty"],0],
+      ["A transformational leader responds to a new idea by:",["Rejecting it automatically","Considering its merits and encouraging thoughtful problem-solving","Punishing the person who suggested it","Ignoring the team's feedback"],1],
+      ["What does a vision describe?",["A list of daily attendance records","A person's job title","A desired future the group is working toward","A detailed record of past mistakes"],2],
+      ["Why should a leader connect daily tasks to the mission?",["To make work more complicated","To remove individual responsibility","To avoid measuring progress","To help people understand the purpose of their contribution"],3],
+      ["Which is an example of active listening?",["Giving full attention, asking clarifying questions and summarising what was heard","Interrupting to offer an answer","Preparing a reply without listening","Changing the subject"],0],
+      ["How can a leader communicate a difficult decision well?",["Hide the reasons","Explain the reasons honestly and invite respectful questions","Blame the team","Share confusing information"],1],
+      ["Emotional intelligence helps a leader to:",["Ignore emotions","Avoid feedback","Recognise and manage emotions while responding thoughtfully to others","Win every disagreement"],2],
+      ["A team member is upset after receiving feedback. What is the best first response?",["Dismiss the concern","Publicly embarrass the person","Withdraw all responsibilities","Listen calmly and seek to understand the concern"],3],
+      ["What is effective delegation?",["Assigning responsibility with clear expectations and appropriate support","Giving away tasks without guidance","Keeping all important work for oneself","Blaming others for unclear instructions"],0],
+      ["Which practice is most likely to strengthen teamwork?",["Encouraging competition at all costs","Agreeing on shared goals, roles and respectful communication","Keeping information from colleagues","Ignoring contributions"],1],
+      ["Ethical leadership requires a leader to:",["Change principles for personal benefit","Treat people unfairly when under pressure","Act honestly, fairly and consistently with stated values","Hide conflicts of interest"],2],
+      ["When facing an ethical dilemma, a leader should first:",["Choose whatever is easiest","Follow personal advantage only","Ignore who may be affected","Consider facts, values, fairness and consequences"],3],
+      ["What is a useful first step in solving a team problem?",["Define the problem and examine its causes","Blame the first person available","Choose a solution before gathering facts","Ignore evidence"],0],
+      ["Why should leaders involve people affected by a change?",["It removes the need for planning","Their perspectives can reveal needs, risks and practical solutions","It guarantees everyone will agree","It transfers all responsibility away from the leader"],1],
+      ["What is the value of evaluating a change after implementation?",["To find someone to punish","To avoid future improvements","To learn what worked and what needs adjustment","To prove the original plan can never change"],2],
+      ["A change initiative is not achieving its goals. What should a responsible leader do?",["Pretend everything is successful","Stop communicating","Blame the community","Review evidence, listen to feedback and adapt the plan"],3]
+    ];
+    setBusy(true);
+    setNotice("Preparing the new 20-question examination...");
+    const { data: inserted, error: insertError } = await supabase.from("exam_questions").insert(bank.map((q,i)=>({
+      exam_id:exam.id, question:q[0], options:q[1], correct_option:q[2], points:1, position:i+1
+    }))).select("id");
+    if (insertError) {
+      setBusy(false); setNotice("Could not create the new question set: " + insertError.message); return;
+    }
+    const newIds = (inserted || []).map(q=>q.id);
+    let query = supabase.from("exam_questions").delete().eq("exam_id",exam.id);
+    if (newIds.length) query = query.not("id","in","("+newIds.join(",")+")");
+    const { error: deleteError } = await query;
+    setBusy(false);
+    if (deleteError) {
+      setNotice("The new questions were added, but old questions could not all be removed: " + deleteError.message);
+    } else {
+      setNotice("Success: 20 distinct course-specific questions have replaced the repetitive set. Review all questions before publishing.");
+    }
+    await loadExamQuestions(exam.id);
+  }
   async function publishExam(id) {
     setBusy(true);
     const count = await supabase.from("exam_questions").select("id",{count:"exact",head:true}).eq("exam_id",id);
@@ -1101,6 +1147,7 @@ Successful change combines a clear reason, participation, practical planning, ho
         <button className="cta" disabled={busy || !selectedExam}>Add question</button>
       </form>
       <button className="secondary" type="button" disabled={busy || !selectedExam} onClick={generateExamQuestions}>Generate questions from course lessons (up to 20)</button>
+      <button className="cta" type="button" disabled={busy || !selectedExam} onClick={replaceWithDistinctQuestions}>Replace with 20 distinct examination questions</button>
       <p className="muted">This free basic generator builds questions from your lesson notes. Review the questions before publishing. AI-powered generation can be added later.</p>
       <div className="admin-row"><div><b>Review saved questions</b><p>{selectedExam ? reviewQuestions.length + " question(s) saved for this examination." : "Choose an examination above to view its questions."}</p></div><button className="secondary" type="button" disabled={!selectedExam || reviewBusy || busy} onClick={()=>loadExamQuestions()}>{reviewBusy ? "Loading..." : "Refresh questions"}</button></div>
       {reviewBusy ? <p>Loading saved questions...</p> : reviewQuestions.length ? reviewQuestions.map((q,index)=><article className="admin-row" key={q.id}><div><b>Question {index+1}. {q.question}</b><ol type="A">{(Array.isArray(q.options) ? q.options : []).map((option,i)=><li key={i}><span>{option}</span>{i===Number(q.correct_option) ? " — Correct answer" : ""}</li>)}</ol><small>{q.points} point(s)</small></div></article>) : selectedExam ? <p>No questions found for this examination yet. Generate or add questions above.</p> : null}
