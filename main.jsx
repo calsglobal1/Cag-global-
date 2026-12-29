@@ -334,7 +334,10 @@ function App() {
         <p className="lead dark">{selectedCourse.summary || selectedCourse.description}</p>
         <div className="course-meta"><span className={(selectedCourse.fee_type || selectedCourse.feeType) === "Free" ? "badge free" : "badge paid"}>{selectedCourse.fee_type || selectedCourse.feeType || "Paid"}</span><span>{selectedCourse.duration || "Duration to be announced"}</span><span>{selectedCourse.department || selectedCourse.category || "CALS"}</span></div>
         <h2>What you will learn</h2><p>Build practical knowledge through guided lessons, examples, reflection and activities. The course is designed to connect learning with real-life situations and responsible action.</p>
-        <h2>Learning modules</h2><ol className="approach-list">{selectedCourse.modules.map((m) => <li key={m}>{m}</li>)}</ol>
+        <h2>Learning modules</h2>
+        {Array.isArray(selectedCourse.modules) && selectedCourse.modules.length
+          ? <ol className="approach-list">{selectedCourse.modules.map((m, i) => <li key={i}>{m}</li>)}</ol>
+          : <p>Course lessons will be available in the student learning area after enrolment.</p>}
         {selectedCourse.title === "Foundations of Transformational Leadership" && <><h2>Detailed lesson pathway</h2><ol className="lesson-list">{flagshipLessons.map((lesson,i)=><li key={lesson}>Lesson {i+1}: {lesson}</li>)}</ol></>}
         <h2>Assessment and certificate</h2><p>Assessment may include quizzes, practical assignments, a final examination and a course project, as specified in the course learning area. Certificates are issued only after course requirements and passing criteria have been met and verified.</p>
         <div className="notice">Course enrolment, lessons, examinations, payment processing and automatic certificate issuance are being implemented in stages. This page is the published course catalogue, not confirmation that online enrolment or payment is active.</div>
