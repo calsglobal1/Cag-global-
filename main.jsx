@@ -397,34 +397,7 @@ function App() {
             <button onClick={() => go(session ? "Dashboard" : "Student Login")}>Student Portal</button></div>
           <div className="notice"><b>How learning works:</b> Learners can explore the course catalogue. Free-course access and paid-course enrolment will be activated as the student platform and payment verification workflow are completed. Certificates are intended for learners who complete the required lessons and pass the course assessment.</div>
           <ProgrammeCatalogue session={session} onLogin={()=>go("Student Login")}/>
-          <h2>Existing Course Records</h2>
-          <p className="muted">The catalogue below is the initial programme offering. Course duration and fee classification are proposed and may be adjusted before enrolment opens.</p>
-          {courses.length ? Object.entries(courses.reduce((groups, course) => {
-            const department = course.department || course.category || "CALS Programmes";
-            (groups[department] ||= []).push(course);
-            return groups;
-          }, {})).map(([department, items]) => <div className="department" key={department}>
-            <h3>{department}</h3>
-            {["Beginner","Intermediate","Master Class"].map(levelName => {
-              const levelCourses = items.filter(course => (course.level || "Beginner") === levelName);
-              return levelCourses.length ? <div className="level-section" key={levelName}>
-                <h4 className="level-heading">{levelName} {levelName === "Beginner" ? "— Foundation Programme" : levelName === "Intermediate" ? "— Professional Development" : "— Advanced Professional Programme"}</h4>
-                <div className="course-grid">{levelCourses.map(course => <article className="course-card" key={course.id}>
-                  <span className="badge level">{levelName}</span>
-                  <span className={course.fee_type === "Free" ? "badge free" : "badge paid"}>{course.fee_type === "Free" ? "FREE" : "PAID"}</span>
-                  <h4>{course.title}</h4><p>{course.summary || course.description || "Explore this CALS learning programme."}</p>
-                  <small>{course.duration || "Duration to be announced"} · {department}</small>
-                  <button className="text-button" onClick={() => go("Course Details", course)}>View course <ChevronRight size={16}/></button>
-                </article>)}</div>
-              </div> : null;
-            })}
-          </div>) : <div className="notice">There are no published courses yet. New courses will appear here when the CALS administrator publishes them.</div>}
-          <h2>Featured Free Course</h2>
-          {courses.filter(course => course.fee_type === "Free").map(course => <article className="featured-course" key={course.id}>
-            <span className="badge free">FREE{course.duration ? " · " + course.duration : ""}</span><h3>{course.title}</h3>
-            <p>{course.summary || course.description}</p>
-            <button onClick={() => go("Course Details", course)}>View course and enrolment details</button>
-          </article>)}
+          <div className="notice"><b>One pathway, one qualification.</b> Each department's Beginner, Intermediate and Master Class levels are designed as unified programmes. All included courses, shared assignments, one general examination and one level certificate belong to that programme. Individual legacy course records are retained privately to protect existing learning history and certificates.</div>
         </> : page === "CARE" ? <>
           <div className="section-heading"><label>PROPERTY & REAL ESTATE SERVICES</label><h2>Property solutions and real-estate support</h2><p>CARE is being developed to connect clients with property information and real-estate services. Availability, ownership and transaction details must be verified before any commitment.</p></div>
           <div className="service-grid">{[
