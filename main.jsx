@@ -94,6 +94,12 @@ function App() {
   const [courseLessons, setCourseLessons] = useState([]);
   const [lessonCompletions, setLessonCompletions] = useState([]);
   const [learningBusy, setLearningBusy] = useState(false);
+  const [activeExam, setActiveExam] = useState(null);
+  const [examQuestions, setExamQuestions] = useState([]);
+  const [examAnswers, setExamAnswers] = useState({});
+  const [examResult, setExamResult] = useState(null);
+  const [examStarted, setExamStarted] = useState(false);
+  const [examBusy, setExamBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -162,15 +168,19 @@ function App() {
     let active = true;
     async function loadLearningRoom() {
       setLearningBusy(true);
-      const [lessonResult, completionResult] = await Promise.all([
+      const [lessonResult, completionResult, examResult] = await Promise.all([
         supabase.from("lessons").select("id,title,content,video_url,position").eq("course_id", learningCourse.id).order("position", { ascending: true }),
-        supabase.from("lesson_completions").select("id,lesson_id,completed_at").eq("student_id", session.user.id)
+        supabase.from("lesson_completions").select("id,lesson_id,completed_at").eq("student_id", session.user.id),
+        supabase.from("exams").select("id,title,instructions,published").eq("course_id", learningCourse.id).eq("published", true).limit(1).maybeSingle()
       ]);
       if (!active) return;
       if (lessonResult.error) setMessage("Lessons could not be loaded: " + lessonResult.error.message);
       else setCourseLessons(lessonResult.data || []);
       if (completionResult.error) setMessage("Learning progress could not be loaded: " + completionResult.error.message);
       else setLessonCompletions(completionResult.data || []);
+      if (examResult.error) console.error("Published examination lookup failed:", examResult.error);
+      setActiveExam(examResult.data || null);
+      setExamQuestions([]); setExamAnswers({}); setExamResult(null); setExamStarted(false);
       setLearningBusy(false);
     }
     loadLearningRoom().catch(error => { if (active) { setMessage(error.message || "Could not load the learning classroom."); setLearningBusy(false); } });
@@ -184,6 +194,35 @@ function App() {
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  async function startFinalExam() {
+    if (!activeExam) return;
+    setExamBusy(true); setMessage("");
+    const { data, error } = await supabase.rpc("get_exam_questions", { p_exam_id: activeExam.id });
+    setExamBusy(false);
+    if (error) { setMessage("The examination could not be opened: " + error.message); return; }
+    setExamQuestions(data || []);
+    setExamAnswers({});
+    setExamResult(null);
+    setExamStarted(true);
+  }
+
+  async function submitFinalExam() {
+    if (!activeExam || examQuestions.some(q => examAnswers[q.question_id] === undefined)) {
+      setMessage("Please answer every question before submitting.");
+      return;
+    }
+    setExamBusy(true); setMessage("");
+    const { data, error } = await supabase.rpc("submit_exam_attempt", {
+      p_exam_id: activeExam.id,
+      p_answers: examAnswers
+    });
+    setExamBusy(false);
+    if (error) { setMessage("Examination submission failed: " + error.message); return; }
+    setExamResult(data);
+    setExamStarted(false);
+    setMessage(data?.passed ? "Congratulations! You passed and your certificate has been issued." : "You did not reach the pass mark. You may review the lessons and try again.");
+  }
 
   async function markLessonComplete(lessonId) {
     if (!session?.user?.id) return;
@@ -436,6 +475,28 @@ function App() {
             <button disabled={completed || learningBusy} onClick={() => markLessonComplete(lesson.id)}>{completed ? "Completed" : "Mark lesson as complete"}</button>
           </article>;
         }) : (!learningBusy && <p className="notice">No lessons have been published for this course yet. Please check back soon.</p>)}
+        {activeExam && courseLessons.length > 0 && lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length === courseLessons.length && !examStarted && !examResult && <article className="course" style={{display:"block",marginTop:"24px"}}>
+          <h2>Final Examination</h2><p>{activeExam.instructions || "You have completed all lessons and are ready to take your final examination."}</p>
+          <button disabled={examBusy} onClick={startFinalExam}>{examBusy ? "Loading examination..." : "Start final examination"}</button>
+        </article>}
+        {examStarted && <article className="course" style={{display:"block",marginTop:"24px"}}>
+          <h2>{activeExam?.title || "Final Examination"}</h2>
+          {examQuestions.map((q,index)=><div key={q.question_id} style={{marginBottom:"22px"}}>
+            <h3>{index+1}. {q.question_text} <small>({q.points} point{q.points===1?"":"s"})</small></h3>
+            {(Array.isArray(q.options)?q.options:[]).map((option,optionIndex)=><label key={optionIndex} style={{display:"flex",gap:"10px",alignItems:"center",margin:"10px 0"}}>
+              <input type="radio" name={q.question_id} checked={String(examAnswers[q.question_id])===String(optionIndex)} onChange={()=>setExamAnswers(prev=>({...prev,[q.question_id]:optionIndex}))}/>
+              <span>{String(option)}</span>
+            </label>)}
+          </div>)}
+          <button disabled={examBusy || examQuestions.length===0} onClick={submitFinalExam}>{examBusy?"Submitting...":"Submit examination"}</button>
+        </article>}
+        {examResult && <article className="notice" style={{marginTop:"20px"}}>
+          <h2>{examResult.passed ? "Examination passed!" : "Examination not passed"}</h2>
+          <p>Your score: <b>{examResult.score}%</b> · Required: {examResult.pass_mark}%</p>
+          {examResult.passed && <p>Certificate code: <b>{examResult.certificate_code || "Issued"}</b></p>}
+          {!examResult.passed && <button onClick={()=>{setExamResult(null);setExamAnswers({});startFinalExam();}}>Try again</button>}
+        </article>}
+        {message && <p className="message" role="status">{message}</p>}
         <button className="secondary" onClick={() => go("Dashboard")}>Back to Student Dashboard</button>
       </section>}
 
@@ -490,6 +551,15 @@ function AdminPanel({ session, profile }) {
   const [tab, setTab] = useState("Overview");
   const [courses, setCourses] = useState([]);
   const [lessons, setLessons] = useState([]);
+  const [exams, setExams] = useState([]);
+  const [examCourse, setExamCourse] = useState("");
+  const [examTitle, setExamTitle] = useState("Final Examination");
+  const [examInstructions, setExamInstructions] = useState("");
+  const [examQuestionText, setExamQuestionText] = useState("");
+  const [examOptions, setExamOptions] = useState(["","","",""]);
+  const [examCorrectOption, setExamCorrectOption] = useState("0");
+  const [examPoints, setExamPoints] = useState("1");
+  const [selectedExam, setSelectedExam] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("");
   const [lessonTitle, setLessonTitle] = useState("");
   const [lessonContent, setLessonContent] = useState("");
@@ -506,18 +576,20 @@ function AdminPanel({ session, profile }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m] = await Promise.all([
+    const [c,p,m,x] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
-      supabase.from("contact_messages").select("*").order("created_at",{ascending:false})
+      supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
+      supabase.from("exams").select("*").order("course_id")
     ]);
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
       c.error && "Courses: " + c.error.message,
       p.error && "Payments: " + p.error.message,
       m.error && "Messages: " + m.error.message,
+      x.error && "Examinations: " + x.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
@@ -559,6 +631,39 @@ function AdminPanel({ session, profile }) {
     setNotice(error ? error.message : "Lesson deleted.");
     if (!error) await refresh();
   }
+  async function createExam(e) {
+    e.preventDefault();
+    if (!examCourse || !examTitle.trim()) { setNotice("Choose a course and enter an examination title."); return; }
+    if (exams.some(x => x.course_id === examCourse)) { setNotice("An examination already exists for this course. Select it below to add questions."); return; }
+    setBusy(true);
+    const { error } = await supabase.from("exams").insert({course_id:examCourse,title:examTitle.trim(),instructions:examInstructions.trim(),published:false});
+    setBusy(false); setNotice(error ? error.message : "Examination created as a draft. Add questions, then publish it.");
+    if (!error) { setExamTitle("Final Examination"); setExamInstructions(""); await refresh(); }
+  }
+  async function addExamQuestion(e) {
+    e.preventDefault();
+    const exam = exams.find(x=>x.id===selectedExam);
+    if (!exam || !examQuestionText.trim() || examOptions.some(x=>!x.trim())) { setNotice("Choose an examination and complete the question and all four options."); return; }
+    setBusy(true);
+    const { error } = await supabase.from("exam_questions").insert({
+      exam_id:selectedExam, question:examQuestionText.trim(), options:examOptions.map(x=>x.trim()),
+      correct_option:Number(examCorrectOption), points:Number(examPoints)||1, position:1
+    });
+    setBusy(false); setNotice(error ? error.message : "Question added successfully.");
+    if (!error) { setExamQuestionText(""); setExamOptions(["","","",""]); setExamCorrectOption("0"); setExamPoints("1"); }
+  }
+  async function publishExam(id) {
+    setBusy(true);
+    const count = await supabase.from("exam_questions").select("id",{count:"exact",head:true}).eq("exam_id",id);
+    if (count.error || !count.count) { setBusy(false); setNotice(count.error?.message || "Add at least one question before publishing."); return; }
+    const {error}=await supabase.from("exams").update({published:true}).eq("id",id);
+    setBusy(false); setNotice(error ? error.message : "Examination published. Enrolled students can now take it after completing all lessons.");
+    if(!error) await refresh();
+  }
+  async function unpublishExam(id) {
+    setBusy(true); const {error}=await supabase.from("exams").update({published:false}).eq("id",id);
+    setBusy(false); setNotice(error?error.message:"Examination unpublished."); if(!error) await refresh();
+  }
   async function reviewPayment(id,status) {
     setBusy(true);setNotice("");
     const {error}=await supabase.from("payment_submissions").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
@@ -569,7 +674,7 @@ function AdminPanel({ session, profile }) {
   return <section className="wrap inner-page">
     <label>CAG MANAGEMENT</label><h1>Administration Dashboard</h1>
     <p>Welcome, {profile.full_name||session.user.email}. Manage core website records here.</p>
-    <div className="admin-tabs">{["Overview","Courses","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}</button>)}</div>
+    <div className="admin-tabs">{["Overview","Courses","Examinations","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
     {tab==="Overview"&&<div className="cards">
       <article className="card"><h3>Courses</h3><strong>{courses.length}</strong><p>Course records</p></article>
@@ -606,6 +711,29 @@ function AdminPanel({ session, profile }) {
       <div><b>{lesson.position}. {lesson.title}</b><p>{courses.find(x=>x.id===lesson.course_id)?.title || "Course"}</p></div>
       <button className="secondary" disabled={busy} onClick={()=>deleteLesson(lesson.id)}>Delete</button>
     </div>) : <p>No lessons added yet.</p>}
+    </>}
+    {tab==="Examinations"&&<><h2>Create a course examination</h2>
+      <form className="admin-form" onSubmit={createExam}>
+        <select value={examCourse} onChange={e=>setExamCourse(e.target.value)} required><option value="">Choose a course</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select>
+        <input value={examTitle} onChange={e=>setExamTitle(e.target.value)} placeholder="Examination title" required/>
+        <textarea value={examInstructions} onChange={e=>setExamInstructions(e.target.value)} placeholder="Instructions for students"/>
+        <button className="cta" disabled={busy}>Create examination</button>
+      </form>
+      <h2>Existing examinations</h2>
+      {exams.length ? exams.map(ex=><div className="admin-row" key={ex.id}>
+        <div><b>{ex.title}</b><p>{courses.find(c=>c.id===ex.course_id)?.title || "Course"} · {ex.published?"Published":"Draft"}</p></div>
+        {ex.published ? <button className="secondary" disabled={busy} onClick={()=>unpublishExam(ex.id)}>Unpublish</button> : <button disabled={busy} onClick={()=>publishExam(ex.id)}>Publish</button>}
+      </div>) : <p>No examinations created yet.</p>}
+      <h2>Add examination questions</h2>
+      <form className="admin-form" onSubmit={addExamQuestion}>
+        <select value={selectedExam} onChange={e=>setSelectedExam(e.target.value)} required><option value="">Choose an examination</option>{exams.map(ex=><option key={ex.id} value={ex.id}>{ex.title} — {courses.find(c=>c.id===ex.course_id)?.title || "Course"}</option>)}</select>
+        <textarea value={examQuestionText} onChange={e=>setExamQuestionText(e.target.value)} placeholder="Write the question" required/>
+        {examOptions.map((option,i)=><input key={i} value={option} onChange={e=>setExamOptions(prev=>prev.map((v,j)=>j===i?e.target.value:v))} placeholder={"Option "+String.fromCharCode(65+i)} required/>)}
+        <label>Correct answer</label><select value={examCorrectOption} onChange={e=>setExamCorrectOption(e.target.value)}><option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option></select>
+        <input type="number" min="1" value={examPoints} onChange={e=>setExamPoints(e.target.value)} placeholder="Question points"/>
+        <button className="cta" disabled={busy || !selectedExam}>Add question</button>
+      </form>
+      <p className="muted">The correct answer is stored privately in Supabase. Students only receive the question and answer choices. Every course uses a 70% pass mark unless its course settings specify otherwise.</p>
     </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
       <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small></div>
