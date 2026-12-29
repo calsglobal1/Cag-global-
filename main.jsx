@@ -1148,8 +1148,8 @@ Successful change combines a clear reason, participation, practical planning, ho
   }
   async function reviewPayment(id,status) {
     setBusy(true);setNotice("");
-    const {error}=await supabase.from("payment_submissions").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
-    setBusy(false);setNotice(error?error.message:"Payment marked "+status+".");
+    const {error}=await supabase.rpc("review_cag_programme_payment",{p_payment_id:id,p_status:status});
+    setBusy(false);setNotice(error?error.message:"Payment "+status+" and programme access updated where applicable.");
     if(!error)refresh();
   }
   if(!session||profile?.role!=="admin") return <section className="wrap inner-page"><h1>Administrator access required</h1><p>This area is restricted to authorised CAG administrators.</p></section>;
