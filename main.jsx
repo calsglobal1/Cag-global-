@@ -142,7 +142,7 @@ function App() {
     if (!supabase) return;
     async function loadPublishedCourses() {
       const { data, error } = await supabase.from("courses")
-        .select("id,title,summary,description,category,department,fee_type,fee_amount,fee_currency,duration,pass_mark")
+        .select("id,title,summary,description,category,department,level,fee_type,fee_amount,fee_currency,duration,pass_mark")
         .eq("published", true)
         .order("created_at", { ascending: true });
       if (!error) setCourses(data || []);
@@ -404,12 +404,19 @@ function App() {
             return groups;
           }, {})).map(([department, items]) => <div className="department" key={department}>
             <h3>{department}</h3>
-            <div className="course-grid">{items.map(course => <article className="course-card" key={course.id}>
-              <span className={course.fee_type === "Free" ? "badge free" : "badge paid"}>{course.fee_type || "Paid"}</span>
-              <h4>{course.title}</h4><p>{course.summary || course.description || "Explore this CALS learning programme."}</p>
-              <small>{course.duration || "Duration to be announced"} · {department}</small>
-              <button className="text-button" onClick={() => go("Course Details", course)}>View course <ChevronRight size={16}/></button>
-            </article>)}</div>
+            {["Beginner","Intermediate","Master Class"].map(levelName => {
+              const levelCourses = items.filter(course => (course.level || "Beginner") === levelName);
+              return levelCourses.length ? <div className="level-section" key={levelName}>
+                <h4 className="level-heading">{levelName} {levelName === "Beginner" ? "— Foundation Programme" : levelName === "Intermediate" ? "— Professional Development" : "— Advanced Professional Programme"}</h4>
+                <div className="course-grid">{levelCourses.map(course => <article className="course-card" key={course.id}>
+                  <span className="badge level">{levelName}</span>
+                  <span className={course.fee_type === "Free" ? "badge free" : "badge paid"}>{course.fee_type === "Free" ? "FREE" : "PAID"}</span>
+                  <h4>{course.title}</h4><p>{course.summary || course.description || "Explore this CALS learning programme."}</p>
+                  <small>{course.duration || "Duration to be announced"} · {department}</small>
+                  <button className="text-button" onClick={() => go("Course Details", course)}>View course <ChevronRight size={16}/></button>
+                </article>)}</div>
+              </div> : null;
+            })}
           </div>) : <div className="notice">There are no published courses yet. New courses will appear here when the CALS administrator publishes them.</div>}
           <h2>Featured Free Course</h2>
           {courses.filter(course => course.fee_type === "Free").map(course => <article className="featured-course" key={course.id}>
@@ -448,7 +455,7 @@ function App() {
       {page === "Course Details" && selectedCourse && <section className="wrap inner-page">
         <label>CALS GLOBAL ONLINE ACADEMY / COURSE DETAILS</label><h1>{selectedCourse.title}</h1>
         <p className="lead dark">{selectedCourse.summary || selectedCourse.description}</p>
-        <div className="course-meta"><span className={(selectedCourse.fee_type || selectedCourse.feeType) === "Free" ? "badge free" : "badge paid"}>{selectedCourse.fee_type || selectedCourse.feeType || "Paid"}</span><span>{selectedCourse.duration || "Duration to be announced"}</span><span>{selectedCourse.department || selectedCourse.category || "CALS"}</span></div>
+        <div className="course-meta"><span className="badge level">{selectedCourse.level || "Beginner"}</span><span className={(selectedCourse.fee_type || selectedCourse.feeType) === "Free" ? "badge free" : "badge paid"}>{selectedCourse.fee_type || selectedCourse.feeType || "Paid"}</span><span>{selectedCourse.duration || "Duration to be announced"}</span><span>{selectedCourse.department || selectedCourse.category || "CALS"}</span></div>
         <h2>What you will learn</h2><p>Build practical knowledge through guided lessons, examples, reflection and activities. The course is designed to connect learning with real-life situations and responsible action.</p>
         <h2>Learning modules</h2>
         {Array.isArray(selectedCourse.modules) && selectedCourse.modules.length
@@ -617,6 +624,7 @@ function AdminPanel({ session, profile }) {
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [department, setDepartment] = useState("Leadership & Management");
+  const [level, setLevel] = useState("Beginner");
   const [feeType, setFeeType] = useState("Free");
   const [feeAmount, setFeeAmount] = useState("");
   const [duration, setDuration] = useState("");
@@ -658,7 +666,7 @@ function AdminPanel({ session, profile }) {
     setBusy(true); setNotice("");
     const {error}=await supabase.from("courses").insert({
       title:title.trim(), summary:summary.trim(), description:summary.trim(),
-      category:"CALS", department, fee_type:feeType,
+      category:"CALS", department, level, fee_type:feeType,
       fee_amount:feeType === "Paid" && feeAmount.trim() ? Number(feeAmount) : null,
       fee_currency:"XAF", duration:duration.trim() || null, published:true
     });
@@ -1140,13 +1148,16 @@ Successful change combines a clear reason, participation, practical planning, ho
       <select value={department} onChange={e=>setDepartment(e.target.value)}>
         {["Leadership & Management","Public Speaking & Communication","Entrepreneurship & Business Development","Sales & Marketing","Digital & Technology Skills","Personal Development & Purpose","Financial Education"].map(item=><option key={item}>{item}</option>)}
       </select>
+      <select value={level} onChange={e=>{setLevel(e.target.value);setFeeType(e.target.value==="Beginner"?"Free":"Paid");}}>
+        <option value="Beginner">Beginner level — Free</option><option value="Intermediate">Intermediate level — Paid</option><option value="Master Class">Master Class level — Paid</option>
+      </select>
       <select value={feeType} onChange={e=>setFeeType(e.target.value)}>
         <option value="Free">Free course</option><option value="Paid">Paid course</option>
       </select>
       {feeType === "Paid" && <input type="number" min="0" step="1" value={feeAmount} onChange={e=>setFeeAmount(e.target.value)} placeholder="Course fee in XAF (optional until confirmed)"/>}
       <input value={duration} onChange={e=>setDuration(e.target.value)} placeholder="Course duration (e.g. 3 weeks)"/>
       <button className="cta" disabled={busy}>Publish course</button>
-    </form><h2>Existing courses</h2>{courses.map(c=><div className="admin-row" key={c.id}><b>{c.title}</b><span>{c.published?"Published":"Draft"}</span></div>)}
+    </form><h2>Existing courses</h2>{courses.map(c=><div className="admin-row" key={c.id}><b>{c.title}</b><span>{c.level || "Beginner"} · {c.fee_type || "Paid"} · {c.published?"Published":"Draft"}</span></div>)}
     <h2>Lesson management</h2>
     <p>Select a course, then add its lessons in teaching order.</p>
     {courses.find(c=>c.id===selectedCourse)?.title?.toLowerCase().includes("foundations of transformational leadership") && <div className="notice">
