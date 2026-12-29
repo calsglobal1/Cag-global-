@@ -1271,13 +1271,21 @@ function ProgrammeCatalogue({ session, onLogin }) {
 function ProgrammeStudentArea({session,go,openLearning}) {
   const [rows,setRows]=useState([]); const [assignments,setAssignments]=useState([]); const [submissions,setSubmissions]=useState([]);
   const [exam,setExam]=useState(null); const [questions,setQuestions]=useState([]); const [answers,setAnswers]=useState({});
-  const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [progress,setProgress]=useState({}); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
+  const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [progress,setProgress]=useState({});
+  const [certificates,setCertificates]=useState({}); const [studentName,setStudentName]=useState("");
+  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
   useEffect(()=>{load();},[session?.user?.id]);
   async function load(){
     if(!session?.user?.id)return;
     const {data,error}=await supabase.from("programme_enrollments").select("id,status,payment_status,programme_id,academic_programmes(id,title,department,level,pass_mark,programme_courses(course_id,courses(id,title)))").eq("student_id",session.user.id).order("enrolled_at",{ascending:false});
     if(error){setNotice(error.message);return;} setRows(data||[]);
     const ids=(data||[]).map(x=>x.programme_id);
+    const [{data:profileData},{data:certificateData}] = await Promise.all([
+      supabase.from("profiles").select("full_name").eq("id",session.user.id).maybeSingle(),
+      ids.length ? supabase.from("programme_certificates").select("programme_id,certificate_code,issued_at").eq("student_id",session.user.id).in("programme_id",ids) : Promise.resolve({data:[]})
+    ]);
+    setStudentName(profileData?.full_name || session.user.user_metadata?.full_name || session.user.email || "Successful Learner");
+    const certificateMap={}; (certificateData||[]).forEach(c=>certificateMap[c.programme_id]=c); setCertificates(certificateMap);
     if(!ids.length){setAssignments([]);setSubmissions([]);setProgress({});return;}
     const progressResults=await Promise.all(ids.map(id=>supabase.rpc("get_programme_student_status",{p_programme_id:id})));
     const nextProgress={}; ids.forEach((id,index)=>{if(!progressResults[index].error)nextProgress[id]=progressResults[index].data;}); setProgress(nextProgress);
@@ -1303,15 +1311,41 @@ function ProgrammeStudentArea({session,go,openLearning}) {
     setBusy(true);setNotice("");const {data,error}=await supabase.rpc("submit_programme_exam_attempt",{p_exam_id:exam.id,p_answers:answers});setBusy(false);
     if(error){setNotice(error.message);return;}setExamResult(data);setQuestions([]);setNotice(data.passed?"Congratulations! You passed and your single programme certificate has been issued.":"You did not reach the pass mark. Review your lessons and try again.");await load();
   }
+  function printProgrammeCertificate(programmeId){
+    const element=document.getElementById("programme-certificate-"+programmeId);
+    if(!element)return;
+    const originalId=element.id; element.id="cals-certificate"; window.print();
+    window.setTimeout(()=>{element.id=originalId;},1200);
+  }
   if(!session)return <p className="muted">Sign in to view your programme progress.</p>;
   return <section className="programme-panel"><h2>My Department Programmes</h2>{notice&&<p className="message">{notice}</p>}
-    {!rows.length?<p className="muted">You have not enrolled in a department programme yet.</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);
+    {!rows.length?<p className="muted">You have not enrolled in a department programme yet.</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);const cert=certificates[row.programme_id];
       return <article className="programme-card" key={row.id}><span className="badge level">{p?.level}</span><h3>{p?.title}</h3><p>Status: <b>{row.status}</b> · Payment: {row.payment_status}</p>
-        <div className="programme-progress"><p><b>Learning progress:</b> {progress[row.programme_id]?.lessons_completed||0} / {progress[row.programme_id]?.lesson_total||0} lessons completed</p><p><b>Assignments:</b> {progress[row.programme_id]?.assignments_accepted||0} / {progress[row.programme_id]?.assignments_required||0} accepted</p>{progress[row.programme_id]?.latest_exam_score!=null&&<p><b>Latest examination:</b> {progress[row.programme_id].latest_exam_score}% · {progress[row.programme_id].latest_exam_passed?"Passed":"Not passed"}</p>}{progress[row.programme_id]?.certificate_code&&<p className="certificate-status"><b>Programme certificate issued</b><br/>Certificate code: {progress[row.programme_id].certificate_code}</p>}</div>
+        <div className="programme-progress"><p><b>Learning progress:</b> {progress[row.programme_id]?.lessons_completed||0} / {progress[row.programme_id]?.lesson_total||0} lessons completed</p><p><b>Assignments:</b> {progress[row.programme_id]?.assignments_accepted||0} / {progress[row.programme_id]?.assignments_required||0} accepted</p>{progress[row.programme_id]?.latest_exam_score!=null&&<p><b>Latest examination:</b> {progress[row.programme_id].latest_exam_score}% · {progress[row.programme_id].latest_exam_passed?"Passed":"Not passed"}</p>}</div>
         <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>openLearning({id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
         <h4>Shared programme assignments</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.title}</b><p>{a.instructions}</p><p>Status: <b>{sub?.status||"Not submitted"}</b>{sub?.feedback?" · "+sub.feedback:""}</p>
           {sub?.status!=="accepted"&&<><textarea value={drafts[a.id]||""} onChange={e=>setDrafts(v=>({...v,[a.id]:e.target.value}))} placeholder="Write your assignment response..." rows="4"/><button disabled={busy} onClick={()=>submitAssignment(a.id)}>{sub?"Resubmit assignment":"Submit assignment"}</button></>}</div>;})}
         <h4>One general examination · {p?.pass_mark||70}% pass mark</h4><button disabled={busy||row.status!=="active"} onClick={()=>openExam(row.programme_id)}>Open programme examination</button><button className="secondary" onClick={load}>Refresh programme status</button>
+        {cert&&<><article id={"programme-certificate-"+row.programme_id} className="cals-certificate printable-certificate">
+          <div className="certificate-inner">
+            <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span>CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
+            <div className="certificate-emblem">CAG</div>
+            <p className="certificate-kicker">PROUDLY RECOGNISES ACHIEVEMENT</p>
+            <h2 className="certificate-title">CERTIFICATE <span>OF COMPLETION</span></h2>
+            <div className="certificate-rule"><i /></div>
+            <p className="certificate-presented">This certificate is proudly presented to</p>
+            <h1 className="certificate-recipient">{studentName}</h1>
+            <p className="certificate-description">In recognition of successfully completing the</p>
+            <h2 className="certificate-course">{p?.title||"CALS Global Online Academy Programme"}</h2>
+            <p className="certificate-description">under the {p?.department||"CALS"} department, and passing the general examination with the required standard.</p>
+            <div className="certificate-footer">
+              <div className="certificate-date"><strong>{new Date(cert.issued_at).toLocaleDateString()}</strong><span>DATE OF ISSUE</span></div>
+              <div className="certificate-seal"><span>★</span><small>CALS<br/>ACHIEVEMENT</small></div>
+              <div className="certificate-signature"><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
+            </div>
+            <div className="certificate-bottomline"><span>Certificate ID: <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
+          </div>
+        </article><button className="cta certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>Print / Save Programme Certificate as PDF</button></>}
       </article>;
     })}
     {exam&&<article className="programme-card"><h3>{exam.title}</h3><p>{exam.instructions}</p>{questions.map((q,i)=><div className="exam-question" key={q.question_id}><b>{i+1}. {q.question}</b>{(Array.isArray(q.options)?q.options:[]).map((option,index)=><label key={index}><input type="radio" name={q.question_id} checked={Number(answers[q.question_id])===index} onChange={()=>setAnswers(v=>({...v,[q.question_id]:index}))}/>{String.fromCharCode(65+index)}. {option}</label>)}</div>)}
