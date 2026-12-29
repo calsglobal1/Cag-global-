@@ -100,6 +100,7 @@ function App() {
   const [examResult, setExamResult] = useState(null);
   const [examStarted, setExamStarted] = useState(false);
   const [examBusy, setExamBusy] = useState(false);
+  const [certificateRecord, setCertificateRecord] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -221,6 +222,13 @@ function App() {
     if (error) { setMessage("Examination submission failed: " + error.message); return; }
     setExamResult(data);
     setExamStarted(false);
+    setCertificateRecord(null);
+    if (data?.passed && data?.certificate_code) {
+      const { data: cert } = await supabase.from("certificates")
+        .select("certificate_code,issued_at,profiles(full_name),courses(title)")
+        .eq("certificate_code", data.certificate_code).maybeSingle();
+      setCertificateRecord(cert || null);
+    }
     setMessage(data?.passed ? "Congratulations! You passed and your certificate has been issued." : "You did not reach the pass mark. You may review the lessons and try again.");
   }
 
@@ -493,7 +501,24 @@ function App() {
         {examResult && <article className="notice" style={{marginTop:"20px"}}>
           <h2>{examResult.passed ? "Examination passed!" : "Examination not passed"}</h2>
           <p>Your score: <b>{examResult.score}%</b> · Required: {examResult.pass_mark}%</p>
-          {examResult.passed && <p>Certificate code: <b>{examResult.certificate_code || "Issued"}</b></p>}
+          {examResult.passed && <>
+            <p>Certificate code: <b>{examResult.certificate_code || "Issued"}</b></p>
+            <article id="cals-certificate" style={{background:"#fff",color:"#17233b",border:"8px double #b08a3c",padding:"34px 22px",marginTop:"24px",textAlign:"center",borderRadius:"4px"}}>
+              <p style={{letterSpacing:"4px",fontWeight:700,color:"#9a762f"}}>COUNSELOR AWAH GROUP</p>
+              <h2 style={{fontSize:"30px",margin:"12px 0"}}>CERTIFICATE OF COMPLETION</h2>
+              <p>This certificate is proudly presented to</p>
+              <h1 style={{fontSize:"28px",textTransform:"uppercase",color:"#14294b"}}>{certificateRecord?.profiles?.full_name || profile?.full_name || session?.user?.email || "Successful Learner"}</h1>
+              <p>for successfully completing the course</p>
+              <h2 style={{color:"#9a762f"}}>{certificateRecord?.courses?.title || learningCourse?.title || "CALS Global Online Academy"}</h2>
+              <p>and passing the final examination with a score of <b>{examResult.score}%</b>.</p>
+              <p style={{marginTop:"24px"}}>Issued: {certificateRecord?.issued_at ? new Date(certificateRecord.issued_at).toLocaleDateString() : new Date().toLocaleDateString()}</p>
+              <p>Certificate ID: <b>{examResult.certificate_code}</b></p>
+              <p style={{marginTop:"28px",fontWeight:700}}>Awah Clinton Akwa</p>
+              <p style={{marginTop:"-8px"}}>Founder &amp; Visionary Leader</p>
+              <p style={{fontSize:"12px",marginTop:"24px"}}>Verify this certificate using its unique ID through the CAG certificate verification service.</p>
+            </article>
+            <button className="cta" type="button" onClick={()=>window.print()}>Print / Save Certificate as PDF</button>
+          </>}
           {!examResult.passed && <button onClick={()=>{setExamResult(null);setExamAnswers({});startFinalExam();}}>Try again</button>}
         </article>}
         {message && <p className="message" role="status">{message}</p>}
