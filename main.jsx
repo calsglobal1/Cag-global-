@@ -560,6 +560,8 @@ function AdminPanel({ session, profile }) {
   const [examCorrectOption, setExamCorrectOption] = useState("0");
   const [examPoints, setExamPoints] = useState("1");
   const [selectedExam, setSelectedExam] = useState("");
+  const [reviewQuestions, setReviewQuestions] = useState([]);
+  const [reviewBusy, setReviewBusy] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState("");
   const [lessonTitle, setLessonTitle] = useState("");
   const [lessonContent, setLessonContent] = useState("");
@@ -595,6 +597,17 @@ function AdminPanel({ session, profile }) {
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
   }
   useEffect(()=>{refresh();},[]);
+  async function loadExamQuestions(examId = selectedExam) {
+    if (!examId) { setReviewQuestions([]); return; }
+    setReviewBusy(true);
+    const { data, error } = await supabase.from("exam_questions")
+      .select("id,question,options,correct_option,points,position")
+      .eq("exam_id", examId).order("position", {ascending:true});
+    setReviewBusy(false);
+    if (error) { setNotice("Could not load examination questions: " + error.message); return; }
+    setReviewQuestions(data || []);
+  }
+  useEffect(()=>{loadExamQuestions(selectedExam);},[selectedExam]);
   async function addCourse(e) {
     e.preventDefault(); if(!title.trim()) return;
     setBusy(true); setNotice("");
@@ -650,7 +663,7 @@ function AdminPanel({ session, profile }) {
       correct_option:Number(examCorrectOption), points:Number(examPoints)||1, position:1
     });
     setBusy(false); setNotice(error ? error.message : "Question added successfully.");
-    if (!error) { setExamQuestionText(""); setExamOptions(["","","",""]); setExamCorrectOption("0"); setExamPoints("1"); }
+    if (!error) { setExamQuestionText(""); setExamOptions(["","","",""]); setExamCorrectOption("0"); setExamPoints("1"); await loadExamQuestions(selectedExam); }
   }
   async function generateExamQuestions() {
     const exam = exams.find(x => x.id === selectedExam);
@@ -710,7 +723,8 @@ function AdminPanel({ session, profile }) {
     const { error } = await supabase.from("exam_questions").insert(newQuestions);
     setBusy(false);
     setNotice(error ? "Automatic question generation failed: " + error.message :
-      newQuestions.length + " questions generated from the course lessons. Review them before publishing.");
+      newQuestions.length + " questions generated from the course lessons. Review them below before publishing.");
+    if (!error) await loadExamQuestions(exam.id);
   }
   async function publishExam(id) {
     setBusy(true);
@@ -795,6 +809,8 @@ function AdminPanel({ session, profile }) {
       </form>
       <button className="secondary" type="button" disabled={busy || !selectedExam} onClick={generateExamQuestions}>Generate questions from course lessons (up to 20)</button>
       <p className="muted">This free basic generator builds questions from your lesson notes. Review the questions before publishing. AI-powered generation can be added later.</p>
+      <div className="admin-row"><div><b>Review saved questions</b><p>{selectedExam ? reviewQuestions.length + " question(s) saved for this examination." : "Choose an examination above to view its questions."}</p></div><button className="secondary" type="button" disabled={!selectedExam || reviewBusy || busy} onClick={()=>loadExamQuestions()}>{reviewBusy ? "Loading..." : "Refresh questions"}</button></div>
+      {reviewBusy ? <p>Loading saved questions...</p> : reviewQuestions.length ? reviewQuestions.map((q,index)=><article className="admin-row" key={q.id}><div><b>Question {index+1}. {q.question}</b><ol type="A">{(Array.isArray(q.options) ? q.options : []).map((option,i)=><li key={i}><span>{option}</span>{i===Number(q.correct_option) ? " — Correct answer" : ""}</li>)}</ol><small>{q.points} point(s)</small></div></article>) : selectedExam ? <p>No questions found for this examination yet. Generate or add questions above.</p> : null}
       <p className="muted">The correct answer is stored privately in Supabase. Students only receive the question and answer choices. Every course uses a 70% pass mark unless its course settings specify otherwise.</p>
     </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
