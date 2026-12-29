@@ -1267,13 +1267,16 @@ function ProgrammeCatalogue({ session, onLogin }) {
 function ProgrammeStudentArea({session,go,openLearning}) {
   const [rows,setRows]=useState([]); const [assignments,setAssignments]=useState([]); const [submissions,setSubmissions]=useState([]);
   const [exam,setExam]=useState(null); const [questions,setQuestions]=useState([]); const [answers,setAnswers]=useState({});
-  const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
+  const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [progress,setProgress]=useState({}); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
   useEffect(()=>{load();},[session?.user?.id]);
   async function load(){
     if(!session?.user?.id)return;
     const {data,error}=await supabase.from("programme_enrollments").select("id,status,payment_status,programme_id,academic_programmes(id,title,department,level,pass_mark,programme_courses(course_id,courses(id,title)))").eq("student_id",session.user.id).order("enrolled_at",{ascending:false});
     if(error){setNotice(error.message);return;} setRows(data||[]);
-    const ids=(data||[]).map(x=>x.programme_id); if(!ids.length){setAssignments([]);setSubmissions([]);return;}
+    const ids=(data||[]).map(x=>x.programme_id);
+    if(!ids.length){setAssignments([]);setSubmissions([]);setProgress({});return;}
+    const progressResults=await Promise.all(ids.map(id=>supabase.rpc("get_programme_student_status",{p_programme_id:id})));
+    const nextProgress={}; ids.forEach((id,index)=>{if(!progressResults[index].error)nextProgress[id]=progressResults[index].data;}); setProgress(nextProgress);
     const [a,s]=await Promise.all([
       supabase.from("programme_assignments").select("id,programme_id,title,instructions,position,required").in("programme_id",ids).order("position"),
       supabase.from("programme_assignment_submissions").select("id,assignment_id,status,feedback,submitted_at").eq("student_id",session.user.id)
@@ -1300,6 +1303,7 @@ function ProgrammeStudentArea({session,go,openLearning}) {
   return <section className="programme-panel"><h2>My Department Programmes</h2>{notice&&<p className="message">{notice}</p>}
     {!rows.length?<p className="muted">You have not enrolled in a department programme yet.</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);
       return <article className="programme-card" key={row.id}><span className="badge level">{p?.level}</span><h3>{p?.title}</h3><p>Status: <b>{row.status}</b> · Payment: {row.payment_status}</p>
+        <div className="programme-progress"><p><b>Learning progress:</b> {progress[row.programme_id]?.lessons_completed||0} / {progress[row.programme_id]?.lesson_total||0} lessons completed</p><p><b>Assignments:</b> {progress[row.programme_id]?.assignments_accepted||0} / {progress[row.programme_id]?.assignments_required||0} accepted</p>{progress[row.programme_id]?.latest_exam_score!=null&&<p><b>Latest examination:</b> {progress[row.programme_id].latest_exam_score}% · {progress[row.programme_id].latest_exam_passed?"Passed":"Not passed"}</p>}{progress[row.programme_id]?.certificate_code&&<p className="certificate-status"><b>Programme certificate issued</b><br/>Certificate code: {progress[row.programme_id].certificate_code}</p>}</div>
         <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>openLearning({id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
         <h4>Shared programme assignments</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.title}</b><p>{a.instructions}</p><p>Status: <b>{sub?.status||"Not submitted"}</b>{sub?.feedback?" · "+sub.feedback:""}</p>
           {sub?.status!=="accepted"&&<><textarea value={drafts[a.id]||""} onChange={e=>setDrafts(v=>({...v,[a.id]:e.target.value}))} placeholder="Write your assignment response..." rows="4"/><button disabled={busy} onClick={()=>submitAssignment(a.id)}>{sub?"Resubmit assignment":"Submit assignment"}</button></>}</div>;})}
