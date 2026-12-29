@@ -396,7 +396,8 @@ function App() {
             <p>Free and paid learning programmes designed to develop capable, confident and responsible people.</p></div>
             <button onClick={() => go(session ? "Dashboard" : "Student Login")}>Student Portal</button></div>
           <div className="notice"><b>How learning works:</b> Learners can explore the course catalogue. Free-course access and paid-course enrolment will be activated as the student platform and payment verification workflow are completed. Certificates are intended for learners who complete the required lessons and pass the course assessment.</div>
-          <h2>Academic Departments & Course Catalogue</h2>
+          <ProgrammeCatalogue session={session} onLogin={()=>go("Student Login")}/>
+          <h2>Existing Course Records</h2>
           <p className="muted">The catalogue below is the initial programme offering. Course duration and fee classification are proposed and may be adjusted before enrolment opens.</p>
           {courses.length ? Object.entries(courses.reduce((groups, course) => {
             const department = course.department || course.category || "CALS Programmes";
@@ -562,7 +563,8 @@ function App() {
             <article><BookOpen /><h3>Learning</h3><p>Lessons and progress will appear here.</p></article>
             <article><b className="medal">★</b><h3>Certificates</h3><p>Certificates after course completion and passing exams.</p></article>
           </div>
-          <h2>My Courses</h2>
+          <ProgrammeStudentArea session={session} go={go}/>
+          <h2>My Existing Course Enrolments</h2>
           {enrolments.length ? enrolments.map((item) => <article className="course" key={item.id}>
             <div><b>{item.courses?.title || "Course"}</b><p>{item.status}</p></div>
             <button onClick={() => { setLearningCourse({ id: item.course_id, title: item.courses?.title || "Course" }); setCourseLessons([]); setLessonCompletions([]); go("Learning Classroom"); }}>Open classroom</button>
@@ -1215,6 +1217,78 @@ Successful change combines a clear reason, participation, practical planning, ho
     </div>):<p>No payment submissions found.</p>)}
     {tab==="Messages"&&(messages.length?messages.map(m=><div className="admin-row" key={m.id}><div><b>{m.subject||"Website enquiry"}</b><p>{m.name} · {m.email}</p><p>{m.message}</p></div></div>):<p>No contact messages found.</p>)}
     <button className="secondary" onClick={refresh}>Refresh records</button>
+  </section>;
+}
+
+
+function ProgrammeCatalogue({ session, onLogin }) {
+  const [programmes,setProgrammes]=useState([]); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
+  useEffect(()=>{load();},[]);
+  async function load(){
+    const {data,error}=await supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,pass_mark,programme_courses(course_id,courses(title,summary,duration))").eq("published",true).order("department").order("level");
+    if(error){setNotice("Programmes could not be loaded: "+error.message);return;} setProgrammes(data||[]);
+  }
+  async function enrol(programme){
+    if(!session){onLogin();return;} setBusy(true);setNotice("");
+    const {error}=await supabase.rpc("enroll_in_programme",{p_programme_id:programme.id}); setBusy(false);
+    if(error){setNotice(error.message);return;} setNotice("You are enrolled in this "+programme.level+" programme. All courses in this pathway are now available in your Student Dashboard.");
+  }
+  return <section className="programme-panel"><h2>Unified Department Programmes</h2><p className="muted">Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.</p>
+    {notice&&<p className="message">{notice}</p>}
+    {programmes.length===0?<p className="muted">No programmes have been released yet.</p>:programmes.map(p=><article className="programme-card" key={p.id}>
+      <div className="programme-card-head"><span className="badge level">{p.level}</span><span className={Number(p.fee_amount||0)===0?"badge free":"badge paid"}>{Number(p.fee_amount||0)===0?"FREE":"PAID PROGRAMME"}</span></div>
+      <h3>{p.title}</h3><p>{p.description}</p><p><b>{p.programme_courses?.length||0} courses in this pathway</b> · Pass mark: {p.pass_mark}%</p>
+      <ul>{(p.programme_courses||[]).sort((a,b)=>a.position-b.position).map(x=><li key={x.course_id}>{x.courses?.title}</li>)}</ul>
+      <button disabled={busy} onClick={()=>enrol(p)}>{busy?"Please wait...":Number(p.fee_amount||0)===0?"Enrol in free programme":"Paid programme"}</button>
+    </article>)}
+  </section>;
+}
+
+function ProgrammeStudentArea({session,go}) {
+  const [rows,setRows]=useState([]); const [assignments,setAssignments]=useState([]); const [submissions,setSubmissions]=useState([]);
+  const [exam,setExam]=useState(null); const [questions,setQuestions]=useState([]); const [answers,setAnswers]=useState({});
+  const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
+  useEffect(()=>{load();},[session?.user?.id]);
+  async function load(){
+    if(!session?.user?.id)return;
+    const {data,error}=await supabase.from("programme_enrollments").select("id,status,payment_status,programme_id,academic_programmes(id,title,department,level,pass_mark,programme_courses(course_id,courses(id,title)))").eq("student_id",session.user.id).order("enrolled_at",{ascending:false});
+    if(error){setNotice(error.message);return;} setRows(data||[]);
+    const ids=(data||[]).map(x=>x.programme_id); if(!ids.length){setAssignments([]);setSubmissions([]);return;}
+    const [a,s]=await Promise.all([
+      supabase.from("programme_assignments").select("id,programme_id,title,instructions,position,required").in("programme_id",ids).order("position"),
+      supabase.from("programme_assignment_submissions").select("id,assignment_id,status,feedback,submitted_at").eq("student_id",session.user.id)
+    ]);
+    if(a.error)setNotice(a.error.message);else setAssignments(a.data||[]); if(s.error)setNotice(s.error.message);else setSubmissions(s.data||[]);
+  }
+  async function submitAssignment(id){
+    const textValue=drafts[id]||""; if(!textValue.trim()){setNotice("Please write your assignment response before submitting.");return;}
+    setBusy(true);setNotice(""); const {error}=await supabase.rpc("submit_programme_assignment",{p_assignment_id:id,p_submission_text:textValue,p_file_path:null}); setBusy(false);
+    if(error){setNotice(error.message);return;} setNotice("Assignment submitted. It will be reviewed by the programme administrator."); await load();
+  }
+  async function openExam(programmeId){
+    const {data,error}=await supabase.from("programme_exams").select("id,title,instructions,pass_mark,published").eq("programme_id",programmeId).eq("published",true).maybeSingle();
+    if(error||!data){setNotice(error?.message||"The general examination is not yet available.");return;}
+    setExam(data);setExamResult(null);setAnswers({});
+    const {data:q,error:qError}=await supabase.rpc("get_programme_exam_questions",{p_exam_id:data.id}); if(qError){setNotice(qError.message);return;} setQuestions(q||[]);
+  }
+  async function submitExam(){
+    if(!exam||questions.some(q=>answers[q.question_id]===undefined)){setNotice("Please answer every examination question.");return;}
+    setBusy(true);setNotice("");const {data,error}=await supabase.rpc("submit_programme_exam_attempt",{p_exam_id:exam.id,p_answers:answers});setBusy(false);
+    if(error){setNotice(error.message);return;}setExamResult(data);setQuestions([]);setNotice(data.passed?"Congratulations! You passed and your single programme certificate has been issued.":"You did not reach the pass mark. Review your lessons and try again.");await load();
+  }
+  if(!session)return <p className="muted">Sign in to view your programme progress.</p>;
+  return <section className="programme-panel"><h2>My Department Programmes</h2>{notice&&<p className="message">{notice}</p>}
+    {!rows.length?<p className="muted">You have not enrolled in a department programme yet.</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);
+      return <article className="programme-card" key={row.id}><span className="badge level">{p?.level}</span><h3>{p?.title}</h3><p>Status: <b>{row.status}</b> · Payment: {row.payment_status}</p>
+        <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>go("Learning Classroom",{id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
+        <h4>Shared programme assignments</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.title}</b><p>{a.instructions}</p><p>Status: <b>{sub?.status||"Not submitted"}</b>{sub?.feedback?" · "+sub.feedback:""}</p>
+          {sub?.status!=="accepted"&&<><textarea value={drafts[a.id]||""} onChange={e=>setDrafts(v=>({...v,[a.id]:e.target.value}))} placeholder="Write your assignment response..." rows="4"/><button disabled={busy} onClick={()=>submitAssignment(a.id)}>{sub?"Resubmit assignment":"Submit assignment"}</button></>}</div>;})}
+        <h4>One general examination · {p?.pass_mark||70}% pass mark</h4><button disabled={busy||row.status!=="active"} onClick={()=>openExam(row.programme_id)}>Open programme examination</button><button className="secondary" onClick={load}>Refresh programme status</button>
+      </article>;
+    })}
+    {exam&&<article className="programme-card"><h3>{exam.title}</h3><p>{exam.instructions}</p>{questions.map((q,i)=><div className="exam-question" key={q.question_id}><b>{i+1}. {q.question}</b>{(Array.isArray(q.options)?q.options:[]).map((option,index)=><label key={index}><input type="radio" name={q.question_id} checked={Number(answers[q.question_id])===index} onChange={()=>setAnswers(v=>({...v,[q.question_id]:index}))}/>{String.fromCharCode(65+index)}. {option}</label>)}</div>)}
+      {questions.length>0&&<button disabled={busy} onClick={submitExam}>Submit general examination</button>}<button className="secondary" onClick={()=>{setExam(null);setQuestions([]);}}>Close examination</button></article>}
+    {examResult&&<div className="notice"><b>{examResult.passed?"Passed":"Not passed"}</b> · Score: {examResult.score}% · Required: {examResult.pass_mark}% {examResult.certificate_code&&<p>Programme certificate code: <b>{examResult.certificate_code}</b></p>}</div>}
   </section>;
 }
 
