@@ -169,10 +169,11 @@ function App() {
     let active = true;
     async function loadLearningRoom() {
       setLearningBusy(true);
-      const [lessonResult, completionResult, examResult] = await Promise.all([
+      const [lessonResult, completionResult, examResult, certificateResult] = await Promise.all([
         supabase.from("lessons").select("id,title,content,video_url,position").eq("course_id", learningCourse.id).order("position", { ascending: true }),
         supabase.from("lesson_completions").select("id,lesson_id,completed_at").eq("student_id", session.user.id),
-        supabase.from("exams").select("id,title,instructions,published").eq("course_id", learningCourse.id).eq("published", true).limit(1).maybeSingle()
+        supabase.from("exams").select("id,title,instructions,published").eq("course_id", learningCourse.id).eq("published", true).limit(1).maybeSingle(),
+        supabase.from("certificates").select("certificate_code,issued_at").eq("student_id", session.user.id).eq("course_id", learningCourse.id).maybeSingle()
       ]);
       if (!active) return;
       if (lessonResult.error) setMessage("Lessons could not be loaded: " + lessonResult.error.message);
@@ -181,7 +182,20 @@ function App() {
       else setLessonCompletions(completionResult.data || []);
       if (examResult.error) console.error("Published examination lookup failed:", examResult.error);
       setActiveExam(examResult.data || null);
-      setExamQuestions([]); setExamAnswers({}); setExamResult(null); setExamStarted(false);
+      setExamQuestions([]); setExamAnswers({}); setExamStarted(false);
+      if (certificateResult.error) {
+        console.error("Certificate lookup failed:", certificateResult.error);
+        setExamResult(null);
+        setCertificateRecord(null);
+      } else if (certificateResult.data) {
+        const { data: studentProfile } = await supabase.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
+        const { data: courseExam } = await supabase.from("exam_attempts").select("score,exam_id,exams!inner(course_id)").eq("student_id", session.user.id).eq("exams.course_id", learningCourse.id).order("submitted_at", { ascending: false }).limit(1).maybeSingle();
+        setCertificateRecord({ ...certificateResult.data, profiles: studentProfile || null, courses: { title: learningCourse.title } });
+        setExamResult({ passed: true, score: courseExam?.score ?? 0, pass_mark: learningCourse.pass_mark ?? 70, certificate_code: certificateResult.data.certificate_code });
+      } else {
+        setExamResult(null);
+        setCertificateRecord(null);
+      }
       setLearningBusy(false);
     }
     loadLearningRoom().catch(error => { if (active) { setMessage(error.message || "Could not load the learning classroom."); setLearningBusy(false); } });
