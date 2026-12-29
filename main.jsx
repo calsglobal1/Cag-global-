@@ -90,6 +90,10 @@ function App() {
   const [courses, setCourses] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [enrolments, setEnrolments] = useState([]);
+  const [learningCourse, setLearningCourse] = useState(null);
+  const [courseLessons, setCourseLessons] = useState([]);
+  const [lessonCompletions, setLessonCompletions] = useState([]);
+  const [learningBusy, setLearningBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -146,12 +150,32 @@ function App() {
       return;
     }
     supabase.from("enrollments")
-      .select("id,status,courses(title)")
+      .select("id,status,course_id,courses(title)")
       .eq("student_id", session.user.id)
       .then(({ data, error }) => {
         if (!error) setEnrolments(data || []);
       }).catch(() => {});
   }, [session]);
+
+  useEffect(() => {
+    if (!supabase || !session?.user?.id || page !== "Learning Classroom" || !learningCourse?.id) return;
+    let active = true;
+    async function loadLearningRoom() {
+      setLearningBusy(true);
+      const [lessonResult, completionResult] = await Promise.all([
+        supabase.from("lessons").select("id,title,content,video_url,position").eq("course_id", learningCourse.id).order("position", { ascending: true }),
+        supabase.from("lesson_completions").select("id,lesson_id,completed_at").eq("student_id", session.user.id)
+      ]);
+      if (!active) return;
+      if (lessonResult.error) setMessage("Lessons could not be loaded: " + lessonResult.error.message);
+      else setCourseLessons(lessonResult.data || []);
+      if (completionResult.error) setMessage("Learning progress could not be loaded: " + completionResult.error.message);
+      else setLessonCompletions(completionResult.data || []);
+      setLearningBusy(false);
+    }
+    loadLearningRoom().catch(error => { if (active) { setMessage(error.message || "Could not load the learning classroom."); setLearningBusy(false); } });
+    return () => { active = false; };
+  }, [page, learningCourse, session]);
 
   const go = (nextPage, course = null) => {
     setPage(nextPage);
@@ -160,6 +184,19 @@ function App() {
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  async function markLessonComplete(lessonId) {
+    if (!session?.user?.id) return;
+    setLearningBusy(true);
+    const { error } = await supabase.from("lesson_completions").insert({ student_id: session.user.id, lesson_id: lessonId });
+    if (error && error.code !== "23505") setMessage("Could not save lesson progress: " + error.message);
+    else {
+      const { data, error: reloadError } = await supabase.from("lesson_completions").select("id,lesson_id,completed_at").eq("student_id", session.user.id);
+      if (!reloadError) setLessonCompletions(data || []);
+      setMessage(error?.code === "23505" ? "This lesson is already marked complete." : "Lesson marked as completed.");
+    }
+    setLearningBusy(false);
+  }
 
   async function authenticate(kind) {
     if (!supabase) {
@@ -384,6 +421,24 @@ function App() {
 
       {page === "Administration" && <AdminPanel session={session} profile={isAdmin ? { ...profile, role: "admin" } : profile} />}
 
+      {page === "Learning Classroom" && learningCourse && <section className="wrap inner-page">
+        <label>CALS GLOBAL ONLINE ACADEMY / LEARNING CLASSROOM</label>
+        <h1>{learningCourse.title}</h1>
+        <p className="lead dark">Work through the lessons in order. Your completed lessons are saved to your student account.</p>
+        {learningBusy && <p className="message">Loading your lessons and progress...</p>}
+        <div className="notice"><b>Progress:</b> {lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length} of {courseLessons.length} lessons completed.</div>
+        {courseLessons.length ? courseLessons.map((lesson, index) => {
+          const completed = lessonCompletions.some(item => item.lesson_id === lesson.id);
+          return <article className="course" key={lesson.id} style={{display:"block", marginBottom:"16px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",gap:"12px",alignItems:"center"}}><h3>Lesson {lesson.position || index + 1}: {lesson.title}</h3><span>{completed ? "Completed ✓" : "Not completed"}</span></div>
+            {lesson.content && <div style={{whiteSpace:"pre-wrap",lineHeight:1.7}}>{lesson.content}</div>}
+            {lesson.video_url && <p><a href={lesson.video_url} target="_blank" rel="noreferrer">Watch lesson video</a></p>}
+            <button disabled={completed || learningBusy} onClick={() => markLessonComplete(lesson.id)}>{completed ? "Completed" : "Mark lesson as complete"}</button>
+          </article>;
+        }) : (!learningBusy && <p className="notice">No lessons have been published for this course yet. Please check back soon.</p>)}
+        <button className="secondary" onClick={() => go("Dashboard")}>Back to Student Dashboard</button>
+      </section>}
+
       {page === "Dashboard" && <section className="wrap inner-page">
         <label>CALS STUDENT PORTAL</label><h1>My Learning Dashboard</h1>
         {!session ? <button onClick={() => go("Student Login")}>Sign in first</button> : <>
@@ -396,7 +451,9 @@ function App() {
           </div>
           <h2>My Courses</h2>
           {enrolments.length ? enrolments.map((item) => <article className="course" key={item.id}>
-            <b>{item.courses?.title || "Course"}</b><span>{item.status}</span></article>) : <p className="muted">You have not enrolled in a course yet.</p>}
+            <div><b>{item.courses?.title || "Course"}</b><p>{item.status}</p></div>
+            <button onClick={() => { setLearningCourse({ id: item.course_id, title: item.courses?.title || "Course" }); setCourseLessons([]); setLessonCompletions([]); go("Learning Classroom"); }}>Open classroom</button>
+          </article>) : <p className="muted">You have not enrolled in a course yet.</p>}
         </>}
       </section>}
 
