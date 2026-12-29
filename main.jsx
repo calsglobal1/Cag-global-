@@ -1291,7 +1291,7 @@ function ProgrammeStudentArea({session,go,openLearning}) {
   const [exam,setExam]=useState(null); const [questions,setQuestions]=useState([]); const [answers,setAnswers]=useState({});
   const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [progress,setProgress]=useState({});
   const [certificates,setCertificates]=useState({}); const [studentName,setStudentName]=useState("");
-  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
+  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState(""); const [assignmentFiles,setAssignmentFiles]=useState({}); const [openingFile,setOpeningFile]=useState("");
   useEffect(()=>{load();},[session?.user?.id]);
   async function load(){
     if(!session?.user?.id)return;
