@@ -621,6 +621,7 @@ function AdminPanel({ session, profile }) {
   const [lessonContent, setLessonContent] = useState("");
   const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
+  const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
   const [title, setTitle] = useState("");
@@ -633,13 +634,14 @@ function AdminPanel({ session, profile }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m,x] = await Promise.all([
+    const [c,p,m,x,ps] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
-      supabase.from("exams").select("*").order("course_id")
+      supabase.from("exams").select("*").order("course_id"),
+      supabase.from("programme_assignment_submissions").select("*,programme_assignments(title,programme_id,academic_programmes(title)),profiles!programme_assignment_submissions_student_id_fkey(full_name)").order("submitted_at",{ascending:false})
     ]);
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
@@ -647,6 +649,7 @@ function AdminPanel({ session, profile }) {
       p.error && "Payments: " + p.error.message,
       m.error && "Messages: " + m.error.message,
       x.error && "Examinations: " + x.error.message,
+      ps.error && "Programme submissions: " + ps.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
@@ -1127,6 +1130,14 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(true); const {error}=await supabase.from("exams").update({published:false}).eq("id",id);
     setBusy(false); setNotice(error?error.message:"Examination unpublished."); if(!error) await refresh();
   }
+  async function reviewProgrammeSubmission(id,status,feedback) {
+    setBusy(true);setNotice("");
+    const {error}=await supabase.from("programme_assignment_submissions").update({
+      status,feedback:feedback||null,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()
+    }).eq("id",id);
+    setBusy(false);setNotice(error?"Assignment review failed: "+error.message:"Assignment marked "+status+".");
+    if(!error)await refresh();
+  }
   async function reviewPayment(id,status) {
     setBusy(true);setNotice("");
     const {error}=await supabase.from("payment_submissions").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
@@ -1137,7 +1148,7 @@ Successful change combines a clear reason, participation, practical planning, ho
   return <section className="wrap inner-page">
     <label>CAG MANAGEMENT</label><h1>Administration Dashboard</h1>
     <p>Welcome, {profile.full_name||session.user.email}. Manage core website records here.</p>
-    <div className="admin-tabs">{["Overview","Courses","Examinations","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}</button>)}</div>
+    <div className="admin-tabs">{["Overview","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
     {tab==="Overview"&&<div className="cards">
       <article className="card"><h3>Courses</h3><strong>{courses.length}</strong><p>Course records</p></article>
@@ -1210,6 +1221,20 @@ Successful change combines a clear reason, participation, practical planning, ho
       <div className="admin-row"><div><b>Review saved questions</b><p>{selectedExam ? reviewQuestions.length + " question(s) saved for this examination." : "Choose an examination above to view its questions."}</p></div><button className="secondary" type="button" disabled={!selectedExam || reviewBusy || busy} onClick={()=>loadExamQuestions()}>{reviewBusy ? "Loading..." : "Refresh questions"}</button></div>
       {reviewBusy ? <p>Loading saved questions...</p> : reviewQuestions.length ? reviewQuestions.map((q,index)=><article className="admin-row" key={q.id}><div><b>Question {index+1}. {q.question}</b><ol type="A">{(Array.isArray(q.options) ? q.options : []).map((option,i)=><li key={i}><span>{option}</span>{i===Number(q.correct_option) ? " — Correct answer" : ""}</li>)}</ol><small>{q.points} point(s)</small></div></article>) : selectedExam ? <p>No questions found for this examination yet. Generate or add questions above.</p> : null}
       <p className="muted">The correct answer is stored privately in Supabase. Students only receive the question and answer choices. Every course uses a 70% pass mark unless its course settings specify otherwise.</p>
+    </>}
+    {tab==="Programmes"&&<><h2>Unified Academic Programmes</h2>
+      <p className="muted">Programme bundles are configured in the database. The Leadership & Management Beginner pathway remains unpublished until all checks are complete.</p>
+      {programmeSubmissions.length===0&&<p>No assignment submissions have been received.</p>}
+      {courses.filter(c=>c.department==="Leadership & Management").map(c=><div className="admin-row" key={c.id}><div><b>{c.title}</b><p>{c.level||"Beginner"} · {c.published?"Published":"Draft"}</p></div></div>)}
+    </>}
+    {tab==="Assignments"&&<><h2>Programme Assignment Reviews</h2>
+      {programmeSubmissions.length?programmeSubmissions.map(s=><article className="admin-row" key={s.id}>
+        <div><b>{s.programme_assignments?.title||"Programme assignment"}</b><p>{s.profiles?.full_name||"Student"} · {s.programme_assignments?.academic_programmes?.title||"Programme"}</p>
+          <p>{s.submission_text||"File submission: "+(s.file_path||"No text provided")}</p><small>Status: {s.status}</small>
+          {s.feedback&&<p>Previous feedback: {s.feedback}</p>}
+        </div>
+        <div className="admin-actions"><button disabled={busy} onClick={()=>reviewProgrammeSubmission(s.id,"accepted","Accepted. Well done.")}>Accept</button><button className="secondary" disabled={busy} onClick={()=>{const feedback=window.prompt("Feedback for the student (what should be improved)?");if(feedback!==null)reviewProgrammeSubmission(s.id,"revision_required",feedback);}}>Request revision</button></div>
+      </article>):<p>No programme assignment submissions yet.</p>}
     </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
       <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small></div>
