@@ -599,6 +599,7 @@ function AdminPanel({ session, profile }) {
   const [academicProgrammes, setAcademicProgrammes] = useState([]);
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
+  const [openingPaymentProof,setOpeningPaymentProof] = useState("");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [department, setDepartment] = useState("Leadership & Management");
@@ -1131,6 +1132,13 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(false);setNotice(error?"Assignment review failed: "+error.message:"Assignment marked "+status+".");
     if(!error)await refresh();
   }
+  async function openPaymentProof(path){
+    if(!path)return; setOpeningPaymentProof(path);
+    const {data,error}=await supabase.storage.from("Payment-proofs").createSignedUrl(path,300);
+    setOpeningPaymentProof("");
+    if(error){setNotice("Could not open payment proof: "+error.message);return;}
+    window.open(data.signedUrl,"_blank","noopener,noreferrer");
+  }
   async function reviewPayment(id,status) {
     setBusy(true);setNotice("");
     const {error}=await supabase.from("payment_submissions").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
@@ -1246,7 +1254,7 @@ Successful change combines a clear reason, participation, practical planning, ho
       </article>):<p>No programme assignment submissions yet. New learner submissions will appear here.</p>}
     </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
-      <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small></div>
+      <div><b>{p.course_title||p.course_code||"Course payment"}</b><p>{p.amount} {p.currency} · {p.country} · {p.transaction_reference}</p><small>Status: {p.status}</small>{p.proof_file_path&&<p><button className="text-button" disabled={openingPaymentProof===p.proof_file_path} onClick={()=>openPaymentProof(p.proof_file_path)}>{openingPaymentProof===p.proof_file_path?"Preparing secure link...":"View payment receipt"}</button></p>}</div>
       {p.status==="pending"&&<div className="admin-actions"><button onClick={()=>reviewPayment(p.id,"approved")} disabled={busy}>Approve</button><button onClick={()=>reviewPayment(p.id,"rejected")} disabled={busy}>Reject</button></div>}
     </div>):<p>No payment submissions found.</p>)}
     {tab==="Messages"&&(messages.length?messages.map(m=><div className="admin-row" key={m.id}><div><b>{m.subject||"Website enquiry"}</b><p>{m.name} · {m.email}</p><p>{m.message}</p></div></div>):<p>No contact messages found.</p>)}
