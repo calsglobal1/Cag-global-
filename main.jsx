@@ -599,7 +599,7 @@ function AdminPanel({ session, profile }) {
   const [academicProgrammes, setAcademicProgrammes] = useState([]);
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
-  const [openingPaymentProof,setOpeningPaymentProof] = useState("");
+  const [openingPaymentProof,setOpeningPaymentProof] = useState(""); const [openingFile,setOpeningFile] = useState("");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [department, setDepartment] = useState("Leadership & Management");
@@ -1132,6 +1132,13 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(false);setNotice(error?"Assignment review failed: "+error.message:"Assignment marked "+status+".");
     if(!error)await refresh();
   }
+  async function openAssignmentFile(path){
+    if(!path)return; setOpeningFile(path);
+    const {data,error}=await supabase.storage.from("assignment-submissions").createSignedUrl(path,300);
+    setOpeningFile("");
+    if(error){setNotice("Could not open assignment attachment: "+error.message);return;}
+    window.open(data.signedUrl,"_blank","noopener,noreferrer");
+  }
   async function openPaymentProof(path){
     if(!path)return; setOpeningPaymentProof(path);
     const {data,error}=await supabase.storage.from("Payment-proofs").createSignedUrl(path,300);
@@ -1327,13 +1334,7 @@ function ProgrammeStudentArea({session,go,openLearning}) {
     if(error){setNotice("Submission could not be saved: "+error.message);return;}
     setAssignmentFiles(v=>({...v,[id]:null})); setNotice("Assignment submitted successfully. It will be reviewed by the programme administrator."); await load();
   }
-  async function openAssignmentFile(path){
-    if(!path)return; setOpeningFile(path);
-    const {data,error}=await supabase.storage.from("assignment-submissions").createSignedUrl(path,300);
-    setOpeningFile("");
-    if(error){setNotice("Could not open attachment: "+error.message);return;}
-    window.open(data.signedUrl,"_blank","noopener,noreferrer");
-  }
+
   async function openExam(programmeId){
     const {data,error}=await supabase.from("programme_exams").select("id,title,instructions,pass_mark,published").eq("programme_id",programmeId).eq("published",true).maybeSingle();
     if(error||!data){setNotice(error?.message||"The general examination is not yet available.");return;}
