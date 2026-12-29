@@ -652,6 +652,66 @@ function AdminPanel({ session, profile }) {
     setBusy(false); setNotice(error ? error.message : "Question added successfully.");
     if (!error) { setExamQuestionText(""); setExamOptions(["","","",""]); setExamCorrectOption("0"); setExamPoints("1"); }
   }
+  async function generateExamQuestions() {
+    const exam = exams.find(x => x.id === selectedExam);
+    if (!exam) { setNotice("Choose an examination first."); return; }
+    setBusy(true); setNotice("Preparing questions from the course lessons...");
+    const [lessonResult, existingResult] = await Promise.all([
+      supabase.from("lessons").select("id,title,content,position").eq("course_id", exam.course_id).order("position", {ascending:true}),
+      supabase.from("exam_questions").select("id,question").eq("exam_id", exam.id)
+    ]);
+    if (lessonResult.error || existingResult.error) {
+      setBusy(false);
+      setNotice("Questions could not be generated: " + (lessonResult.error?.message || existingResult.error?.message));
+      return;
+    }
+    const sourceLessons = lessonResult.data || [];
+    const existing = existingResult.data || [];
+    if (!sourceLessons.length) {
+      setBusy(false); setNotice("Add course lessons with learning notes before generating examination questions."); return;
+    }
+    const target = 20;
+    const remaining = Math.max(0, target - existing.length);
+    if (!remaining) {
+      setBusy(false); setNotice("This examination already has 20 or more questions."); return;
+    }
+    const clean = value => String(value || "").replace(/\\s+/g, " ").trim();
+    const summaries = sourceLessons.map(lesson => {
+      const raw = clean(lesson.content);
+      const firstSentence = raw.split(/(?<=[.!?])\\s+/)[0] || raw;
+      return { title: clean(lesson.title), answer: (firstSentence || clean(lesson.title)).slice(0, 190) };
+    });
+    const newQuestions = [];
+    for (let i = 0; i < remaining; i++) {
+      const sourceIndex = i % summaries.length;
+      const source = summaries[sourceIndex];
+      const distractors = summaries.filter((_, index) => index !== sourceIndex)
+        .map(item => item.answer)
+        .filter((value, index, all) => value && value !== source.answer && all.indexOf(value) === index)
+        .slice(0, 3);
+      const fallback = [
+        "It focuses only on completing tasks without understanding the subject.",
+        "It means avoiding the ideas and practices explained in the lesson.",
+        "It is unrelated to the learning objectives of this course."
+      ];
+      while (distractors.length < 3) distractors.push(fallback[distractors.length]);
+      const correctPosition = (i * 3) % 4;
+      const options = distractors.slice(0, 3);
+      options.splice(correctPosition, 0, source.answer);
+      newQuestions.push({
+        exam_id: exam.id,
+        question: "Which statement best reflects the lesson on " + source.title + "?",
+        options,
+        correct_option: correctPosition,
+        points: 1,
+        position: existing.length + i + 1
+      });
+    }
+    const { error } = await supabase.from("exam_questions").insert(newQuestions);
+    setBusy(false);
+    setNotice(error ? "Automatic question generation failed: " + error.message :
+      newQuestions.length + " questions generated from the course lessons. Review them before publishing.");
+  }
   async function publishExam(id) {
     setBusy(true);
     const count = await supabase.from("exam_questions").select("id",{count:"exact",head:true}).eq("exam_id",id);
@@ -733,6 +793,8 @@ function AdminPanel({ session, profile }) {
         <input type="number" min="1" value={examPoints} onChange={e=>setExamPoints(e.target.value)} placeholder="Question points"/>
         <button className="cta" disabled={busy || !selectedExam}>Add question</button>
       </form>
+      <button className="secondary" type="button" disabled={busy || !selectedExam} onClick={generateExamQuestions}>Generate questions from course lessons (up to 20)</button>
+      <p className="muted">This free basic generator builds questions from your lesson notes. Review the questions before publishing. AI-powered generation can be added later.</p>
       <p className="muted">The correct answer is stored privately in Supabase. Students only receive the question and answer choices. Every course uses a 70% pass mark unless its course settings specify otherwise.</p>
     </>}
     {tab==="Payments"&&(payments.length?payments.map(p=><div className="admin-row" key={p.id}>
