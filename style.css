@@ -38,3 +38,11 @@
  .certificate-inner{min-height:175mm!important;padding:10mm 6%!important}
  .certificate-print-button{display:none!important}
 }
+
+
+/* CALS three-level academic pathway */
+.badge.level{background:#e9edf8;color:#24365f;margin-right:6px}
+.level-section{margin:20px 0 28px}
+.level-heading{font-size:17px;color:#26355f;margin:0 0 12px;padding-left:12px;border-left:3px solid #c91f2c}
+.course-card .badge{margin-bottom:3px}
+.admin-form select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:7px;background:#fff;font:inherit}
