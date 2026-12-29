@@ -595,6 +595,7 @@ function AdminPanel({ session, profile }) {
   const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
+  const [academicProgrammes, setAcademicProgrammes] = useState([]);
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
   const [title, setTitle] = useState("");
@@ -607,14 +608,15 @@ function AdminPanel({ session, profile }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m,x,ps] = await Promise.all([
+    const [c,p,m,x,ps,ap] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
       supabase.from("exams").select("*").order("course_id"),
-      supabase.from("programme_assignment_submissions").select("*,programme_assignments(title,programme_id,academic_programmes(title))").order("submitted_at",{ascending:false})
+      supabase.from("programme_assignment_submissions").select("*,programme_assignments(title,programme_id,academic_programmes(title))").order("submitted_at",{ascending:false}),
+      supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,published,pass_mark,programme_courses(course_id,courses(title)),programme_exams(id,title,published,pass_mark,programme_exam_questions(id))").order("department").order("level")
     ]);
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(ap.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
@@ -623,6 +625,7 @@ function AdminPanel({ session, profile }) {
       m.error && "Messages: " + m.error.message,
       x.error && "Examinations: " + x.error.message,
       ps.error && "Programme submissions: " + ps.error.message,
+      ap.error && "Programmes: " + ap.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
@@ -1103,6 +1106,18 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(true); const {error}=await supabase.from("exams").update({published:false}).eq("id",id);
     setBusy(false); setNotice(error?error.message:"Examination unpublished."); if(!error) await refresh();
   }
+  async function setProgrammePublished(id,published) {
+    setBusy(true);setNotice("");
+    const {error}=await supabase.from("academic_programmes").update({published}).eq("id",id);
+    setBusy(false);setNotice(error?"Programme update failed: "+error.message:(published?"Programme published.":"Programme unpublished."));
+    if(!error)await refresh();
+  }
+  async function setProgrammeExamPublished(id,published) {
+    setBusy(true);setNotice("");
+    const {error}=await supabase.from("programme_exams").update({published}).eq("id",id);
+    setBusy(false);setNotice(error?"Examination update failed: "+error.message:(published?"General examination published.":"General examination unpublished."));
+    if(!error)await refresh();
+  }
   async function reviewProgrammeSubmission(id,status,feedback) {
     setBusy(true);setNotice("");
     const {error}=await supabase.from("programme_assignment_submissions").update({
@@ -1196,9 +1211,16 @@ Successful change combines a clear reason, participation, practical planning, ho
       <p className="muted">The correct answer is stored privately in Supabase. Students only receive the question and answer choices. Every course uses a 70% pass mark unless its course settings specify otherwise.</p>
     </>}
     {tab==="Programmes"&&<><h2>Unified Academic Programmes</h2>
-      <p className="muted">Programme bundles are configured in the database. The Leadership & Management Beginner pathway remains unpublished until all checks are complete.</p>
-      {programmeSubmissions.length===0&&<p>No assignment submissions have been received.</p>}
-      {courses.filter(c=>c.department==="Leadership & Management").map(c=><div className="admin-row" key={c.id}><div><b>{c.title}</b><p>{c.level||"Beginner"} · {c.published?"Published":"Draft"}</p></div></div>)}
+      <p className="muted">Manage release status for each department and level. A programme must be fully reviewed before publication.</p>
+      {academicProgrammes.length?academicProgrammes.map(p=><article className="admin-row" key={p.id}>
+        <div><b>{p.title}</b><p>{p.department} · {p.level} · {p.programme_courses?.length||0} course(s) · {p.pass_mark}% pass mark</p>
+          <small>{p.programme_exams?.[0]?.title||"No general examination"} · {p.programme_exams?.[0]?.programme_exam_questions?.length||0} question(s) · {p.programme_exams?.[0]?.published?"Exam published":"Exam draft"}</small>
+          <p>Programme status: <b>{p.published?"Published":"Draft"}</b></p>
+        </div><div className="admin-actions">
+          {p.programme_exams?.[0]&&<button className="secondary" disabled={busy||(!p.programme_exams[0].published&&(p.programme_exams[0].programme_exam_questions?.length||0)<1)} onClick={()=>setProgrammeExamPublished(p.programme_exams[0].id,!p.programme_exams[0].published)}>{p.programme_exams[0].published?"Unpublish exam":"Publish exam"}</button>}
+          <button disabled={busy||(!p.published&&(!p.programme_exams?.[0]?.published||(p.programme_exams?.[0]?.programme_exam_questions?.length||0)<1))} onClick={()=>setProgrammePublished(p.id,!p.published)}>{p.published?"Unpublish programme":"Publish programme"}</button>
+        </div>
+      </article>):<p>No programme records found.</p>}
     </>}
     {tab==="Assignments"&&<><h2>Programme Assignment Reviews</h2>
       {programmeSubmissions.length?programmeSubmissions.map(s=><article className="admin-row" key={s.id}>
