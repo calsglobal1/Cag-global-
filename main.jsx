@@ -185,15 +185,32 @@ function App() {
   async function enrol(courseId) {
     if (!session) { go("Student Login"); return; }
     if (!supabase) { setMessage("The student portal connection is not configured."); return; }
+    setMessage("Submitting your enrolment...");
     const { error } = await supabase.from("enrollments").insert({
-      student_id: session.user.id, course_id: courseId
+      student_id: session.user.id, course_id: courseId, status: "active"
     });
-    setMessage(error?.message || "Your enrolment request has been submitted.");
-    if (!error) {
-      const { data } = await supabase.from("enrollments")
-        .select("id,status,courses(title)").eq("student_id", session.user.id);
-      setEnrolments(data || []);
+    if (error) {
+      setMessage(error.code === "23505"
+        ? "You are already enrolled in this course. Open your Student Dashboard to continue."
+        : "Enrolment could not be completed: " + error.message);
+      return;
     }
+    const { data, error: refreshError } = await supabase.from("enrollments")
+      .select("id,status,courses(title)").eq("student_id", session.user.id);
+    if (!refreshError) setEnrolments(data || []);
+    setMessage("Congratulations! You are enrolled. Open your Student Dashboard to access your course.");
+  }
+
+  async function signOutStudent() {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) { setMessage("Sign out failed: " + error.message); return; }
+    setSession(null);
+    setProfile(null);
+    setIsAdmin(false);
+    setEnrolments([]);
+    setMessage("You have signed out successfully.");
+    go("Home");
   }
 
   async function sendContact(event) {
@@ -234,6 +251,7 @@ function App() {
             {session ? "Dashboard" : "Student Login"}
           </button>
           {isAdmin && <button className="cta" onClick={() => go("Administration")}>Administration</button>}
+          {session && <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={16}/></button>}
         </nav>
       </header>
 
@@ -344,6 +362,7 @@ function App() {
         {(selectedCourse.fee_type || selectedCourse.feeType) === "Free"
           ? <button onClick={() => session ? enrol(selectedCourse.id) : go("Student Login")}>Enrol in this free course</button>
           : <button onClick={() => go(session ? "Dashboard" : "Student Login")}>Sign in for paid-course payment instructions</button>}
+        {message && <p className="message" role="status">{message}</p>}
         <button className="secondary" onClick={() => go("CALS")}>Back to CALS</button>
       </section>}
 
@@ -351,7 +370,7 @@ function App() {
         <label>CALS GLOBAL ONLINE ACADEMY</label><h1>Student Portal</h1>
         {session ? <><p>Signed in as {session.user.email}</p>
           <button onClick={() => go("Dashboard")}>Open dashboard</button>
-          <button className="secondary" onClick={async () => { await supabase.auth.signOut(); setSession(null); setMessage("You have signed out."); }}>Sign out <LogOut size={17} /></button>
+          <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17} /></button>
         </> : <>
           <p className="muted">Sign in to continue learning, or create a student account.</p>
           <input placeholder="Full name (for registration)" value={name} onChange={(e) => setName(e.target.value)} />
@@ -369,6 +388,7 @@ function App() {
         <label>CALS STUDENT PORTAL</label><h1>My Learning Dashboard</h1>
         {!session ? <button onClick={() => go("Student Login")}>Sign in first</button> : <>
           <p>{session.user.email}</p>
+          <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17}/></button>
           <div className="stats">
             <article><GraduationCap /><h3>{enrolments.length}</h3><p>Course enrolments</p></article>
             <article><BookOpen /><h3>Learning</h3><p>Lessons and progress will appear here.</p></article>
