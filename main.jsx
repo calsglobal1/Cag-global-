@@ -563,7 +563,7 @@ function App() {
             <article><BookOpen /><h3>Learning</h3><p>Lessons and progress will appear here.</p></article>
             <article><b className="medal">★</b><h3>Certificates</h3><p>Certificates after course completion and passing exams.</p></article>
           </div>
-          <ProgrammeStudentArea session={session} go={go}/>
+          <ProgrammeStudentArea session={session} go={go} openLearning={(course)=>{setLearningCourse(course);setCourseLessons([]);setLessonCompletions([]);go("Learning Classroom");}}/>
           <h2>My Existing Course Enrolments</h2>
           {enrolments.length ? enrolments.map((item) => <article className="course" key={item.id}>
             <div><b>{item.courses?.title || "Course"}</b><p>{item.status}</p></div>
@@ -1269,7 +1269,7 @@ function ProgrammeCatalogue({ session, onLogin }) {
   </section>;
 }
 
-function ProgrammeStudentArea({session,go}) {
+function ProgrammeStudentArea({session,go,openLearning}) {
   const [rows,setRows]=useState([]); const [assignments,setAssignments]=useState([]); const [submissions,setSubmissions]=useState([]);
   const [exam,setExam]=useState(null); const [questions,setQuestions]=useState([]); const [answers,setAnswers]=useState({});
   const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
@@ -1305,7 +1305,7 @@ function ProgrammeStudentArea({session,go}) {
   return <section className="programme-panel"><h2>My Department Programmes</h2>{notice&&<p className="message">{notice}</p>}
     {!rows.length?<p className="muted">You have not enrolled in a department programme yet.</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);
       return <article className="programme-card" key={row.id}><span className="badge level">{p?.level}</span><h3>{p?.title}</h3><p>Status: <b>{row.status}</b> · Payment: {row.payment_status}</p>
-        <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>go("Learning Classroom",{id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
+        <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>openLearning({id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
         <h4>Shared programme assignments</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.title}</b><p>{a.instructions}</p><p>Status: <b>{sub?.status||"Not submitted"}</b>{sub?.feedback?" · "+sub.feedback:""}</p>
           {sub?.status!=="accepted"&&<><textarea value={drafts[a.id]||""} onChange={e=>setDrafts(v=>({...v,[a.id]:e.target.value}))} placeholder="Write your assignment response..." rows="4"/><button disabled={busy} onClick={()=>submitAssignment(a.id)}>{sub?"Resubmit assignment":"Submit assignment"}</button></>}</div>;})}
         <h4>One general examination · {p?.pass_mark||70}% pass mark</h4><button disabled={busy||row.status!=="active"} onClick={()=>openExam(row.programme_id)}>Open programme examination</button><button className="secondary" onClick={load}>Refresh programme status</button>
