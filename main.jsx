@@ -129,12 +129,15 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.from("courses")
-      .select("id,title,summary,category")
-      .eq("published", true)
-      .then(({ data, error }) => {
-        if (!error) setCourses(data || []);
-      }).catch(() => {});
+    async function loadPublishedCourses() {
+      const { data, error } = await supabase.from("courses")
+        .select("id,title,summary,description,category,department,fee_type,fee_amount,fee_currency,duration,pass_mark")
+        .eq("published", true)
+        .order("created_at", { ascending: true });
+      if (!error) setCourses(data || []);
+      else console.error("Published course loading failed:", error);
+    }
+    loadPublishedCourses();
   }, []);
 
   useEffect(() => {
@@ -279,23 +282,25 @@ function App() {
           <div className="notice"><b>How learning works:</b> Learners can explore the course catalogue. Free-course access and paid-course enrolment will be activated as the student platform and payment verification workflow are completed. Certificates are intended for learners who complete the required lessons and pass the course assessment.</div>
           <h2>Academic Departments & Course Catalogue</h2>
           <p className="muted">The catalogue below is the initial programme offering. Course duration and fee classification are proposed and may be adjusted before enrolment opens.</p>
-          {departments.map((dept) => <div className="department" key={dept.id}>
-            <h3>{String(dept.id).padStart(2,"0")} · {dept.name}</h3>
-            <div className="course-grid">{dept.courses.map((course) => <article className="course-card" key={course.id}>
-              <span className={course.feeType === "Free" ? "badge free" : "badge paid"}>{course.feeType}</span>
-              <h4>{course.title}</h4><p>{course.summary}</p>
-              <small>{course.duration} · {course.department}</small>
+          {courses.length ? Object.entries(courses.reduce((groups, course) => {
+            const department = course.department || course.category || "CALS Programmes";
+            (groups[department] ||= []).push(course);
+            return groups;
+          }, {})).map(([department, items]) => <div className="department" key={department}>
+            <h3>{department}</h3>
+            <div className="course-grid">{items.map(course => <article className="course-card" key={course.id}>
+              <span className={course.fee_type === "Free" ? "badge free" : "badge paid"}>{course.fee_type || "Paid"}</span>
+              <h4>{course.title}</h4><p>{course.summary || course.description || "Explore this CALS learning programme."}</p>
+              <small>{course.duration || "Duration to be announced"} · {department}</small>
               <button className="text-button" onClick={() => go("Course Details", course)}>View course <ChevronRight size={16}/></button>
             </article>)}</div>
-          </div>)}
+          </div>) : <div className="notice">There are no published courses yet. New courses will appear here when the CALS administrator publishes them.</div>}
           <h2>Featured Free Course</h2>
-          <article className="featured-course"><span className="badge free">FREE · 2 WEEKS</span><h3>Foundations of Transformational Leadership</h3>
-            <p>An introductory programme covering leadership principles, personal responsibility, integrity, vision, influence and practical leadership development.</p>
-            <b>Learning pathway: 17 lessons · practical activities · module quizzes · final assessment · personal leadership project.</b>
-            <h4>Course lessons</h4><ol className="lesson-list">{flagshipLessons.map((lesson, i) => <li key={lesson}>Lesson {i+1}: {lesson}</li>)}</ol>
-            <p><b>Assessment plan:</b> Module quizzes (20%), practical assignments (20%), final examination (40%) and personal leadership project (20%). Proposed pass mark: 70%.</p>
-            <p className="muted">Certificate: Certificate in Foundations of Transformational Leadership, issued after successful completion and verification by the academy.</p>
-          </article>
+          {courses.filter(course => course.fee_type === "Free").map(course => <article className="featured-course" key={course.id}>
+            <span className="badge free">FREE{course.duration ? " · " + course.duration : ""}</span><h3>{course.title}</h3>
+            <p>{course.summary || course.description}</p>
+            <button onClick={() => go("Course Details", course)}>View course and enrolment details</button>
+          </article>)}
         </> : page === "CARE" ? <>
           <div className="section-heading"><label>PROPERTY & REAL ESTATE SERVICES</label><h2>Property solutions and real-estate support</h2><p>CARE is being developed to connect clients with property information and real-estate services. Availability, ownership and transaction details must be verified before any commitment.</p></div>
           <div className="service-grid">{[
@@ -326,14 +331,17 @@ function App() {
 
       {page === "Course Details" && selectedCourse && <section className="wrap inner-page">
         <label>CALS GLOBAL ONLINE ACADEMY / COURSE DETAILS</label><h1>{selectedCourse.title}</h1>
-        <p className="lead dark">{selectedCourse.summary}</p>
-        <div className="course-meta"><span className={selectedCourse.feeType === "Free" ? "badge free" : "badge paid"}>{selectedCourse.feeType}</span><span>{selectedCourse.duration}</span><span>{selectedCourse.department}</span></div>
+        <p className="lead dark">{selectedCourse.summary || selectedCourse.description}</p>
+        <div className="course-meta"><span className={(selectedCourse.fee_type || selectedCourse.feeType) === "Free" ? "badge free" : "badge paid"}>{selectedCourse.fee_type || selectedCourse.feeType || "Paid"}</span><span>{selectedCourse.duration || "Duration to be announced"}</span><span>{selectedCourse.department || selectedCourse.category || "CALS"}</span></div>
         <h2>What you will learn</h2><p>Build practical knowledge through guided lessons, examples, reflection and activities. The course is designed to connect learning with real-life situations and responsible action.</p>
         <h2>Learning modules</h2><ol className="approach-list">{selectedCourse.modules.map((m) => <li key={m}>{m}</li>)}</ol>
         {selectedCourse.title === "Foundations of Transformational Leadership" && <><h2>Detailed lesson pathway</h2><ol className="lesson-list">{flagshipLessons.map((lesson,i)=><li key={lesson}>Lesson {i+1}: {lesson}</li>)}</ol></>}
         <h2>Assessment and certificate</h2><p>Assessment may include quizzes, practical assignments, a final examination and a course project, as specified in the course learning area. Certificates are issued only after course requirements and passing criteria have been met and verified.</p>
         <div className="notice">Course enrolment, lessons, examinations, payment processing and automatic certificate issuance are being implemented in stages. This page is the published course catalogue, not confirmation that online enrolment or payment is active.</div>
-        <button onClick={() => go("Student Login")}>Go to Student Portal</button> <button className="secondary" onClick={() => go("CALS")}>Back to CALS</button>
+        {(selectedCourse.fee_type || selectedCourse.feeType) === "Free"
+          ? <button onClick={() => session ? enrol(selectedCourse.id) : go("Student Login")}>Enrol in this free course</button>
+          : <button onClick={() => go(session ? "Dashboard" : "Student Login")}>Sign in for paid-course payment instructions</button>}
+        <button className="secondary" onClick={() => go("CALS")}>Back to CALS</button>
       </section>}
 
       {page === "Student Login" && <section className="auth">
@@ -411,6 +419,10 @@ function AdminPanel({ session, profile }) {
   const [notice, setNotice] = useState("");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
+  const [department, setDepartment] = useState("Leadership & Management");
+  const [feeType, setFeeType] = useState("Free");
+  const [feeAmount, setFeeAmount] = useState("");
+  const [duration, setDuration] = useState("");
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
@@ -434,9 +446,14 @@ function AdminPanel({ session, profile }) {
   async function addCourse(e) {
     e.preventDefault(); if(!title.trim()) return;
     setBusy(true); setNotice("");
-    const {error}=await supabase.from("courses").insert({title:title.trim(),summary:summary.trim(),category:"CALS",published:true});
+    const {error}=await supabase.from("courses").insert({
+      title:title.trim(), summary:summary.trim(), description:summary.trim(),
+      category:"CALS", department, fee_type:feeType,
+      fee_amount:feeType === "Paid" && feeAmount.trim() ? Number(feeAmount) : null,
+      fee_currency:"XAF", duration:duration.trim() || null, published:true
+    });
     setBusy(false); setNotice(error?error.message:"Course added and published.");
-    if(!error){setTitle("");setSummary("");refresh();}
+    if(!error){setTitle("");setSummary("");setFeeAmount("");setDuration("");refresh();}
   }
   async function addLesson(e) {
     e.preventDefault();
@@ -482,6 +499,14 @@ function AdminPanel({ session, profile }) {
     {tab==="Courses"&&<><h2>Add a course</h2><form className="admin-form" onSubmit={addCourse}>
       <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Course title" required/>
       <textarea value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Short course description"/>
+      <select value={department} onChange={e=>setDepartment(e.target.value)}>
+        {["Leadership & Management","Public Speaking & Communication","Entrepreneurship & Business Development","Sales & Marketing","Digital & Technology Skills","Personal Development & Purpose","Financial Education"].map(item=><option key={item}>{item}</option>)}
+      </select>
+      <select value={feeType} onChange={e=>setFeeType(e.target.value)}>
+        <option value="Free">Free course</option><option value="Paid">Paid course</option>
+      </select>
+      {feeType === "Paid" && <input type="number" min="0" step="1" value={feeAmount} onChange={e=>setFeeAmount(e.target.value)} placeholder="Course fee in XAF (optional until confirmed)"/>}
+      <input value={duration} onChange={e=>setDuration(e.target.value)} placeholder="Course duration (e.g. 3 weeks)"/>
       <button className="cta" disabled={busy}>Publish course</button>
     </form><h2>Existing courses</h2>{courses.map(c=><div className="admin-row" key={c.id}><b>{c.title}</b><span>{c.published?"Published":"Draft"}</span></div>)}
     <h2>Lesson management</h2>
