@@ -639,7 +639,7 @@ function AdminPanel({ session, profile }) {
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
       supabase.from("exams").select("*").order("course_id"),
-      supabase.from("programme_assignment_submissions").select("*,programme_assignments(title,programme_id,academic_programmes(title)),profiles!programme_assignment_submissions_student_id_fkey(full_name)").order("submitted_at",{ascending:false})
+      supabase.from("programme_assignment_submissions").select("*,programme_assignments(title,programme_id,academic_programmes(title))").order("submitted_at",{ascending:false})
     ]);
     setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
@@ -1229,7 +1229,7 @@ Successful change combines a clear reason, participation, practical planning, ho
     </>}
     {tab==="Assignments"&&<><h2>Programme Assignment Reviews</h2>
       {programmeSubmissions.length?programmeSubmissions.map(s=><article className="admin-row" key={s.id}>
-        <div><b>{s.programme_assignments?.title||"Programme assignment"}</b><p>{s.profiles?.full_name||"Student"} · {s.programme_assignments?.academic_programmes?.title||"Programme"}</p>
+        <div><b>{s.programme_assignments?.title||"Programme assignment"}</b><p>Student ID: {s.student_id} · {s.programme_assignments?.academic_programmes?.title||"Programme"}</p>
           <p>{s.submission_text||"File submission: "+(s.file_path||"No text provided")}</p><small>Status: {s.status}</small>
           {s.feedback&&<p>Previous feedback: {s.feedback}</p>}
         </div>
