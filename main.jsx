@@ -1124,9 +1124,9 @@ Successful change combines a clear reason, participation, practical planning, ho
   }
   async function reviewProgrammeSubmission(id,status,feedback) {
     setBusy(true);setNotice("");
-    const {error}=await supabase.from("programme_assignment_submissions").update({
-      status,feedback:feedback||null,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()
-    }).eq("id",id);
+    const {error}=await supabase.rpc("review_programme_assignment_submission",{
+      p_submission_id:id,p_status:status,p_feedback:feedback||null
+    });
     setBusy(false);setNotice(error?"Assignment review failed: "+error.message:"Assignment marked "+status+".");
     if(!error)await refresh();
   }
