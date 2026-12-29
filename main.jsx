@@ -644,6 +644,294 @@ function AdminPanel({ session, profile }) {
     setNotice(error ? error.message : "Lesson deleted.");
     if (!error) await refresh();
   }
+  async function expandFoundationCurriculum() {
+    const course = courses.find(c => c.id === selectedCourse);
+    if (!course || !course.title.toLowerCase().includes("foundations of transformational leadership")) {
+      setNotice("Select the Foundations of Transformational Leadership course first.");
+      return;
+    }
+    const modules = [
+      {
+        title: "What is Leadership",
+        content: `WHAT IS LEADERSHIP?
+
+Leadership is the process of influencing, guiding and supporting people to work willingly toward a shared purpose. It is not simply a job title, the power to give instructions, or the ability to control others. A person demonstrates leadership when their words, decisions and actions help a group understand its direction and make meaningful progress.
+
+THE CORE ELEMENTS OF LEADERSHIP
+1. Vision: a clear picture of a worthwhile future that gives people direction.
+2. Influence: the ability to earn trust and encourage commitment through example, communication and sound judgement.
+3. Shared purpose: a goal that people understand and can contribute to.
+4. Responsibility: accepting accountability for decisions, conduct and results.
+5. Service: helping people develop and removing barriers that prevent them from contributing.
+
+LEADERSHIP IN PRACTICE
+A student who organises classmates to solve a community problem is demonstrating leadership even without an official position. A team member who listens to different views, helps resolve disagreement and keeps the group focused is also leading. Leadership can therefore be practised at school, at work, in a family, in a business and in a community.
+
+IMPORTANT DISTINCTIONS
+Popularity is not the same as leadership. A popular person may attract attention without taking responsibility. Authority comes from an assigned position, while influence can also be earned through credibility and service. Good leadership combines direction with respect for the people being led.
+
+REFLECTION
+Think of a group you belong to. What shared goal does the group have? What actions could help the group make progress? Identify one way you can lead through service rather than waiting for a title.
+
+KEY TAKEAWAY
+Leadership is purposeful influence exercised responsibly to help people move toward a shared goal.`
+      },
+      {
+        title: "Leadership Versus Management",
+        content: `LEADERSHIP VERSUS MANAGEMENT
+
+Leadership and management are closely related, but they make different contributions to organisational success. Leadership focuses strongly on direction, purpose, influence and change. Management focuses strongly on planning, organising, coordinating resources and maintaining reliable operations.
+
+THE CONTRIBUTION OF LEADERSHIP
+A leader explains why a goal matters, builds commitment, encourages new ideas and helps people navigate change. Leadership asks questions such as: Where should we go? Why does this matter? How can we bring people along?
+
+THE CONTRIBUTION OF MANAGEMENT
+A manager translates goals into workable plans, assigns responsibilities, monitors budgets and schedules, coordinates people and checks whether agreed standards are met. Management asks: What needs to be done? Who is responsible? What resources and timelines are required?
+
+A PRACTICAL EXAMPLE
+A school wants to improve reading outcomes. Leadership involves communicating the importance of literacy, inspiring teachers and families, and creating belief that improvement is possible. Management involves preparing the reading timetable, allocating books, assigning staff, tracking attendance and reviewing assessment results. The school needs both.
+
+COMMON MISUNDERSTANDINGS
+Leadership is not automatically better than management. Inspiration without planning can produce promises without results. Efficient administration without purpose can keep an organisation busy without moving it toward meaningful progress. One person may perform both roles, depending on the situation.
+
+HOW TO COMBINE THEM
+Start with a clear purpose, involve the people affected, convert the purpose into specific actions, provide resources, monitor progress and learn from results. Communicate the reason for the work while also clarifying responsibilities and deadlines.
+
+REFLECTION
+Choose a project you know. Identify one leadership activity and one management activity that would help it succeed.
+
+KEY TAKEAWAY
+Leadership creates direction and commitment; management organises people and resources to turn plans into consistent results.`
+      },
+      {
+        title: "Leadership Styles",
+        content: `LEADERSHIP STYLES
+
+A leadership style is the typical way a leader makes decisions, communicates, motivates people and responds to challenges. No single style is best in every situation. Effective leaders understand their people, the task, the level of urgency and the risks before choosing how to lead.
+
+COMMON LEADERSHIP STYLES
+1. Autocratic: the leader makes decisions with limited consultation. It can be useful during emergencies or when a decision must be made quickly, but excessive use can reduce participation and ownership.
+2. Democratic or participative: the leader invites ideas and involves people in decisions. It can improve commitment and the quality of decisions, although consultation may take more time.
+3. Laissez-faire or delegative: the leader gives capable people substantial freedom to decide how to complete their work. It can support creativity and ownership when expectations and accountability are clear, but may create confusion when guidance is missing.
+4. Transformational: the leader communicates an inspiring purpose, models desired values, encourages new thinking and supports individual growth.
+5. Transactional: the leader clarifies tasks, standards, rewards and consequences. It can help maintain routine performance and clear expectations.
+
+CHOOSING A STYLE
+Consider the urgency of the situation, the experience of the team, the complexity of the task and the need for participation. A crisis may require decisive direction. A complex improvement project may benefit from consultation. Skilled professionals may perform well with delegated responsibility and clear outcomes.
+
+ADAPTABILITY AND ETHICS
+Adapting a style does not mean abandoning fairness or respect. Leaders should explain decisions, listen where possible, avoid humiliating people and remain accountable. A style should serve the goal and the people, not the leader's ego.
+
+REFLECTION
+Imagine your team must solve a problem by tomorrow, and then imagine the same team is planning a long-term project. Would you use the same approach in both situations? Explain why.
+
+KEY TAKEAWAY
+Effective leaders choose and adapt their approach to fit the people, purpose and circumstances.`
+      },
+      {
+        title: "Transformational Leadership",
+        content: `TRANSFORMATIONAL LEADERSHIP
+
+Transformational leadership is an approach in which a leader helps people grow beyond narrow self-interest by building commitment to a meaningful shared vision. The leader encourages positive change, develops people and models the values they want the group to practise.
+
+THE FOUR COMMON DIMENSIONS
+1. Idealised influence: the leader earns trust by acting with integrity, consistency and responsibility. People see the leader as a credible example.
+2. Inspirational motivation: the leader communicates an engaging vision, explains why the work matters and helps people believe progress is possible.
+3. Intellectual stimulation: the leader invites questions, challenges assumptions respectfully and encourages creative problem-solving.
+4. Individualised consideration: the leader pays attention to individual strengths and development needs, offering coaching, encouragement and appropriate support.
+
+WHAT IT LOOKS LIKE
+A transformational leader does not merely announce that a school should improve. They explain the purpose, invite teachers and students to contribute ideas, model commitment, support people who need help and recognise progress. The vision becomes practical through everyday behaviour.
+
+BENEFITS AND RESPONSIBILITIES
+This approach can strengthen motivation, learning, innovation and commitment. However, an inspiring vision must remain realistic and ethical. Leaders should not manipulate people, demand blind loyalty or promise outcomes they cannot guarantee. They must welcome evidence and remain accountable.
+
+REFLECTION
+Identify one change you would like to see in your school, workplace or community. Describe how you could communicate the vision and help others contribute to it.
+
+KEY TAKEAWAY
+Transformational leadership combines credible example, shared inspiration, new thinking and individual development to support meaningful change.`
+      },
+      {
+        title: "Vision, Mission and Shared Purpose",
+        content: `VISION, MISSION AND SHARED PURPOSE
+
+A vision describes the future an organisation or group hopes to create. A mission explains its central purpose and the work it exists to do. Shared purpose connects people to the reason their effort matters.
+
+WRITING A USEFUL VISION
+A useful vision is clear, meaningful and future-focused. It should be ambitious enough to inspire but realistic enough to guide choices. Avoid vague statements that sound impressive but do not help people decide what to do.
+
+CONNECTING VISION TO ACTION
+A leader translates a broad vision into priorities, measurable objectives and practical steps. For example, a vision of a community where young people are prepared for work can lead to objectives such as delivering skills workshops, mentoring participants and tracking course completion.
+
+BUILDING SHARED OWNERSHIP
+People are more likely to support a vision when they understand it and have a chance to contribute. Explain the purpose in plain language, listen to concerns, invite useful ideas and show how individual roles connect to the larger goal.
+
+KEEPING THE VISION CREDIBLE
+Leaders should communicate honestly about resources, difficulties and progress. Review the plan when circumstances change without losing sight of the underlying purpose.
+
+REFLECTION
+Write one sentence describing a positive future for a group you care about. Then write one practical action that would move the group toward it.
+
+KEY TAKEAWAY
+A vision describes the desired future, a mission explains the purpose, and shared goals turn both into coordinated action.`
+      },
+      {
+        title: "Communication and Active Listening",
+        content: `COMMUNICATION AND ACTIVE LISTENING
+
+Leadership depends on communication because people need to understand the purpose, expectations, decisions and progress of their work. Good communication is not simply speaking confidently; it also requires listening carefully and checking that a message has been understood.
+
+CLEAR LEADERSHIP COMMUNICATION
+Use language suited to the audience. State the main point, explain why it matters, give relevant details and clarify the action required. Be honest about what is known, what is uncertain and what happens next. Choose an appropriate channel and allow questions.
+
+ACTIVE LISTENING
+Active listening means giving attention to the speaker, avoiding unnecessary interruption, asking clarifying questions and summarising the message to confirm understanding. It shows respect and can reveal information that a leader might otherwise miss.
+
+NON-VERBAL COMMUNICATION
+Facial expression, posture, eye contact, tone and pace can reinforce or contradict spoken words. Aim for behaviour that is respectful and consistent with the message. Be aware that non-verbal signals can vary across cultures and individuals.
+
+FEEDBACK
+Useful feedback is specific, timely and focused on behaviour or results rather than personal attacks. Effective leaders also invite feedback about their own decisions and conduct.
+
+REFLECTION
+In your next conversation, practise summarising the other person's main point before giving your response. Notice whether this improves understanding.
+
+KEY TAKEAWAY
+Trust grows when leaders communicate clearly, listen actively and respond respectfully.`
+      },
+      {
+        title: "Emotional Intelligence and Empathy",
+        content: `EMOTIONAL INTELLIGENCE AND EMPATHY
+
+Emotional intelligence is the ability to recognise, understand and manage one's emotions and to respond thoughtfully to the emotions of others. It helps leaders make decisions without allowing temporary feelings to control their behaviour.
+
+FIVE PRACTICAL CAPABILITIES
+1. Self-awareness: recognising emotions, strengths, limitations and personal triggers.
+2. Self-management: pausing before reacting, managing stress and behaving consistently with one's values.
+3. Motivation: maintaining effort toward meaningful goals, including when progress is difficult.
+4. Empathy: trying to understand another person's perspective and circumstances.
+5. Relationship skills: communicating, cooperating, resolving disagreements and building trust.
+
+EMPATHY WITH ACCOUNTABILITY
+Empathy does not mean agreeing with every action or avoiding difficult conversations. A leader can understand why someone is struggling while still setting clear expectations and addressing harmful behaviour fairly.
+
+MANAGING CONFLICT
+Listen to each person's account, separate facts from assumptions, identify the issue rather than attacking individuals, and agree on a fair next step. Where necessary, involve an appropriate neutral person.
+
+REFLECTION
+Think of a situation that made you frustrated. What signs did you notice in yourself, and what response would better reflect your values?
+
+KEY TAKEAWAY
+Emotionally intelligent leaders understand their own reactions, consider other perspectives and respond with both compassion and responsibility.`
+      },
+      {
+        title: "Motivation, Teamwork and Delegation",
+        content: `MOTIVATION, TEAMWORK AND DELEGATION
+
+A team succeeds when people understand the goal, know their responsibilities and can contribute their strengths. A leader creates conditions in which people are motivated, supported and accountable.
+
+UNDERSTANDING MOTIVATION
+People may be motivated by purpose, learning, recognition, belonging, responsibility, fair rewards or opportunities to make a difference. Leaders should not assume that everyone is motivated by the same thing. Ask people what helps them do meaningful work.
+
+BUILDING TEAMWORK
+Set a shared goal, agree on roles, establish respectful ways of working and make progress visible. Encourage cooperation rather than unhealthy competition. Recognise contributions fairly and address problems early.
+
+DELEGATION
+Delegation means assigning responsibility and appropriate authority for a task while agreeing on the expected result. Effective delegation includes selecting the right person, explaining the outcome, providing necessary resources, agreeing on boundaries and checking progress without unnecessary interference.
+
+ACCOUNTABILITY
+Delegation does not mean abandoning responsibility. The leader remains responsible for ensuring that the work is appropriately supported and reviewed. Team members should be able to raise risks and ask for help.
+
+REFLECTION
+Choose a task that could be shared. Decide what outcome is required, who is suited to the task and what support or check-in would be reasonable.
+
+KEY TAKEAWAY
+Strong leaders build capable teams by connecting people to purpose, delegating clearly and recognising shared responsibility.`
+      },
+      {
+        title: "Ethical Leadership and Decision-Making",
+        content: `ETHICAL LEADERSHIP AND DECISION-MAKING
+
+Ethical leadership means using influence and authority responsibly, fairly and honestly. It requires leaders to consider how decisions affect people, not only whether a decision is convenient or profitable.
+
+CORE ETHICAL PRINCIPLES
+Integrity means aligning actions with stated values. Fairness means applying standards consistently and considering relevant differences. Respect means treating people with dignity. Transparency means explaining decisions honestly where appropriate. Accountability means accepting responsibility and correcting mistakes.
+
+A PRACTICAL DECISION PROCESS
+1. Define the decision and the problem clearly.
+2. Gather reliable information and identify who may be affected.
+3. Consider duties, rules, values and possible conflicts of interest.
+4. Compare options and likely consequences.
+5. Seek appropriate advice when the issue is complex.
+6. Make and explain a reasoned decision.
+7. Review the outcome and learn from it.
+
+POWER AND TRUST
+A leadership position should never be used to intimidate, exploit or silence people. Confidential information should be handled responsibly. Leaders should declare relevant conflicts of interest and avoid favouritism.
+
+COURAGE AND CORRECTION
+Ethical leaders may need to challenge wrongdoing, admit errors or change a decision when new evidence appears. Protecting one's image should not be more important than doing what is right.
+
+REFLECTION
+If a close friend broke a rule that applies to everyone, how could you respond fairly while still treating the person with respect?
+
+KEY TAKEAWAY
+Ethical leadership places integrity, fairness, respect and accountability at the centre of decisions.`
+      },
+      {
+        title: "Leading Change and Solving Problems",
+        content: `LEADING CHANGE AND SOLVING PROBLEMS
+
+Change is the movement from a current situation toward a different and intended future. Leaders help people understand why change is needed, participate in shaping it and adapt when difficulties arise.
+
+UNDERSTANDING RESISTANCE
+People may resist change because they fear losing security, status or familiar routines. They may lack information, skills or trust in the plan. Resistance should be explored rather than dismissed. Listening can reveal practical risks that improve the proposal.
+
+A SIMPLE CHANGE PROCESS
+1. Explain the need for change using clear evidence.
+2. Describe the desired outcome and what will remain important.
+3. Involve affected people in planning where possible.
+4. Identify resources, responsibilities and a realistic timeline.
+5. Start with manageable actions and provide support or training.
+6. Communicate progress and address obstacles.
+7. Review results and make improvements.
+
+PROBLEM-SOLVING
+Define the problem precisely before choosing a solution. Distinguish root causes from symptoms. Gather evidence, generate options, compare likely benefits and risks, test a practical response and evaluate the result.
+
+LEARNING FROM SETBACKS
+Not every initiative succeeds immediately. A responsible leader acknowledges setbacks, communicates honestly and uses evidence to improve the next attempt rather than blaming people unfairly.
+
+REFLECTION
+Choose one challenge in a group or community. What evidence would help you understand its root cause before proposing a solution?
+
+KEY TAKEAWAY
+Successful change combines a clear reason, participation, practical planning, honest communication and continuous learning.`
+      }
+    ];
+    setBusy(true);
+    setNotice("Expanding the course into a complete 10-lesson curriculum...");
+    const current = lessons.filter(l => l.course_id === selectedCourse);
+    const byTitle = new Map(current.map(l => [l.title.trim().toLowerCase(), l]));
+    let updated = 0, added = 0;
+    for (let index = 0; index < modules.length; index++) {
+      const module = modules[index];
+      const existingLesson = byTitle.get(module.title.toLowerCase());
+      if (existingLesson) {
+        const { error } = await supabase.from("lessons").update({content:module.content, position:index+1}).eq("id", existingLesson.id);
+        if (error) { setBusy(false); setNotice("Could not update lesson " + module.title + ": " + error.message); return; }
+        updated++;
+      } else {
+        const { error } = await supabase.from("lessons").insert({course_id:selectedCourse,title:module.title,content:module.content,position:index+1});
+        if (error) { setBusy(false); setNotice("Could not add lesson " + module.title + ": " + error.message); return; }
+        added++;
+      }
+    }
+    setBusy(false);
+    await refresh();
+    setNotice("Curriculum expanded successfully: " + updated + " existing lessons updated and " + added + " new lessons added. The course now has 10 detailed lessons. Next we will rebuild the examination with distinct questions.");
+  }
   async function createExam(e) {
     e.preventDefault();
     if (!examCourse || !examTitle.trim()) { setNotice("Choose a course and enter an examination title."); return; }
@@ -770,6 +1058,11 @@ function AdminPanel({ session, profile }) {
     </form><h2>Existing courses</h2>{courses.map(c=><div className="admin-row" key={c.id}><b>{c.title}</b><span>{c.published?"Published":"Draft"}</span></div>)}
     <h2>Lesson management</h2>
     <p>Select a course, then add its lessons in teaching order.</p>
+    {courses.find(c=>c.id===selectedCourse)?.title?.toLowerCase().includes("foundations of transformational leadership") && <div className="notice">
+      <b>Flagship course curriculum upgrade</b>
+      <p>Expand the three short lesson notes into a structured 10-lesson learning programme with detailed explanations, practical examples and reflection activities.</p>
+      <button className="cta" type="button" disabled={busy} onClick={expandFoundationCurriculum}>Expand to 10 detailed lessons</button>
+    </div>}
     <form className="admin-form" onSubmit={addLesson}>
       <select value={selectedCourse} onChange={e=>setSelectedCourse(e.target.value)} required>
         <option value="">Choose a course</option>
