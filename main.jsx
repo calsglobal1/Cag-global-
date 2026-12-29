@@ -1272,7 +1272,10 @@ Successful change combines a clear reason, participation, practical planning, ho
 
 function ProgrammeCatalogue({ session, onLogin }) {
   const [programmes,setProgrammes]=useState([]); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState(""); const [assignmentFiles,setAssignmentFiles]=useState({}); const [openingFile,setOpeningFile]=useState("");
+  const [selectedPaid,setSelectedPaid]=useState(null); const [country,setCountry]=useState("Equatorial Guinea"); const [transactionReference,setTransactionReference]=useState(""); const [proofFile,setProofFile]=useState(null); const [myPayments,setMyPayments]=useState([]);
   useEffect(()=>{load();},[]);
+  useEffect(()=>{if(session)loadMyPayments();},[session]);
+  async function loadMyPayments(){const {data}=await supabase.from("payment_submissions").select("id,programme_id,status,transaction_reference,created_at").eq("user_id",session.user.id).not("programme_id","is",null).order("created_at",{ascending:false});setMyPayments(data||[]);}
   async function load(){
     const {data,error}=await supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,pass_mark,programme_courses(course_id,courses(title,summary,duration))").eq("published",true).order("department").order("level");
     if(error){setNotice("Programmes could not be loaded: "+error.message);return;} setProgrammes(data||[]);
@@ -1282,13 +1285,30 @@ function ProgrammeCatalogue({ session, onLogin }) {
     const {error}=await supabase.rpc("enroll_in_programme",{p_programme_id:programme.id}); setBusy(false);
     if(error){setNotice(error.message);return;} setNotice("You are enrolled in this "+programme.level+" programme. All courses in this pathway are now available in your Student Dashboard.");
   }
+  async function submitProgrammePayment(){
+    if(!session){onLogin();return;}
+    if(!selectedPaid||!transactionReference.trim()||!proofFile){setNotice("Please enter the transaction reference and attach your payment receipt.");return;}
+    const isEG=country==="Equatorial Guinea"; const method=isEG?"Muni Dinero":"MTN Mobile Money";
+    setBusy(true);setNotice("");
+    const safeName=proofFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=session.user.id+"/"+selectedPaid.id+"/"+Date.now()+"-"+safeName;
+    const {error:uploadError}=await supabase.storage.from("Payment-proofs").upload(path,proofFile,{upsert:false});
+    if(uploadError){setBusy(false);setNotice("Receipt upload failed: "+uploadError.message);return;}
+    const {error}=await supabase.from("payment_submissions").insert({user_id:session.user.id,programme_id:selectedPaid.id,course_title:selectedPaid.title,course_code:selectedPaid.id,country,payment_method:method,amount:Number(selectedPaid.fee_amount),currency:selectedPaid.fee_currency|| (isEG?"XAF":"XAF"),transaction_reference:transactionReference.trim(),proof_file_path:path,status:"pending"});
+    setBusy(false);
+    if(error){setNotice("Your receipt uploaded, but submission failed: "+error.message);return;}
+    setNotice("Payment submitted for verification. Programme access will be activated after CAG confirms your payment.");
+    setSelectedPaid(null);setTransactionReference("");setProofFile(null);loadMyPayments();
+  }
   return <section className="programme-panel"><h2>Unified Department Programmes</h2><p className="muted">Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.</p>
     {notice&&<p className="message">{notice}</p>}
+    {selectedPaid&&<article className="programme-card payment-card"><h3>Payment for {selectedPaid.title}</h3><p>Send <b>{selectedPaid.fee_amount} {selectedPaid.fee_currency||"XAF"}</b> to the account below. Account holder: <b>Awah Clinton Akwa</b>.</p><label>Country</label><select value={country} onChange={e=>setCountry(e.target.value)}><option>Equatorial Guinea</option><option>Cameroon</option></select><p><b>{country==="Cameroon"?"MTN Mobile Money":"Muni Dinero"}:</b> {country==="Cameroon"?"+237 653 702 005":"+240 555 536 051"}</p><label>Transaction reference</label><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Enter transfer transaction reference"/><label>Upload receipt or proof of payment</label><input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={e=>setProofFile(e.target.files?.[0]||null)}/><p className="muted">Never enter your mobile money PIN or OTP. CAG will review your receipt before activating access.</p><button disabled={busy} onClick={submitProgrammePayment}>{busy?"Submitting...":"Submit payment for verification"}</button><button className="secondary" disabled={busy} onClick={()=>setSelectedPaid(null)}>Cancel</button></article>}
+    {myPayments.length>0&&<article className="programme-card"><h3>Your payment submissions</h3>{myPayments.map(x=><p key={x.id}>{programmes.find(p=>p.id===x.programme_id)?.title||"Programme"} — <b>{x.status}</b></p>)}</article>}
     {programmes.length===0?<p className="muted">No programmes have been released yet.</p>:programmes.map(p=><article className="programme-card" key={p.id}>
       <div className="programme-card-head"><span className="badge level">{p.level}</span><span className={Number(p.fee_amount||0)===0?"badge free":"badge paid"}>{Number(p.fee_amount||0)===0?"FREE":"PAID PROGRAMME"}</span></div>
       <h3>{p.title}</h3><p>{p.description}</p><p><b>{p.programme_courses?.length||0} courses in this pathway</b> · Pass mark: {p.pass_mark}%</p>
       <ul>{(p.programme_courses||[]).sort((a,b)=>a.position-b.position).map(x=><li key={x.course_id}>{x.courses?.title}</li>)}</ul>
-      <button disabled={busy} onClick={()=>enrol(p)}>{busy?"Please wait...":Number(p.fee_amount||0)===0?"Enrol in free programme":"Paid programme"}</button>
+      <button disabled={busy} onClick={()=>Number(p.fee_amount||0)===0?enrol(p):(session?setSelectedPaid(p):onLogin())}>{Number(p.fee_amount||0)===0?"Enrol in free programme":"Pay and submit receipt"}</button>
     </article>)}
   </section>;
 }
