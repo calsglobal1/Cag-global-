@@ -1108,14 +1108,18 @@ Successful change combines a clear reason, participation, practical planning, ho
   }
   async function setProgrammePublished(id,published) {
     setBusy(true);setNotice("");
-    const {error}=await supabase.from("academic_programmes").update({published}).eq("id",id);
-    setBusy(false);setNotice(error?"Programme update failed: "+error.message:(published?"Programme published.":"Programme unpublished."));
+    const {error}=published
+      ? await supabase.rpc("publish_academic_programme",{p_programme_id:id})
+      : await supabase.from("academic_programmes").update({published:false}).eq("id",id);
+    setBusy(false);setNotice(error?"Programme update failed: "+error.message:(published?"Programme published after readiness checks.":"Programme unpublished."));
     if(!error)await refresh();
   }
   async function setProgrammeExamPublished(id,published) {
     setBusy(true);setNotice("");
-    const {error}=await supabase.from("programme_exams").update({published}).eq("id",id);
-    setBusy(false);setNotice(error?"Examination update failed: "+error.message:(published?"General examination published.":"General examination unpublished."));
+    const {error}=published
+      ? await supabase.rpc("publish_programme_exam",{p_exam_id:id})
+      : await supabase.from("programme_exams").update({published:false}).eq("id",id);
+    setBusy(false);setNotice(error?"Examination update failed: "+error.message:(published?"General examination published after question-count validation.":"General examination unpublished."));
     if(!error)await refresh();
   }
   async function reviewProgrammeSubmission(id,status,feedback) {
