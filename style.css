@@ -70,3 +70,25 @@
 .admin-row ol{line-height:1.7}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:650px){.programme-panel{padding:15px}.programme-card{padding:16px}.programme-course-row,.admin-row{align-items:flex-start;flex-direction:column}.admin-actions{width:100%}.admin-actions button{flex:1}}
+
+
+/* Administrator assignment review workspace */
+.assignment-review-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:10px 0 20px}
+.assignment-review-heading h2{margin:0 0 7px}
+.assignment-review-card{background:#fff;border:1px solid #e2e6ee;border-radius:13px;padding:22px;margin:16px 0;box-shadow:0 5px 18px #17233b08}
+.assignment-review-card h3{margin:12px 0;color:#172846;font:700 21px 'Playfair Display',serif}
+.assignment-review-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.assignment-review-meta small{color:#747b88}
+.submission-status{display:inline-block;padding:5px 10px;border-radius:30px;background:#eef0f4;color:#555d6b;font-size:12px;font-weight:700;text-transform:capitalize}
+.submission-status.accepted{background:#e5f5eb;color:#17643b}
+.submission-status.submitted,.submission-status.under_review{background:#fff3d9;color:#865d12}
+.submission-status.revision_required{background:#fde9e9;color:#a1262e}
+.assignment-submission-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8fa;border:1px solid #e8ebf0;border-radius:9px;padding:16px;margin:14px 0;line-height:1.7;color:#30394a}
+.submission-feedback{background:#fff8e9;border-left:3px solid #b18a42;padding:12px 15px;margin:12px 0;color:#55472d}
+.review-feedback-label{display:block;margin:18px 0 6px;font-weight:700;color:#26355f}
+.review-feedback-input{width:100%;min-height:105px;padding:12px;border:1px solid #d8dce5;border-radius:8px;font:inherit;resize:vertical}
+.assignment-review-card .admin-actions{margin-top:12px}
+.programme-progress-bar{display:block;width:100%;height:11px;border-radius:20px;overflow:hidden;margin:8px 0 13px;accent-color:#b18a42}
+.readiness-ready{color:#17643b;background:#eaf6ee;border-radius:8px;padding:10px}
+.readiness-pending{color:#74561c;background:#fff7e7;border-radius:8px;padding:10px}
+@media(max-width:600px){.assignment-review-heading{flex-direction:column}.assignment-review-card{padding:15px}.assignment-review-meta{align-items:flex-start;flex-direction:column}}
