@@ -215,6 +215,15 @@ const translations = {
     "Short course description":"Brève description du cours",
     "Publish programme":"Publier le programme",
     "Unpublish programme":"Dépublier le programme",
+
+    "Counselor Awah Leadership School":"École de leadership Counselor Awah",
+    "Counselor Awah Real Estate":"Immobilier Counselor Awah",
+    "Counselor Awah Leadership Foundation":"Fondation de leadership Counselor Awah",
+    "Impacting Lives is the Mandate.":"Transformer des vies est notre mission.",
+    "Comfort at its Peak.":"Le confort à son meilleur.",
+    "Empowering Communities.":"Autonomiser les communautés.",
+    "Explore":"Explorer",
+    "Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.":"Conférencier, entrepreneur du lifestyle et défenseur de la vocation, originaire de la région du Nord-Ouest du Cameroun.",
   },
   es: {
     Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
@@ -349,6 +358,15 @@ const translations = {
     "Short course description":"Breve descripción del curso",
     "Publish programme":"Publicar programa",
     "Unpublish programme":"Retirar programa",
+
+    "Counselor Awah Leadership School":"Escuela de Liderazgo Counselor Awah",
+    "Counselor Awah Real Estate":"Bienes Raíces Counselor Awah",
+    "Counselor Awah Leadership Foundation":"Fundación de Liderazgo Counselor Awah",
+    "Impacting Lives is the Mandate.":"Transformar vidas es nuestra misión.",
+    "Comfort at its Peak.":"Comodidad en su máxima expresión.",
+    "Empowering Communities.":"Empoderando comunidades.",
+    "Explore":"Explorar",
+    "Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.":"Orador público, emprendedor de estilo de vida y promotor del propósito, de la Región Noroeste de Camerún.",
   },
   pt: {
     Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
@@ -483,6 +501,15 @@ const translations = {
     "Short course description":"Breve descrição do curso",
     "Publish programme":"Publicar programa",
     "Unpublish programme":"Retirar programa",
+
+    "Counselor Awah Leadership School":"Escola de Liderança Counselor Awah",
+    "Counselor Awah Real Estate":"Imobiliária Counselor Awah",
+    "Counselor Awah Leadership Foundation":"Fundação de Liderança Counselor Awah",
+    "Impacting Lives is the Mandate.":"Transformar vidas é a nossa missão.",
+    "Comfort at its Peak.":"Conforto no seu melhor.",
+    "Empowering Communities.":"Capacitar comunidades.",
+    "Explore":"Explorar",
+    "Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.":"Orador público, empreendedor de estilo de vida e defensor do propósito, da Região Noroeste dos Camarões.",
   }
 };
 
@@ -830,9 +857,9 @@ function App() {
         <label>{t("ABOUT CAG")}</label><h1>{t("A shared vision for lasting impact.")}</h1>
         <p className="lead dark">Counselor Awah Group is a founder-established initiative bringing together leadership education, real-estate enterprise and community-focused social impact.</p>
         <div className="founder-card"><div className="founder-mark">CA</div><div><label>{t("FOUNDER")}</label><h2>Awah Clinton Akwa</h2>
-          <p>Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.</p></div></div>
+          <p>{t("Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.")}</p></div></div>
         <div className="notice">CAG and its proposed foundation activities are being developed and remain subject to applicable registration, licensing and regulatory requirements. This website does not imply government recognition or formal partnerships.</div>
-        <h2>Our Three Arms</h2><div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} />)}</div>
+        <h2>{t("Our Three Arms")}</h2><div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} />)}</div>
       </section>}
 
       {currentArm && <section className="wrap inner-page">
@@ -2021,8 +2048,8 @@ function Arm({ arm, go, language="en" }) {
   const t = (text) => translations[language]?.[text] || text;
   return <article className="arm" onClick={() => go(arm.id)} role="button" tabIndex="0"
     onKeyDown={(event) => { if (event.key === "Enter") go(arm.id); }}>
-    <Icon /><label>{arm.id} · {arm.tag}</label><h3>{arm.name}</h3>
-    <p>{arm.desc}</p><b>{arm.slogan}</b><p className="explore">Explore <ChevronRight size={17} /></p>
+    <Icon /><label>{arm.id} · {t(arm.tag)}</label><h3>{t(arm.name)}</h3>
+    <p>{t(arm.desc)}</p><b>{t(arm.slogan)}</b><p className="explore">{t("Explore")} <ChevronRight size={17} /></p>
   </article>;
 }
 
