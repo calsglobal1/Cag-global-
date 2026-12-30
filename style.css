@@ -144,3 +144,36 @@
  #cals-certificate .certificate-inner{width:100%!important;height:100%!important;min-height:0!important;padding:9mm 6%!important}
  .certificate-print-button,.certificate-actions{display:none!important}
 }
+
+
+/* CAG premium certificate system — refined frame inspired by the supplied reference */
+.cals-certificate{position:relative;background:#fffdf9;border:1px solid #d4b46a;box-shadow:0 14px 40px #24170c20}
+.certificate-inner{border:2px solid #c9a65a;outline:1px solid #ead9ad;outline-offset:-9px;background:linear-gradient(135deg,#fff 0%,#fffefa 76%,#fff8ed 100%)}
+.certificate-inner:before{left:auto;right:0;width:27px;background:linear-gradient(90deg,#a90e16,#d51d25 60%,#8f0710)}
+.certificate-inner:after{display:none}
+.certificate-inner:before{content:"";position:absolute;top:0;bottom:0;right:0;width:28px;background:linear-gradient(90deg,#a80e16,#d51d25 60%,#8f0710)}
+.certificate-flag-row{display:none}
+.certificate-brandline{color:#27221a}
+.certificate-emblem{background:#a70f18;border:3px solid #d9b86b;color:#fff;box-shadow:0 0 0 4px #f8edcf,0 4px 12px #0002}
+.certificate-title{color:#221d18}
+.certificate-title span,.certificate-course{color:#a70f18}
+.certificate-rule{background:linear-gradient(90deg,#a70f18,#d9b86b,#a70f18);height:3px}
+.certificate-recipient{border-color:#c7a45a}
+.certificate-signature-space{border-color:#9d824a}
+.certificate-signature-block span{color:#a70f18}
+.certificate-bottomline{border-color:#d8c79d}
+.certificate-bottomline strong{color:#8d1118}
+.certificate-seal{border-color:#c9a65a;background:radial-gradient(circle,#fff8df 0 48%,#d7b76b 49% 53%,#9e1119 54%);color:#fff}
+.certificate-level-beginner .certificate-inner{--level-accent:#b78b48}
+.certificate-level-intermediate .certificate-inner{--level-accent:#9b9b9b}
+.certificate-level-master-class .certificate-inner{--level-accent:#c49a32}
+.certificate-level-beginner .certificate-title span,.certificate-level-beginner .certificate-course{color:#9a7136}
+.certificate-level-intermediate .certificate-title span,.certificate-level-intermediate .certificate-course{color:#626b75}
+.certificate-level-master-class .certificate-title span,.certificate-level-master-class .certificate-course{color:#9b741e}
+.certificate-level-beginner .certificate-inner{border-color:#b78b48}
+.certificate-level-intermediate .certificate-inner{border-color:#9b9b9b}
+.certificate-level-master-class .certificate-inner{border-color:#c49a32}
+.certificate-level-beginner .certificate-emblem{background:#8c6731}
+.certificate-level-intermediate .certificate-emblem{background:#59616b}
+.certificate-level-master-class .certificate-emblem{background:#9a741c}
+@media(max-width:700px){.certificate-inner:before{width:12px}}
