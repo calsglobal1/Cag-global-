@@ -21,6 +21,7 @@
 .certificate-presented,.certificate-description{color:#555d6b;font-size:14px;line-height:1.7;margin:7px 0}
 .certificate-recipient{max-width:100%;margin:8px 0 12px;color:#172846;font:700 clamp(25px,4vw,38px)/1.2 'Playfair Display',serif;text-transform:uppercase;overflow-wrap:anywhere}
 .certificate-course{max-width:90%;margin:8px auto;color:#9a742f;font:700 clamp(19px,3vw,27px)/1.3 'Playfair Display',serif}
+.certificate-programme-label{margin:12px 0 2px;color:#777;font-size:10px;font-weight:700;letter-spacing:2px}
 .certificate-footer{width:100%;display:grid;grid-template-columns:1fr 100px 1fr;align-items:end;gap:15px;margin:34px 0 25px}
 .certificate-date,.certificate-signature{display:flex;flex-direction:column;gap:7px;border-top:1px solid #b18a42;padding-top:9px;color:#172846}
 .certificate-date strong,.certificate-signature strong{font:700 17px 'Playfair Display',serif}
