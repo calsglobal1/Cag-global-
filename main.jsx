@@ -124,6 +124,7 @@ const translations = {
 };
 
 function App() {
+  const [page, setPage] = useState("Home");
   const [language, setLanguage] = useState(() => {
     try { return localStorage.getItem("cag-language") || "en"; } catch { return "en"; }
   });
