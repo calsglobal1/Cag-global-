@@ -114,7 +114,7 @@ const translations = {
     "Your score:":"Votre note :",
     "Required:":"Note requise :",
     "Certificate code:":"Code du certificat :",
-    "Select language":"Choisir la langue"
+    "Select language":"Choisir la langue",
 
     "Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.":"Le Counselor Awah Group réunit l’apprentissage, l’entreprise et l’impact communautaire à travers CALS, CARE et CALF.",
     "Raising leaders. Raising entrepreneurs.":"Former des leaders. Former des entrepreneurs.",
@@ -168,7 +168,7 @@ const translations = {
     "Your score:":"Tu puntuación:",
     "Required:":"Requerido:",
     "Certificate code:":"Código del certificado:",
-    "Select language":"Seleccionar idioma"
+    "Select language":"Seleccionar idioma",
 
     "Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.":"Counselor Awah Group reúne educación, emprendimiento e impacto comunitario a través de CALS, CARE y CALF.",
     "Raising leaders. Raising entrepreneurs.":"Formando líderes. Formando emprendedores.",
@@ -222,7 +222,7 @@ const translations = {
     "Your score:":"A sua nota:",
     "Required:":"Nota exigida:",
     "Certificate code:":"Código do certificado:",
-    "Select language":"Selecionar idioma"
+    "Select language":"Selecionar idioma",
 
     "Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.":"O Counselor Awah Group reúne aprendizagem, empreendedorismo e impacto comunitário através da CALS, CARE e CALF.",
     "Raising leaders. Raising entrepreneurs.":"Formar líderes. Formar empreendedores.",
