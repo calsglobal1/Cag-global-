@@ -224,6 +224,37 @@ const translations = {
     "Empowering Communities.":"Autonomiser les communautés.",
     "Explore":"Explorer",
     "Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.":"Conférencier, entrepreneur du lifestyle et défenseur de la vocation, originaire de la région du Nord-Ouest du Cameroun.",
+    "Building people.":"Former des personnes.",
+    "Transforming communities.":"Transformer les communautés.",
+    "OUR STRUCTURE":"NOTRE STRUCTURE",
+    "OUR MANDATE":"NOTRE MISSION",
+    "ABOUT CAG":"À PROPOS DE CAG",
+    "A shared vision for lasting impact.":"Une vision commune pour un impact durable.",
+    "PROPERTY & REAL ESTATE SERVICES":"SERVICES IMMOBILIERS",
+    "Property solutions and real-estate support":"Solutions immobilières et accompagnement",
+    "COMMUNITY EMPOWERMENT & SOCIAL IMPACT":"AUTONOMISATION COMMUNAUTAIRE ET IMPACT SOCIAL",
+    "Building stronger communities through opportunity":"Renforcer les communautés grâce aux opportunités",
+    "What you will learn":"Ce que vous apprendrez",
+    "Learning modules":"Modules d’apprentissage",
+    "Detailed lesson pathway":"Parcours détaillé des leçons",
+    "Assessment and certificate":"Évaluation et certificat",
+    "Enrol in this free course":"S’inscrire à ce cours gratuit",
+    "Back to CALS":"Retour à CALS",
+    "Sign out":"Se déconnecter",
+    "My Learning Dashboard":"Mon tableau de bord d’apprentissage",
+    "Course enrolments":"Inscriptions aux cours",
+    "My Existing Course Enrolments":"Mes inscriptions actuelles aux cours",
+    "Open classroom":"Ouvrir la salle de cours",
+    "You have not enrolled in a course yet.":"Vous n’êtes encore inscrit à aucun cours.",
+    "Account awaiting approval":"Compte en attente d’approbation",
+    "Check approval status":"Vérifier le statut d’approbation",
+    "Loading your lessons and progress...":"Chargement de vos leçons et de votre progression...",
+    "Print / Save Certificate as PDF":"Imprimer / Enregistrer le certificat en PDF",
+    "Try again":"Réessayer",
+    "Back to Student Dashboard":"Retour au tableau de bord étudiant",
+    "Signed in as":"Connecté en tant que",
+    "Create a password (at least 8 characters)":"Créer un mot de passe (au moins 8 caractères)",
+    "Get in touch":"Contactez-nous",
   },
   es: {
     Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
@@ -367,6 +398,37 @@ const translations = {
     "Empowering Communities.":"Empoderando comunidades.",
     "Explore":"Explorar",
     "Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.":"Orador público, emprendedor de estilo de vida y promotor del propósito, de la Región Noroeste de Camerún.",
+    "Building people.":"Desarrollando personas.",
+    "Transforming communities.":"Transformando comunidades.",
+    "OUR STRUCTURE":"NUESTRA ESTRUCTURA",
+    "OUR MANDATE":"NUESTRA MISIÓN",
+    "ABOUT CAG":"SOBRE CAG",
+    "A shared vision for lasting impact.":"Una visión compartida para un impacto duradero.",
+    "PROPERTY & REAL ESTATE SERVICES":"SERVICIOS INMOBILIARIOS",
+    "Property solutions and real-estate support":"Soluciones inmobiliarias y asistencia",
+    "COMMUNITY EMPOWERMENT & SOCIAL IMPACT":"EMPODERAMIENTO COMUNITARIO E IMPACTO SOCIAL",
+    "Building stronger communities through opportunity":"Construir comunidades más fuertes mediante oportunidades",
+    "What you will learn":"Lo que aprenderá",
+    "Learning modules":"Módulos de aprendizaje",
+    "Detailed lesson pathway":"Itinerario detallado de lecciones",
+    "Assessment and certificate":"Evaluación y certificado",
+    "Enrol in this free course":"Inscribirse en este curso gratuito",
+    "Back to CALS":"Volver a CALS",
+    "Sign out":"Cerrar sesión",
+    "My Learning Dashboard":"Mi panel de aprendizaje",
+    "Course enrolments":"Inscripciones a cursos",
+    "My Existing Course Enrolments":"Mis inscripciones actuales a cursos",
+    "Open classroom":"Abrir aula",
+    "You have not enrolled in a course yet.":"Todavía no se ha inscrito en ningún curso.",
+    "Account awaiting approval":"Cuenta pendiente de aprobación",
+    "Check approval status":"Comprobar estado de aprobación",
+    "Loading your lessons and progress...":"Cargando sus lecciones y progreso...",
+    "Print / Save Certificate as PDF":"Imprimir / Guardar certificado como PDF",
+    "Try again":"Intentar de nuevo",
+    "Back to Student Dashboard":"Volver al panel del estudiante",
+    "Signed in as":"Sesión iniciada como",
+    "Create a password (at least 8 characters)":"Crear una contraseña (al menos 8 caracteres)",
+    "Get in touch":"Póngase en contacto",
   },
   pt: {
     Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
@@ -510,6 +572,37 @@ const translations = {
     "Empowering Communities.":"Capacitar comunidades.",
     "Explore":"Explorar",
     "Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.":"Orador público, empreendedor de estilo de vida e defensor do propósito, da Região Noroeste dos Camarões.",
+    "Building people.":"Desenvolver pessoas.",
+    "Transforming communities.":"Transformar comunidades.",
+    "OUR STRUCTURE":"A NOSSA ESTRUTURA",
+    "OUR MANDATE":"A NOSSA MISSÃO",
+    "ABOUT CAG":"SOBRE A CAG",
+    "A shared vision for lasting impact.":"Uma visão partilhada para um impacto duradouro.",
+    "PROPERTY & REAL ESTATE SERVICES":"SERVIÇOS IMOBILIÁRIOS",
+    "Property solutions and real-estate support":"Soluções imobiliárias e apoio",
+    "COMMUNITY EMPOWERMENT & SOCIAL IMPACT":"CAPACITAÇÃO COMUNITÁRIA E IMPACTO SOCIAL",
+    "Building stronger communities through opportunity":"Construir comunidades mais fortes através de oportunidades",
+    "What you will learn":"O que vai aprender",
+    "Learning modules":"Módulos de aprendizagem",
+    "Detailed lesson pathway":"Percurso detalhado das lições",
+    "Assessment and certificate":"Avaliação e certificado",
+    "Enrol in this free course":"Inscrever-se neste curso gratuito",
+    "Back to CALS":"Voltar à CALS",
+    "Sign out":"Terminar sessão",
+    "My Learning Dashboard":"O meu painel de aprendizagem",
+    "Course enrolments":"Inscrições em cursos",
+    "My Existing Course Enrolments":"As minhas inscrições atuais em cursos",
+    "Open classroom":"Abrir sala de aula",
+    "You have not enrolled in a course yet.":"Ainda não está inscrito em nenhum curso.",
+    "Account awaiting approval":"Conta a aguardar aprovação",
+    "Check approval status":"Verificar estado da aprovação",
+    "Loading your lessons and progress...":"A carregar as suas lições e o progresso...",
+    "Print / Save Certificate as PDF":"Imprimir / Guardar certificado em PDF",
+    "Try again":"Tentar novamente",
+    "Back to Student Dashboard":"Voltar ao painel do aluno",
+    "Signed in as":"Sessão iniciada como",
+    "Create a password (at least 8 characters)":"Criar uma palavra-passe (pelo menos 8 caracteres)",
+    "Get in touch":"Entre em contacto",
   }
 };
 
@@ -864,9 +957,9 @@ function App() {
 
       {currentArm && <section className="wrap inner-page">
         <label>{currentArm.id} / {currentArm.tag}</label>
-        <h1>{currentArm.name}</h1>
+        <h1>{t(currentArm.name)}</h1>
         <p className="lead dark">{currentArm.desc}</p>
-        <h2 className="arm-slogan">{currentArm.slogan}</h2>
+        <h2 className="arm-slogan">{t(currentArm.slogan)}</h2>
         {page === "CALS" ? <>
           <div className="portal-callout"><GraduationCap size={34} /><div><h3>CALS Global Online Academy</h3>
             <p>Free and paid learning programmes designed to develop capable, confident and responsible people.</p></div>
@@ -875,7 +968,7 @@ function App() {
           <ProgrammeCatalogue session={session} language={language} onLogin={()=>go("Student Login")}/>
           <div className="notice"><b>One pathway, one qualification.</b> Each department's Beginner, Intermediate and Master Class levels are designed as unified programmes. All included courses, shared assignments, one general examination and one level certificate belong to that programme. Individual legacy course records are retained privately to protect existing learning history and certificates.</div>
         </> : page === "CARE" ? <>
-          <div className="section-heading"><label>PROPERTY & REAL ESTATE SERVICES</label><h2>Property solutions and real-estate support</h2><p>CARE is being developed to connect clients with property information and real-estate services. Availability, ownership and transaction details must be verified before any commitment.</p></div>
+          <div className="section-heading"><label>{t("PROPERTY & REAL ESTATE SERVICES")}</label><h2>{t("Property solutions and real-estate support")}</h2><p>CARE is being developed to connect clients with property information and real-estate services. Availability, ownership and transaction details must be verified before any commitment.</p></div>
           <div className="service-grid">{[
             ["Property Sales", "Enquiries and support for people interested in buying residential or commercial property."],
             ["House & Apartment Rentals", "Rental enquiries and assistance identifying suitable accommodation."],
@@ -887,7 +980,7 @@ function App() {
           <div className="notice"><b>Property listings:</b> Verified property listings will be published here as they become available. No property is currently being advertised as available through this page. CARE does not guarantee title, returns or transaction outcomes; independent legal and ownership checks are essential.</div>
           <div className="arm-detail"><h3>Looking to buy, rent, sell or manage a property?</h3><p>Send an enquiry with the location, property type and service you need.</p><button onClick={() => go("Contact")}>Make a property enquiry</button></div>
         </> : <>
-          <div className="section-heading"><label>COMMUNITY EMPOWERMENT & SOCIAL IMPACT</label><h2>Building stronger communities through opportunity</h2><p>CALF focuses on initiatives that support learning, leadership, youth development and practical community progress.</p></div>
+          <div className="section-heading"><label>{t("COMMUNITY EMPOWERMENT & SOCIAL IMPACT")}</label><h2>{t("Building stronger communities through opportunity")}</h2><p>CALF focuses on initiatives that support learning, leadership, youth development and practical community progress.</p></div>
           <div className="service-grid">{[
             ["Youth Empowerment", "Leadership, life skills and personal development activities that help young people prepare for positive participation in society."],
             ["Education Support", "Initiatives that encourage access to learning resources, educational guidance and scholarship information when available."],
@@ -906,27 +999,27 @@ function App() {
         <label>CALS GLOBAL ONLINE ACADEMY / COURSE DETAILS</label><h1>{selectedCourse.title}</h1>
         <p className="lead dark">{selectedCourse.summary || selectedCourse.description}</p>
         <div className="course-meta"><span className="badge level">{selectedCourse.level || "Beginner"}</span><span className={(selectedCourse.fee_type || selectedCourse.feeType) === "Free" ? "badge free" : "badge paid"}>{selectedCourse.fee_type || selectedCourse.feeType || "Paid"}</span><span>{selectedCourse.duration || "Duration to be announced"}</span><span>{selectedCourse.department || selectedCourse.category || "CALS"}</span></div>
-        <h2>What you will learn</h2><p>Build practical knowledge through guided lessons, examples, reflection and activities. The course is designed to connect learning with real-life situations and responsible action.</p>
-        <h2>Learning modules</h2>
+        <h2>{t("What you will learn")}</h2><p>Build practical knowledge through guided lessons, examples, reflection and activities. The course is designed to connect learning with real-life situations and responsible action.</p>
+        <h2>{t("Learning modules")}</h2>
         {Array.isArray(selectedCourse.modules) && selectedCourse.modules.length
           ? <ol className="approach-list">{selectedCourse.modules.map((m, i) => <li key={i}>{m}</li>)}</ol>
           : <p>Course lessons will be available in the student learning area after enrolment.</p>}
-        {selectedCourse.title === "Foundations of Transformational Leadership" && <><h2>Detailed lesson pathway</h2><ol className="lesson-list">{flagshipLessons.map((lesson,i)=><li key={lesson}>Lesson {i+1}: {lesson}</li>)}</ol></>}
-        <h2>Assessment and certificate</h2><p>Assessment may include quizzes, practical assignments, a final examination and a course project, as specified in the course learning area. Certificates are issued only after course requirements and passing criteria have been met and verified.</p>
+        {selectedCourse.title === "Foundations of Transformational Leadership" && <><h2>{t("Detailed lesson pathway")}</h2><ol className="lesson-list">{flagshipLessons.map((lesson,i)=><li key={lesson}>Lesson {i+1}: {lesson}</li>)}</ol></>}
+        <h2>{t("Assessment and certificate")}</h2><p>Assessment may include quizzes, practical assignments, a final examination and a course project, as specified in the course learning area. Certificates are issued only after course requirements and passing criteria have been met and verified.</p>
         <div className="notice">Course enrolment, lessons, examinations, payment processing and automatic certificate issuance are being implemented in stages. This page is the published course catalogue, not confirmation that online enrolment or payment is active.</div>
         {(selectedCourse.fee_type || selectedCourse.feeType) === "Free"
-          ? <button onClick={() => session ? enrol(selectedCourse.id) : go("Student Login")}>Enrol in this free course</button>
+          ? <button onClick={() => session ? enrol(selectedCourse.id) : go("Student Login")}>{t("Enrol in this free course")}</button>
           : <button onClick={() => go(session ? "Dashboard" : "Student Login")}>Sign in for paid-course payment instructions</button>}
         {message && <p className="message" role="status">{message}</p>}
-        <button className="secondary" onClick={() => go("CALS")}>Back to CALS</button>
+        <button className="secondary" onClick={() => go("CALS")}>{t("Back to CALS")}</button>
       </section>}
 
       {page === "Student Login" && <section className="auth">
         <label>CALS GLOBAL ONLINE ACADEMY</label><h1>Student Portal</h1>
-        {session ? <><p>Signed in as {session.user.email}</p>
+        {session ? <><p>{t("Signed in as")} {session.user.email}</p>
           <button onClick={() => go("Dashboard")}>{t("Open dashboard")}</button>
-          <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17} /></button>
-          <div className="notice" style={{marginTop:"18px",textAlign:"left"}}><h3>{t("Set your account password")}</h3><p>After your registration is approved and you accept the email invitation, create your password here. You will then be able to sign in and return to your learning programme anytime.</p><input type="password" autoComplete="new-password" placeholder="Create a password (at least 8 characters)" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/><button onClick={setStudentPassword}>{t("Save password")}</button></div>
+          <button className="secondary" onClick={signOutStudent}>{t("Sign out")} <LogOut size={17} /></button>
+          <div className="notice" style={{marginTop:"18px",textAlign:"left"}}><h3>{t("Set your account password")}</h3><p>After your registration is approved and you accept the email invitation, create your password here. You will then be able to sign in and return to your learning programme anytime.</p><input type="password" autoComplete="new-password" placeholder={t("Create a password (at least 8 characters)")} value={newPassword} onChange={e=>setNewPassword(e.target.value)}/><button onClick={setStudentPassword}>{t("Save password")}</button></div>
         </> : <>
           <p className="muted">{t("Sign in to continue learning, or create a student account.")}</p>
           <input placeholder={t("Full name (for new registration)")} value={name} onChange={(e) => setName(e.target.value)} />
@@ -946,7 +1039,7 @@ function App() {
         <label>CALS GLOBAL ONLINE ACADEMY / {t("LEARNING CLASSROOM")}</label>
         <h1>{learningCourse.translations?.[language]?.title || learningCourse.title}</h1>
         <p className="lead dark">{t("Work through the lessons in order. Your completed lessons are saved to your student account.")}</p>
-        {learningBusy && <p className="message">Loading your lessons and progress...</p>}
+        {learningBusy && <p className="message">{t("Loading your lessons and progress...")}</p>}
         <div className="notice"><b>{t("Progress:")}</b> {lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length} of {courseLessons.length} {t("lessons completed.")}</div>
         {courseLessons.length ? courseLessons.map((lesson, index) => {
           const completed = lessonCompletions.some(item => item.lesson_id === lesson.id);
@@ -997,31 +1090,31 @@ function App() {
                 <div className="certificate-bottomline"><span>Certificate ID: <strong>{examResult.certificate_code}</strong></span><span>{t("LEARN · LEAD · IMPACT")}</span></div>
               </div>
             </article>
-            <button className="cta certificate-print-button" type="button" onClick={()=>window.print()}>Print / Save Certificate as PDF</button>
+            <button className="cta certificate-print-button" type="button" onClick={()=>window.print()}>{t("Print / Save Certificate as PDF")}</button>
           </>}
-          {!examResult.passed && <button onClick={()=>{setExamResult(null);setExamAnswers({});startFinalExam();}}>Try again</button>}
+          {!examResult.passed && <button onClick={()=>{setExamResult(null);setExamAnswers({});startFinalExam();}}>{t("Try again")}</button>}
         </article>}
         {message && <p className="message" role="status">{message}</p>}
-        <button className="secondary" onClick={() => go("Dashboard")}>Back to Student Dashboard</button>
+        <button className="secondary" onClick={() => go("Dashboard")}>{t("Back to Student Dashboard")}</button>
       </section>}
 
       {page === "Dashboard" && <section className="wrap inner-page">
-        <label>CALS STUDENT PORTAL</label><h1>My Learning Dashboard</h1>
+        <label>{t("CALS STUDENT PORTAL")}</label><h1>{t("My Learning Dashboard")}</h1>
         {!session ? <button onClick={() => go("Student Login")}>Sign in first</button> : <>
           <p>{session.user.email}</p>
           <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17}/></button>
           {profile?.role==="admin" || profile?.approved ? <>          <div className="stats">
-            <article><GraduationCap /><h3>{enrolments.length}</h3><p>Course enrolments</p></article>
+            <article><GraduationCap /><h3>{enrolments.length}</h3><p>{t("Course enrolments")}</p></article>
             <article><BookOpen /><h3>Learning</h3><p>Lessons and progress will appear here.</p></article>
             <article><b className="medal">★</b><h3>Certificates</h3><p>Certificates after course completion and passing exams.</p></article>
           </div>
           <ProgrammeStudentArea session={session} language={language} go={go} openLearning={(course)=>{setLearningCourse(course);setCourseLessons([]);setLessonCompletions([]);go("Learning Classroom");}}/>
-          <h2>My Existing Course Enrolments</h2>
+          <h2>{t("My Existing Course Enrolments")}</h2>
           {enrolments.length ? enrolments.map((item) => <article className="course" key={item.id}>
             <div><b>{item.courses?.title || "Course"}</b><p>{item.status}</p></div>
-            <button onClick={() => { setLearningCourse({ id: item.course_id, title: item.courses?.title || "Course" }); setCourseLessons([]); setLessonCompletions([]); go("Learning Classroom"); }}>Open classroom</button>
-          </article>) : <p className="muted">You have not enrolled in a course yet.</p>}
-</> : <div className="notice"><h3>Account awaiting approval</h3><p>Your registration has been received. A CAG administrator must approve your student account before you can access lessons, assignments, examinations or certificates. Please check again later.</p><button className="secondary" onClick={()=>window.location.reload()}>Check approval status</button></div>}
+            <button onClick={() => { setLearningCourse({ id: item.course_id, title: item.courses?.title || "Course" }); setCourseLessons([]); setLessonCompletions([]); go("Learning Classroom"); }}>{t("Open classroom")}</button>
+          </article>) : <p className="muted">{t("You have not enrolled in a course yet.")}</p>}
+</> : <div className="notice"><h3>{t("Account awaiting approval")}</h3><p>Your registration has been received. A CAG administrator must approve your student account before you can access lessons, assignments, examinations or certificates. Please check again later.</p><button className="secondary" onClick={()=>window.location.reload()}>{t("Check approval status")}</button></div>}
         </>}
       </section>}
 
