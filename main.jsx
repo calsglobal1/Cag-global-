@@ -135,6 +135,45 @@ const translations = {
     "Open dashboard":"Ouvrir le tableau de bord",
     "Save password":"Enregistrer le mot de passe",
     "Set your account password":"Définir le mot de passe de votre compte",
+
+    "Unified Department Programmes":"Programmes départementaux unifiés",
+    "Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.":"Chaque département propose un parcours Débutant, Intermédiaire et Master Class. Chaque niveau comprend un examen commun et un certificat.",
+    "Payment for":"Paiement pour",
+    "Send":"Envoyez",
+    "Country":"Pays",
+    "Transaction reference":"Référence de transaction",
+    "Upload receipt or proof of payment":"Téléverser le reçu ou la preuve de paiement",
+    "Submit payment for verification":"Soumettre le paiement pour vérification",
+    "Cancel":"Annuler",
+    "Your payment submissions":"Vos paiements soumis",
+    "Awaiting verification":"En attente de vérification",
+    "Approved":"Approuvé",
+    "Rejected":"Rejeté",
+    "No programmes have been released yet.":"Aucun programme n’a encore été publié.",
+    "courses in this pathway":"cours dans ce parcours",
+    "Pass mark:":"Note de réussite :",
+    "Enrol in free programme":"S’inscrire au programme gratuit",
+    "Pay and submit receipt":"Payer et envoyer le reçu",
+    "My Department Programmes":"Mes programmes départementaux",
+    "You have not enrolled in a department programme yet.":"Vous n’êtes encore inscrit à aucun programme départemental.",
+    "Learning progress:":"Progression de l’apprentissage :",
+    "lessons completed":"leçons terminées",
+    "Assignments:":"Devoirs :",
+    "approved":"approuvés",
+    "Courses and lessons":"Cours et leçons",
+    "Open lessons":"Ouvrir les leçons",
+    "Shared programme assignments":"Devoirs communs du programme",
+    "Submit assignment":"Soumettre le devoir",
+    "Resubmit assignment":"Soumettre à nouveau",
+    "One general examination":"Un examen général",
+    "Open programme examination":"Ouvrir l’examen du programme",
+    "Refresh programme status":"Actualiser le statut du programme",
+    "Submit general examination":"Soumettre l’examen général",
+    "Close examination":"Fermer l’examen",
+    "Sign in to view your programme progress.":"Connectez-vous pour consulter votre progression dans le programme.",
+    "CONTACT US":"CONTACTEZ-NOUS",
+    "Let's start a conversation.":"Commençons une conversation.",
+    "Explore":"Explorer",
   },
   es: {
     Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
@@ -189,6 +228,45 @@ const translations = {
     "Open dashboard":"Abrir panel",
     "Save password":"Guardar contraseña",
     "Set your account password":"Establecer la contraseña de su cuenta",
+
+    "Unified Department Programmes":"Programas departamentales unificados",
+    "Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.":"Cada departamento ofrece una ruta de nivel Principiante, Intermedio y Clase Magistral. Cada nivel incluye un examen común y un certificado.",
+    "Payment for":"Pago de",
+    "Send":"Envíe",
+    "Country":"País",
+    "Transaction reference":"Referencia de la transacción",
+    "Upload receipt or proof of payment":"Subir recibo o comprobante de pago",
+    "Submit payment for verification":"Enviar pago para verificación",
+    "Cancel":"Cancelar",
+    "Your payment submissions":"Sus pagos enviados",
+    "Awaiting verification":"Pendiente de verificación",
+    "Approved":"Aprobado",
+    "Rejected":"Rechazado",
+    "No programmes have been released yet.":"Todavía no se han publicado programas.",
+    "courses in this pathway":"cursos en esta ruta",
+    "Pass mark:":"Nota mínima:",
+    "Enrol in free programme":"Inscribirse en el programa gratuito",
+    "Pay and submit receipt":"Pagar y enviar comprobante",
+    "My Department Programmes":"Mis programas departamentales",
+    "You have not enrolled in a department programme yet.":"Todavía no se ha inscrito en ningún programa departamental.",
+    "Learning progress:":"Progreso de aprendizaje:",
+    "lessons completed":"lecciones completadas",
+    "Assignments:":"Tareas:",
+    "approved":"aprobadas",
+    "Courses and lessons":"Cursos y lecciones",
+    "Open lessons":"Abrir lecciones",
+    "Shared programme assignments":"Tareas compartidas del programa",
+    "Submit assignment":"Enviar tarea",
+    "Resubmit assignment":"Volver a enviar tarea",
+    "One general examination":"Un examen general",
+    "Open programme examination":"Abrir examen del programa",
+    "Refresh programme status":"Actualizar estado del programa",
+    "Submit general examination":"Enviar examen general",
+    "Close examination":"Cerrar examen",
+    "Sign in to view your programme progress.":"Inicie sesión para ver su progreso en el programa.",
+    "CONTACT US":"CONTÁCTENOS",
+    "Let's start a conversation.":"Comencemos una conversación.",
+    "Explore":"Explorar",
   },
   pt: {
     Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
@@ -243,6 +321,45 @@ const translations = {
     "Open dashboard":"Abrir painel",
     "Save password":"Guardar palavra-passe",
     "Set your account password":"Definir a palavra-passe da sua conta",
+
+    "Unified Department Programmes":"Programas departamentais unificados",
+    "Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.":"Cada departamento oferece um percurso Iniciante, Intermédio e Master Class. Cada nível inclui um exame comum e um certificado.",
+    "Payment for":"Pagamento de",
+    "Send":"Envie",
+    "Country":"País",
+    "Transaction reference":"Referência da transação",
+    "Upload receipt or proof of payment":"Carregar recibo ou comprovativo de pagamento",
+    "Submit payment for verification":"Enviar pagamento para verificação",
+    "Cancel":"Cancelar",
+    "Your payment submissions":"Os seus pagamentos enviados",
+    "Awaiting verification":"A aguardar verificação",
+    "Approved":"Aprovado",
+    "Rejected":"Rejeitado",
+    "No programmes have been released yet.":"Ainda não foram publicados programas.",
+    "courses in this pathway":"cursos neste percurso",
+    "Pass mark:":"Nota mínima:",
+    "Enrol in free programme":"Inscrever-se no programa gratuito",
+    "Pay and submit receipt":"Pagar e enviar comprovativo",
+    "My Department Programmes":"Os meus programas departamentais",
+    "You have not enrolled in a department programme yet.":"Ainda não está inscrito em nenhum programa departamental.",
+    "Learning progress:":"Progresso de aprendizagem:",
+    "lessons completed":"lições concluídas",
+    "Assignments:":"Trabalhos:",
+    "approved":"aprovados",
+    "Courses and lessons":"Cursos e lições",
+    "Open lessons":"Abrir lições",
+    "Shared programme assignments":"Trabalhos partilhados do programa",
+    "Submit assignment":"Submeter trabalho",
+    "Resubmit assignment":"Submeter novamente",
+    "One general examination":"Um exame geral",
+    "Open programme examination":"Abrir exame do programa",
+    "Refresh programme status":"Atualizar estado do programa",
+    "Submit general examination":"Submeter exame geral",
+    "Close examination":"Fechar exame",
+    "Sign in to view your programme progress.":"Inicie sessão para consultar o progresso no programa.",
+    "CONTACT US":"CONTACTE-NOS",
+    "Let's start a conversation.":"Vamos iniciar uma conversa.",
+    "Explore":"Explorar",
   }
 };
 
@@ -578,7 +695,7 @@ function App() {
         <section className="wrap">
           <div className="section-heading"><label>{t("OUR STRUCTURE")}</label><h2>{t("Our Three Arms")}</h2>
             <p>{t("Three complementary areas working toward one shared vision.")}</p></div>
-          <div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} />)}</div>
+          <div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} language={language} />)}</div>
         </section>
         <section className="mission-band">
           <label>{t("OUR MANDATE")}</label><h2>{t("Raising leaders. Raising entrepreneurs.")}<br />{t("Raising nation builders.")}</h2>
@@ -605,7 +722,7 @@ function App() {
             <p>Free and paid learning programmes designed to develop capable, confident and responsible people.</p></div>
             <button onClick={() => go(session ? "Dashboard" : "Student Login")}>{t("Student Portal")}</button></div>
           <div className="notice"><b>How learning works:</b> Learners can explore the course catalogue. Free-course access and paid-course enrolment will be activated as the student platform and payment verification workflow are completed. Certificates are intended for learners who complete the required lessons and pass the course assessment.</div>
-          <ProgrammeCatalogue session={session} onLogin={()=>go("Student Login")}/>
+          <ProgrammeCatalogue session={session} language={language} onLogin={()=>go("Student Login")}/>
           <div className="notice"><b>One pathway, one qualification.</b> Each department's Beginner, Intermediate and Master Class levels are designed as unified programmes. All included courses, shared assignments, one general examination and one level certificate belong to that programme. Individual legacy course records are retained privately to protect existing learning history and certificates.</div>
         </> : page === "CARE" ? <>
           <div className="section-heading"><label>PROPERTY & REAL ESTATE SERVICES</label><h2>Property solutions and real-estate support</h2><p>CARE is being developed to connect clients with property information and real-estate services. Availability, ownership and transaction details must be verified before any commitment.</p></div>
@@ -673,7 +790,7 @@ function App() {
         {message && <p className="message">{message}</p>}
       </section>}
 
-      {page === "Administration" && <AdminPanel session={session} profile={isAdmin ? { ...profile, role: "admin" } : profile} />}
+      {page === "Administration" && <AdminPanel session={session} profile={isAdmin ? { ...profile, role: "admin" } : profile} language={language} />}
 
       {page === "Learning Classroom" && learningCourse && <section className="wrap inner-page">
         <label>CALS GLOBAL ONLINE ACADEMY / {t("LEARNING CLASSROOM")}</label>
@@ -787,7 +904,8 @@ function App() {
 }
 
 
-function AdminPanel({ session, profile }) {
+function AdminPanel({ session, profile, language="en" }) {
+  const t = (text) => translations[language]?.[text] || text;
   const [tab, setTab] = useState("Overview");
   const [courses, setCourses] = useState([]);
   const [lessons, setLessons] = useState([]);
@@ -1595,7 +1713,8 @@ Successful change combines a clear reason, participation, practical planning, ho
 }
 
 
-function ProgrammeCatalogue({ session, onLogin }) {
+function ProgrammeCatalogue({ session, language="en", onLogin }) {
+  const t = (text) => translations[language]?.[text] || text;
   const [programmes,setProgrammes]=useState([]); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState(""); const [assignmentFiles,setAssignmentFiles]=useState({}); const [openingFile,setOpeningFile]=useState("");
   const [selectedPaid,setSelectedPaid]=useState(null); const [country,setCountry]=useState("Equatorial Guinea"); const [transactionReference,setTransactionReference]=useState(""); const [proofFile,setProofFile]=useState(null); const [myPayments,setMyPayments]=useState([]);
   useEffect(()=>{load();},[]);
@@ -1625,11 +1744,11 @@ function ProgrammeCatalogue({ session, onLogin }) {
     setNotice("Payment submitted for verification. Programme access will be activated after CAG confirms your payment.");
     setSelectedPaid(null);setTransactionReference("");setProofFile(null);loadMyPayments();
   }
-  return <section className="programme-panel"><h2>Unified Department Programmes</h2><p className="muted">Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.</p>
+  return <section className="programme-panel"><h2>{t("Unified Department Programmes")}</h2><p className="muted">{t("Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.")}</p>
     {notice&&<p className="message">{notice}</p>}
     {selectedPaid&&<article className="programme-card payment-card"><h3>Payment for {selectedPaid.title}</h3><p>Send <b>{selectedPaid.fee_amount} {selectedPaid.fee_currency||"XAF"}</b> to the account below. Account holder: <b>Awah Clinton Akwa</b>.</p><label>Country</label><select value={country} onChange={e=>setCountry(e.target.value)}><option>Equatorial Guinea</option><option>Cameroon</option></select><p><b>{country==="Cameroon"?"MTN Mobile Money":"Muni Dinero"}:</b> {country==="Cameroon"?"+237 653 702 005":"+240 555 536 051"}</p><label>Transaction reference</label><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Enter transfer transaction reference"/><label>Upload receipt or proof of payment</label><input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={e=>setProofFile(e.target.files?.[0]||null)}/><p className="muted">Never enter your mobile money PIN or OTP. CAG will review your receipt before activating access.</p><button disabled={busy} onClick={submitProgrammePayment}>{busy?"Submitting...":"Submit payment for verification"}</button><button className="secondary" disabled={busy} onClick={()=>setSelectedPaid(null)}>Cancel</button></article>}
     {myPayments.length>0&&<article className="programme-card"><h3>Your payment submissions</h3>{myPayments.map(x=><p key={x.id}><b>{programmes.find(p=>p.id===x.programme_id)?.title||x.course_title||"Programme"}</b> — {Number(x.amount||0).toLocaleString()} {x.currency||"XAF"} — <b>{x.status==="pending"?"Awaiting verification":x.status==="approved"?"Approved":x.status==="rejected"?"Rejected":x.status}</b><br/><small>Reference: {x.transaction_reference||"Not provided"} · {new Date(x.created_at).toLocaleDateString()}</small></p>)}</article>}
-    {programmes.length===0?<p className="muted">No programmes have been released yet.</p>:programmes.map(p=><article className="programme-card" key={p.id}>
+    {programmes.length===0?<p className="muted">{t("No programmes have been released yet.")}</p>:programmes.map(p=><article className="programme-card" key={p.id}>
       <div className="programme-card-head"><span className="badge level">{p.level}</span><span className={Number(p.fee_amount||0)===0?"badge free":"badge paid"}>{Number(p.fee_amount||0)===0?"FREE":"PAID PROGRAMME"}</span></div>
       <h3>{p.title}</h3><p>{p.description}</p><p><b>{p.programme_courses?.length||0} courses in this pathway</b> · Pass mark: {p.pass_mark}%</p>
       <ul>{(p.programme_courses||[]).sort((a,b)=>a.position-b.position).map(x=><li key={x.course_id}>{x.courses?.translations?.[language]?.title || x.courses?.title}</li>)}</ul>
@@ -1733,15 +1852,15 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
     const originalId=element.id; element.id="cals-certificate"; window.print();
     window.setTimeout(()=>{element.id=originalId;},1200);
   }
-  if(!session)return <p className="muted">Sign in to view your programme progress.</p>;
-  return <section className="programme-panel"><h2>My Department Programmes</h2>{notice&&<p className="message">{notice}</p>}
-    {!rows.length?<p className="muted">You have not enrolled in a department programme yet.</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);const cert=certificates[row.programme_id];
+  if(!session)return <p className="muted">{t("Sign in to view your programme progress.")}</p>;
+  return <section className="programme-panel"><h2>{t("My Department Programmes")}</h2>{notice&&<p className="message">{notice}</p>}
+    {!rows.length?<p className="muted">{t("You have not enrolled in a department programme yet.")}</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);const cert=certificates[row.programme_id];
       return <article className="programme-card" key={row.id}><span className="badge level">{p?.level}</span><h3>{p?.translations?.[language]?.title || p?.title}</h3><p>Status: <b>{row.status}</b> · Payment: {row.payment_status}</p>
         <div className="programme-progress">{(()=>{const status=progress[row.programme_id]||{};const lessonTotal=Number(status.lesson_total||0);const lessonDone=Number(status.lessons_completed||0);const assignmentTotal=Number(status.assignments_required||0);const assignmentDone=Number(status.assignments_accepted||0);const percentage=lessonTotal?Math.round(lessonDone/lessonTotal*100):0;const ready=lessonTotal>0&&lessonDone>=lessonTotal&&assignmentDone>=assignmentTotal;return <><p><b>Learning progress:</b> {lessonDone} / {lessonTotal} lessons completed ({percentage}%)</p><progress className="programme-progress-bar" max="100" value={percentage}>{percentage}%</progress><p><b>Assignments:</b> {assignmentDone} / {assignmentTotal} approved</p><p className={ready?"readiness-ready":"readiness-pending"}><b>{ready?"Ready for final examination":"Completion requirements"}</b> — {ready?"All lessons and required assignments have been completed and approved.":`${Math.max(0,lessonTotal-lessonDone)} lessons and ${Math.max(0,assignmentTotal-assignmentDone)} assignment approvals remaining.`}</p></>})()}{progress[row.programme_id]?.latest_exam_score!=null&&<p><b>Latest examination:</b> {progress[row.programme_id].latest_exam_score}% · {progress[row.programme_id].latest_exam_passed?"Passed":"Not passed"}</p>}</div>
-        <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>openLearning({id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
-        <h4>Shared programme assignments</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.translations?.[language]?.title || a.title}</b><p>{a.translations?.[language]?.instructions || a.instructions}</p><p>Status: <b className={"submission-status "+(sub?.status||"not-submitted")}>{sub?.status==="accepted"?"Approved":sub?.status==="submitted"?"Awaiting review":sub?.status==="rejected"?"Changes requested": "Not submitted"}</b>{sub?.submitted_at?" · Submitted "+new Date(sub.submitted_at).toLocaleDateString():""}</p>{sub?.feedback&&<p className="submission-feedback"><b>Administrator feedback:</b> {sub.feedback}</p>}
+        <h4>{t("Courses and lessons")}</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>openLearning({id:c.course_id,title:c.courses?.title})}>{t("Open lessons")}</button></div>)}
+        <h4>{t("Shared programme assignments")}</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.translations?.[language]?.title || a.title}</b><p>{a.translations?.[language]?.instructions || a.instructions}</p><p>Status: <b className={"submission-status "+(sub?.status||"not-submitted")}>{sub?.status==="accepted"?"Approved":sub?.status==="submitted"?"Awaiting review":sub?.status==="rejected"?"Changes requested": "Not submitted"}</b>{sub?.submitted_at?" · Submitted "+new Date(sub.submitted_at).toLocaleDateString():""}</p>{sub?.feedback&&<p className="submission-feedback"><b>Administrator feedback:</b> {sub.feedback}</p>}
           {sub?.status!=="accepted"&&<><textarea value={drafts[a.id]||""} onChange={e=>setDrafts(v=>({...v,[a.id]:e.target.value}))} placeholder={language==="fr"?"Rédigez votre réponse au devoir...":language==="es"?"Escribe tu respuesta a la tarea...":language==="pt"?"Escreva a sua resposta à tarefa...":"Write your assignment response..."} rows="4"/><label className="file-upload-label">Attach your assignment document (optional)<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" onChange={e=>setAssignmentFiles(v=>({...v,[a.id]:e.target.files?.[0]||null}))}/></label>{assignmentFiles[a.id]&&<small>Selected: {assignmentFiles[a.id].name}</small>}<button disabled={busy} onClick={()=>submitAssignment(a.id)}>{sub?"Resubmit assignment":"Submit assignment"}</button></>}</div>;})}
-        <h4>One general examination · {p?.pass_mark||70}% pass mark</h4><p className="muted">The final examination becomes available after every lesson is completed and all required assignments are approved.</p><button disabled={busy||row.status!=="active"||Number(progress[row.programme_id]?.lessons_completed||0)<Number(progress[row.programme_id]?.lesson_total||0)||Number(progress[row.programme_id]?.assignments_accepted||0)<Number(progress[row.programme_id]?.assignments_required||0)} onClick={()=>openExam(row.programme_id)}>Open programme examination</button><button className="secondary" onClick={load}>Refresh programme status</button>
+        <h4>One general examination · {p?.pass_mark||70}% pass mark</h4><p className="muted">The final examination becomes available after every lesson is completed and all required assignments are approved.</p><button disabled={busy||row.status!=="active"||Number(progress[row.programme_id]?.lessons_completed||0)<Number(progress[row.programme_id]?.lesson_total||0)||Number(progress[row.programme_id]?.assignments_accepted||0)<Number(progress[row.programme_id]?.assignments_required||0)} onClick={()=>openExam(row.programme_id)}>{t("Open programme examination")}</button><button className="secondary" onClick={load}>{t("Refresh programme status")}</button>
         {cert&&<><article id={"programme-certificate-"+row.programme_id} className="cals-certificate printable-certificate">
           <div className="certificate-inner">
             <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span>CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
@@ -1769,13 +1888,14 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
       </article>;
     })}
     {exam&&<article className="programme-card"><h3>{exam.translations?.[language]?.title || exam.title}</h3><p>{exam.translations?.[language]?.instructions || exam.instructions}</p>{questions.map((q,i)=><div className="exam-question" key={q.question_id}><b>{i+1}. {q.translations?.[language]?.question || q.question}</b>{(Array.isArray(q.translations?.[language]?.options)?q.translations[language].options:(Array.isArray(q.options)?q.options:[])).map((option,index)=><label key={index}><input type="radio" name={q.question_id} checked={Number(answers[q.question_id])===index} onChange={()=>setAnswers(v=>({...v,[q.question_id]:index}))}/>{String.fromCharCode(65+index)}. {option}</label>)}</div>)}
-      {questions.length>0&&<button disabled={busy} onClick={submitExam}>Submit general examination</button>}<button className="secondary" onClick={()=>{setExam(null);setQuestions([]);}}>Close examination</button></article>}
+      {questions.length>0&&<button disabled={busy} onClick={submitExam}>{t("Submit general examination")}</button>}<button className="secondary" onClick={()=>{setExam(null);setQuestions([]);}}>{t("Close examination")}</button></article>}
     {examResult&&<div className="notice"><b>{examResult.passed?"Passed":"Not passed"}</b> · Score: {examResult.score}% · Required: {examResult.pass_mark}% {examResult.certificate_code&&<p>Programme certificate code: <b>{examResult.certificate_code}</b></p>}</div>}
   </section>;
 }
 
-function Arm({ arm, go }) {
+function Arm({ arm, go, language="en" }) {
   const Icon = arm.icon;
+  const t = (text) => translations[language]?.[text] || text;
   return <article className="arm" onClick={() => go(arm.id)} role="button" tabIndex="0"
     onKeyDown={(event) => { if (event.key === "Enter") go(arm.id); }}>
     <Icon /><label>{arm.id} · {arm.tag}</label><h3>{arm.name}</h3>
