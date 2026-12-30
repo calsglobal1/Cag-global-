@@ -174,6 +174,22 @@ const translations = {
     "CONTACT US":"CONTACTEZ-NOUS",
     "Let's start a conversation.":"Commençons une conversation.",
     "Explore":"Explorer",
+
+    "CERTIFICATE OF COURSE COMPLETION":"CERTIFICAT D’ACHÈVEMENT DE FORMATION",
+    "This is to certify that":"Il est certifié par la présente que",
+    "HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN":"A TERMINÉ AVEC SUCCÈS UNE FORMATION EN",
+    "Having fulfilled the required learning activities, assignments and final examination under the CALS Global Online Academy.":"Ayant satisfait aux activités d’apprentissage, aux devoirs et à l’examen final requis par la CALS Global Online Academy.",
+    "FOUNDER & VISIONARY LEADER":"FONDATEUR ET LEADER VISIONNAIRE",
+    "THE ACADEMY DIRECTOR":"DIRECTRICE DE L’ACADÉMIE",
+    "DATE OF ISSUE:":"DATE DE DÉLIVRANCE :",
+    "VERIFICATION CODE:":"CODE DE VÉRIFICATION :",
+    "LEARN · LEAD · IMPACT":"APPRENDRE · DIRIGER · AGIR",
+    "Download Certificate Image / Save to Gallery":"Télécharger l’image du certificat / Enregistrer dans la galerie",
+    "Save Programme Certificate as PDF":"Enregistrer le certificat du programme en PDF",
+    "Programme certificate code:":"Code du certificat du programme :",
+    "Administrator access required":"Accès administrateur requis",
+    "This area is restricted to authorised CAG administrators.":"Cette section est réservée aux administrateurs autorisés de CAG.",
+    "Administration Dashboard":"Tableau de bord d’administration",
   },
   es: {
     Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
@@ -267,6 +283,22 @@ const translations = {
     "CONTACT US":"CONTÁCTENOS",
     "Let's start a conversation.":"Comencemos una conversación.",
     "Explore":"Explorar",
+
+    "CERTIFICATE OF COURSE COMPLETION":"CERTIFICADO DE FINALIZACIÓN DEL CURSO",
+    "This is to certify that":"Se certifica que",
+    "HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN":"HA COMPLETADO SATISFACTORIAMENTE UN CURSO DE FORMACIÓN EN",
+    "Having fulfilled the required learning activities, assignments and final examination under the CALS Global Online Academy.":"Habiendo cumplido las actividades de aprendizaje, tareas y examen final requeridos por CALS Global Online Academy.",
+    "FOUNDER & VISIONARY LEADER":"FUNDADOR Y LÍDER VISIONARIO",
+    "THE ACADEMY DIRECTOR":"DIRECTORA DE LA ACADEMIA",
+    "DATE OF ISSUE:":"FECHA DE EMISIÓN:",
+    "VERIFICATION CODE:":"CÓDIGO DE VERIFICACIÓN:",
+    "LEARN · LEAD · IMPACT":"APRENDER · LIDERAR · IMPACTAR",
+    "Download Certificate Image / Save to Gallery":"Descargar imagen del certificado / Guardar en galería",
+    "Save Programme Certificate as PDF":"Guardar certificado del programa como PDF",
+    "Programme certificate code:":"Código del certificado del programa:",
+    "Administrator access required":"Se requiere acceso de administrador",
+    "This area is restricted to authorised CAG administrators.":"Esta sección está restringida a los administradores autorizados de CAG.",
+    "Administration Dashboard":"Panel de administración",
   },
   pt: {
     Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
@@ -360,6 +392,22 @@ const translations = {
     "CONTACT US":"CONTACTE-NOS",
     "Let's start a conversation.":"Vamos iniciar uma conversa.",
     "Explore":"Explorar",
+
+    "CERTIFICATE OF COURSE COMPLETION":"CERTIFICADO DE CONCLUSÃO DO CURSO",
+    "This is to certify that":"Certifica-se que",
+    "HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN":"CONCLUIU COM SUCESSO UM CURSO DE FORMAÇÃO EM",
+    "Having fulfilled the required learning activities, assignments and final examination under the CALS Global Online Academy.":"Tendo cumprido as atividades de aprendizagem, os trabalhos e o exame final exigidos pela CALS Global Online Academy.",
+    "FOUNDER & VISIONARY LEADER":"FUNDADOR E LÍDER VISIONÁRIO",
+    "THE ACADEMY DIRECTOR":"DIRETORA DA ACADEMIA",
+    "DATE OF ISSUE:":"DATA DE EMISSÃO:",
+    "VERIFICATION CODE:":"CÓDIGO DE VERIFICAÇÃO:",
+    "LEARN · LEAD · IMPACT":"APRENDER · LIDERAR · IMPACTAR",
+    "Download Certificate Image / Save to Gallery":"Descarregar imagem do certificado / Guardar na galeria",
+    "Save Programme Certificate as PDF":"Guardar certificado do programa em PDF",
+    "Programme certificate code:":"Código do certificado do programa:",
+    "Administrator access required":"É necessário acesso de administrador",
+    "This area is restricted to authorised CAG administrators.":"Esta área é restrita aos administradores autorizados da CAG.",
+    "Administration Dashboard":"Painel de administração",
   }
 };
 
@@ -842,9 +890,9 @@ function App() {
                 <div className="certificate-footer">
                   <div className="certificate-date"><strong>{certificateRecord?.issued_at ? new Date(certificateRecord.issued_at).toLocaleDateString() : new Date().toLocaleDateString()}</strong><span>DATE OF ISSUE</span></div>
                   <div className="certificate-seal"><span>★</span><small>CALS<br/>ACHIEVEMENT</small></div>
-                  <div className="certificate-signature"><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
+                  <div className="certificate-signature"><strong>Awah Clinton Akwa</strong><span>{t("FOUNDER & VISIONARY LEADER")}</span></div>
                 </div>
-                <div className="certificate-bottomline"><span>Certificate ID: <strong>{examResult.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
+                <div className="certificate-bottomline"><span>Certificate ID: <strong>{examResult.certificate_code}</strong></span><span>{t("LEARN · LEAD · IMPACT")}</span></div>
               </div>
             </article>
             <button className="cta certificate-print-button" type="button" onClick={()=>window.print()}>Print / Save Certificate as PDF</button>
@@ -1550,9 +1598,9 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(false);setNotice(error?error.message:"Payment "+status+".");
     if(!error)refresh();
   }
-  if(!session||profile?.role!=="admin") return <section className="wrap inner-page"><h1>Administrator access required</h1><p>This area is restricted to authorised CAG administrators.</p></section>;
+  if(!session||profile?.role!=="admin") return <section className="wrap inner-page"><h1>{t("Administrator access required")}</h1><p>This area is restricted to authorised CAG administrators.</p></section>;
   return <section className="wrap inner-page">
-    <label>CAG MANAGEMENT</label><h1>Administration Dashboard</h1>
+    <label>CAG MANAGEMENT</label><h1>{t("Administration Dashboard")}</h1>
     <p>Welcome, {profile.full_name||session.user.email}. Manage core website records here.</p>
     <div className="admin-tabs">{["Overview","Registration Requests","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
@@ -1871,20 +1919,20 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
             </div>
             <div className="certificate-brandline"><span>COUNSELOR AWAH GROUP</span><span>CALS GLOBAL ONLINE ACADEMY</span></div>
             <div className="certificate-emblem">CAG</div>
-            <h2 className="certificate-title">CERTIFICATE <span>OF COURSE COMPLETION</span></h2>
+            <h2 className="certificate-title">{t("CERTIFICATE OF COURSE COMPLETION")}</h2>
             <div className="certificate-rule"><i /></div>
-            <p className="certificate-presented">This is to certify that</p>
+            <p className="certificate-presented">{t("This is to certify that")}</p>
             <h1 className="certificate-recipient">{studentName}</h1>
-            <p className="certificate-completion-text">HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN</p>
+            <p className="certificate-completion-text">{t("HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN")}</p>
             <h2 className="certificate-course">{(row.academic_programmes?.title||"Leadership and Management").replace(/\\s+(Beginner|Intermediate|Master Class)$/i,"").replace(/&amp;|&/g,"and")}</h2>
-            <p className="certificate-description">Having fulfilled the required learning activities, assignments and final examination under the CALS Global Online Academy.</p>
+            <p className="certificate-description">{t("Having fulfilled the required learning activities, assignments and final examination under the CALS Global Online Academy.")}</p>
             <div className="certificate-signatures">
               <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
-              <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Mickaella Bilibi</strong><span>THE ACADEMY DIRECTOR</span></div>
+              <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Mickaella Bilibi</strong><span>{t("THE ACADEMY DIRECTOR")}</span></div>
             </div>
-            <div className="certificate-bottomline"><span>DATE OF ISSUE: <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>VERIFICATION CODE: <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
+            <div className="certificate-bottomline"><span>{t("DATE OF ISSUE:")} <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>{t("VERIFICATION CODE:")} <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
           </div>
-        </article><div className="certificate-actions"><button className="cta certificate-print-button" type="button" onClick={()=>saveProgrammeCertificateImage(row.programme_id)}>Download Certificate Image / Save to Gallery</button><button className="secondary certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>Save Programme Certificate as PDF</button></div></>}
+        </article><div className="certificate-actions"><button className="cta certificate-print-button" type="button" onClick={()=>saveProgrammeCertificateImage(row.programme_id)}>{t("Download Certificate Image / Save to Gallery")}</button><button className="secondary certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>{t("Save Programme Certificate as PDF")}</button></div></>}
       </article>;
     })}
     {exam&&<article className="programme-card"><h3>{exam.translations?.[language]?.title || exam.title}</h3><p>{exam.translations?.[language]?.instructions || exam.instructions}</p>{questions.map((q,i)=><div className="exam-question" key={q.question_id}><b>{i+1}. {q.translations?.[language]?.question || q.question}</b>{(Array.isArray(q.translations?.[language]?.options)?q.translations[language].options:(Array.isArray(q.options)?q.options:[])).map((option,index)=><label key={index}><input type="radio" name={q.question_id} checked={Number(answers[q.question_id])===index} onChange={()=>setAnswers(v=>({...v,[q.question_id]:index}))}/>{String.fromCharCode(65+index)}. {option}</label>)}</div>)}
