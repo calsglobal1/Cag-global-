@@ -1268,24 +1268,20 @@ Successful change combines a clear reason, participation, practical planning, ho
       <div className="admin-row"><div><b>Review saved questions</b><p>{selectedExam ? reviewQuestions.length + " question(s) saved for this examination." : "Choose an examination above to view its questions."}</p></div><button className="secondary" type="button" disabled={!selectedExam || reviewBusy || busy} onClick={()=>loadExamQuestions()}>{reviewBusy ? "Loading..." : "Refresh questions"}</button></div>
       {reviewBusy ? <p>Loading saved questions...</p> : reviewQuestions.length ? reviewQuestions.map((q,index)=><article className="admin-row" key={q.id}><div><b>Question {index+1}. {q.question}</b><ol type="A">{(Array.isArray(q.options) ? q.options : []).map((option,i)=><li key={i}><span>{option}</span>{i===Number(q.correct_option) ? " — Correct answer" : ""}</li>)}</ol><small>{q.points} point(s)</small></div></article>) : selectedExam ? <p>No questions found for this examination yet. Generate or add questions above.</p> : null}
       <p className="muted">The correct answer is stored privately in Supabase. Students only receive the question and answer choices. Every course uses a 70% pass mark unless its course settings specify otherwise.</p>
-    </>}
-    {tab==="Programmes"&&<><h2>Unified Academic Programmes</h2>
-      <p className="muted">Manage release status for each department and level. A programme must be fully reviewed before publication.</p>
-      <p className="muted">Select “Review / edit questions” to inspect the complete general examination. Save changes question by question. Keep the exam unpublished until every question has been checked.</p>
-      {academicProgrammes.length?academicProgrammes.map(p=><article className="admin-row" key={p.id}>
-        <div><b>{p.title}</b><p>{p.department} · {p.level} · {p.programme_courses?.length||0} course(s) · {p.pass_mark}% pass mark</p>
-          <small>{p.programme_exams?.[0]?.title||"No general examination"} · {p.programme_exams?.[0]?.programme_exam_questions?.length||0} question(s) · {p.programme_exams?.[0]?.published?"Exam published":"Exam draft"}</small>
-          <p>Programme status: <b>{p.published?"Published":"Draft"}</b></p>
-        </div><div className="admin-actions">
-          {p.programme_exams?.[0]&&<><button className="secondary" onClick={()=>loadProgrammeExamQuestions(p.programme_exams[0].id)}>Review / edit questions</button><button className="secondary" disabled={busy||(!p.programme_exams[0].published&&(p.programme_exams[0].programme_exam_questions?.length||0)<1)} onClick={()=>setProgrammeExamPublished(p.programme_exams[0].id,!p.programme_exams[0].published)}>{p.programme_exams[0].published?"Unpublish exam":"Publish exam"}</button></>}
-          <button disabled={busy||(!p.published&&(!p.programme_exams?.[0]?.published||(p.programme_exams?.[0]?.programme_exam_questions?.length||0)<1))} onClick={()=>setProgrammePublished(p.id,!p.published)}>{p.published?"Unpublish programme":"Publish programme"}</button>
-        </div>
-      </article>):<p>No programme records found.</p>}
-    </>}
-
+      <hr/>
+      <h2>Programme Final Examinations</h2>
+      <p className="muted">Manage unified examinations for complete programmes here. Select a programme examination to load and edit its saved questions. Keep it in Draft until reviewed.</p>
+      <select value={selectedProgrammeExam} onChange={e=>loadProgrammeExamQuestions(e.target.value)}>
+        <option value="">Choose a programme examination</option>
+        {academicProgrammes.filter(p=>p.programme_exams?.length).map(p=>p.programme_exams.map(ex=><option key={ex.id} value={ex.id}>{p.department} — {p.level}: {ex.title}</option>))}
+      </select>
+      {selectedProgrammeExam&&<div className="admin-row">
+        <div><b>Selected programme examination</b><p>{academicProgrammes.flatMap(p=>p.programme_exams||[]).find(ex=>ex.id===selectedProgrammeExam)?.title||"Programme examination"} · {programmeExamQuestions.length} question(s) loaded</p></div>
+        <button className="secondary" disabled={busy} onClick={()=>setProgrammeExamPublished(selectedProgrammeExam,!academicProgrammes.flatMap(p=>p.programme_exams||[]).find(ex=>ex.id===selectedProgrammeExam)?.published)}>{academicProgrammes.flatMap(p=>p.programme_exams||[]).find(ex=>ex.id===selectedProgrammeExam)?.published?"Unpublish examination":"Publish examination"}</button>
+      </div>}
       {selectedProgrammeExam&&<section className="admin-card" style={{marginTop:20}}>
-        <h3>General Examination Question Review</h3>
-        <p className="muted">Review the wording, all four answer choices and the correct answer. Correct answers are only visible in this administrator editor.</p>
+        <h3>Programme Examination — Review and Edit Questions</h3>
+        <p className="muted">Check each question, four options and correct answer. Save each edited question individually.</p>
         {programmeExamReviewBusy?<p>Loading questions…</p>:programmeExamQuestions.length?programmeExamQuestions.map(q=><article className="admin-row" key={q.id} style={{display:"block",marginBottom:14}}>
           <b>Question {q.position}</b>
           <label>Question text<textarea value={q.question||""} onChange={e=>editProgrammeQuestion(q.id,"question",e.target.value)} rows={2}/></label>
@@ -1294,8 +1290,20 @@ Successful change combines a clear reason, participation, practical planning, ho
           <label>Points<input type="number" min="1" value={q.points||1} onChange={e=>editProgrammeQuestion(q.id,"points",Number(e.target.value))}/></label>
           <button disabled={busy} onClick={()=>saveProgrammeQuestion(q)}>Save question {q.position}</button>
         </article>):<p>No questions are saved for this examination yet.</p>}
-        <button className="secondary" onClick={()=>{setSelectedProgrammeExam("");setProgrammeExamQuestions([]);}}>Close question editor</button>
       </section>}
+    </>}
+    {tab==="Programmes"&&<><h2>Unified Academic Programmes</h2>
+      <p className="muted">Manage release status for each department and level. A programme must be fully reviewed before publication.</p>
+      {academicProgrammes.length?academicProgrammes.map(p=><article className="admin-row" key={p.id}>
+        <div><b>{p.title}</b><p>{p.department} · {p.level} · {p.programme_courses?.length||0} course(s) · {p.pass_mark}% pass mark</p>
+          <small>{p.programme_exams?.[0]?.title||"No general examination"} · {p.programme_exams?.[0]?.programme_exam_questions?.length||0} question(s) · {p.programme_exams?.[0]?.published?"Exam published":"Exam draft"}</small>
+          <p>Programme status: <b>{p.published?"Published":"Draft"}</b></p>
+        </div><div className="admin-actions">
+          <button disabled={busy||(!p.published&&(!p.programme_exams?.[0]?.published||(p.programme_exams?.[0]?.programme_exam_questions?.length||0)<1))} onClick={()=>setProgrammePublished(p.id,!p.published)}>{p.published?"Unpublish programme":"Publish programme"}</button>
+        </div>
+      </article>):<p>No programme records found.</p>}
+    </>}
+
     {tab==="Assignments"&&<><div className="assignment-review-heading"><div><h2>Programme Assignment Reviews</h2><p>Read each learner's work, provide clear feedback and approve only when the required work meets the programme standard.</p></div><span className="badge level">{programmeSubmissions.length} submissions</span></div>
       {programmeSubmissions.length?programmeSubmissions.map(s=><article className="assignment-review-card" key={s.id}>
         <div className="assignment-review-meta"><span className={"submission-status "+(s.status||"submitted")}>{s.status==="accepted"?"Approved":s.status==="revision_required"?"Changes requested":s.status==="under_review"?"Under review":"Awaiting review"}</span><small>{s.submitted_at?"Submitted "+new Date(s.submitted_at).toLocaleString():"Submission date unavailable"}</small></div>
