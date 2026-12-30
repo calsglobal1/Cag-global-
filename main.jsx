@@ -597,6 +597,9 @@ function AdminPanel({ session, profile }) {
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
   const [reviewFeedback, setReviewFeedback] = useState({});
   const [academicProgrammes, setAcademicProgrammes] = useState([]);
+  const [selectedProgrammeExam, setSelectedProgrammeExam] = useState("");
+  const [programmeExamQuestions, setProgrammeExamQuestions] = useState([]);
+  const [programmeExamReviewBusy, setProgrammeExamReviewBusy] = useState(false);
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
   const [openingPaymentProof,setOpeningPaymentProof] = useState(""); const [openingFile,setOpeningFile] = useState("");
@@ -1116,6 +1119,35 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(false);setNotice(error?"Programme update failed: "+error.message:(published?"Programme published after readiness checks.":"Programme unpublished."));
     if(!error)await refresh();
   }
+  async function loadProgrammeExamQuestions(examId) {
+    setSelectedProgrammeExam(examId);
+    if (!examId) { setProgrammeExamQuestions([]); return; }
+    setProgrammeExamReviewBusy(true);
+    const {data,error}=await supabase.from("programme_exam_questions")
+      .select("id,question,options,correct_option,points,position")
+      .eq("exam_id",examId).order("position",{ascending:true});
+    setProgrammeExamReviewBusy(false);
+    if(error){setNotice("Could not load programme examination questions: "+error.message);return;}
+    setProgrammeExamQuestions(data||[]);
+  }
+  function editProgrammeQuestion(id,field,value) {
+    setProgrammeExamQuestions(rows=>rows.map(q=>q.id===id?{...q,[field]:value}:q));
+  }
+  async function saveProgrammeQuestion(q) {
+    if(!q.question.trim()||!Array.isArray(q.options)||q.options.length!==4||q.options.some(x=>!String(x).trim())){
+      setNotice("Each question needs question text and four completed answer options.");return;
+    }
+    if(!Number.isInteger(Number(q.correct_option))||Number(q.correct_option)<0||Number(q.correct_option)>3){
+      setNotice("Select the correct answer for this question.");return;
+    }
+    setBusy(true);setNotice("");
+    const {error}=await supabase.from("programme_exam_questions").update({
+      question:q.question.trim(),options:q.options,correct_option:Number(q.correct_option),
+      points:Math.max(1,Number(q.points)||1)
+    }).eq("id",q.id);
+    setBusy(false);
+    setNotice(error?"Question save failed: "+error.message:"Question "+q.position+" saved.");
+  }
   async function setProgrammeExamPublished(id,published) {
     setBusy(true);setNotice("");
     const {error}=published
@@ -1239,16 +1271,31 @@ Successful change combines a clear reason, participation, practical planning, ho
     </>}
     {tab==="Programmes"&&<><h2>Unified Academic Programmes</h2>
       <p className="muted">Manage release status for each department and level. A programme must be fully reviewed before publication.</p>
+      <p className="muted">Select “Review / edit questions” to inspect the complete general examination. Save changes question by question. Keep the exam unpublished until every question has been checked.</p>
       {academicProgrammes.length?academicProgrammes.map(p=><article className="admin-row" key={p.id}>
         <div><b>{p.title}</b><p>{p.department} · {p.level} · {p.programme_courses?.length||0} course(s) · {p.pass_mark}% pass mark</p>
           <small>{p.programme_exams?.[0]?.title||"No general examination"} · {p.programme_exams?.[0]?.programme_exam_questions?.length||0} question(s) · {p.programme_exams?.[0]?.published?"Exam published":"Exam draft"}</small>
           <p>Programme status: <b>{p.published?"Published":"Draft"}</b></p>
         </div><div className="admin-actions">
-          {p.programme_exams?.[0]&&<button className="secondary" disabled={busy||(!p.programme_exams[0].published&&(p.programme_exams[0].programme_exam_questions?.length||0)<1)} onClick={()=>setProgrammeExamPublished(p.programme_exams[0].id,!p.programme_exams[0].published)}>{p.programme_exams[0].published?"Unpublish exam":"Publish exam"}</button>}
+          {p.programme_exams?.[0]&&<><button className="secondary" onClick={()=>loadProgrammeExamQuestions(p.programme_exams[0].id)}>Review / edit questions</button><button className="secondary" disabled={busy||(!p.programme_exams[0].published&&(p.programme_exams[0].programme_exam_questions?.length||0)<1)} onClick={()=>setProgrammeExamPublished(p.programme_exams[0].id,!p.programme_exams[0].published)}>{p.programme_exams[0].published?"Unpublish exam":"Publish exam"}</button></>}
           <button disabled={busy||(!p.published&&(!p.programme_exams?.[0]?.published||(p.programme_exams?.[0]?.programme_exam_questions?.length||0)<1))} onClick={()=>setProgrammePublished(p.id,!p.published)}>{p.published?"Unpublish programme":"Publish programme"}</button>
         </div>
       </article>):<p>No programme records found.</p>}
     </>}
+
+      {selectedProgrammeExam&&<section className="admin-card" style={{marginTop:20}}>
+        <h3>General Examination Question Review</h3>
+        <p className="muted">Review the wording, all four answer choices and the correct answer. Correct answers are only visible in this administrator editor.</p>
+        {programmeExamReviewBusy?<p>Loading questions…</p>:programmeExamQuestions.length?programmeExamQuestions.map(q=><article className="admin-row" key={q.id} style={{display:"block",marginBottom:14}}>
+          <b>Question {q.position}</b>
+          <label>Question text<textarea value={q.question||""} onChange={e=>editProgrammeQuestion(q.id,"question",e.target.value)} rows={2}/></label>
+          {(q.options||[]).map((option,i)=><label key={i}>Option {String.fromCharCode(65+i)}<input value={option||""} onChange={e=>editProgrammeQuestion(q.id,"options",(q.options||[]).map((v,n)=>n===i?e.target.value:v))}/></label>)}
+          <label>Correct answer<select value={String(q.correct_option)} onChange={e=>editProgrammeQuestion(q.id,"correct_option",Number(e.target.value))}>{(q.options||[]).map((option,i)=><option value={i} key={i}>{String.fromCharCode(65+i)} — {option}</option>)}</select></label>
+          <label>Points<input type="number" min="1" value={q.points||1} onChange={e=>editProgrammeQuestion(q.id,"points",Number(e.target.value))}/></label>
+          <button disabled={busy} onClick={()=>saveProgrammeQuestion(q)}>Save question {q.position}</button>
+        </article>):<p>No questions are saved for this examination yet.</p>}
+        <button className="secondary" onClick={()=>{setSelectedProgrammeExam("");setProgrammeExamQuestions([]);}}>Close question editor</button>
+      </section>}
     {tab==="Assignments"&&<><div className="assignment-review-heading"><div><h2>Programme Assignment Reviews</h2><p>Read each learner's work, provide clear feedback and approve only when the required work meets the programme standard.</p></div><span className="badge level">{programmeSubmissions.length} submissions</span></div>
       {programmeSubmissions.length?programmeSubmissions.map(s=><article className="assignment-review-card" key={s.id}>
         <div className="assignment-review-meta"><span className={"submission-status "+(s.status||"submitted")}>{s.status==="accepted"?"Approved":s.status==="revision_required"?"Changes requested":s.status==="under_review"?"Under review":"Awaiting review"}</span><small>{s.submitted_at?"Submitted "+new Date(s.submitted_at).toLocaleString():"Submission date unavailable"}</small></div>
