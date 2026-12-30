@@ -1169,6 +1169,15 @@ function App() {
 
 
 
+function formatCommissionTotals(rows, predicate) {
+  const totals = {};
+  rows.filter(predicate).forEach((row) => {
+    const currency = (row.currency || "XAF").toUpperCase();
+    totals[currency] = (totals[currency] || 0) + Number(row.commission_amount || 0);
+  });
+  return Object.entries(totals).map(([currency, amount]) => amount.toLocaleString() + " " + currency).join(" · ") || "0";
+}
+
 function ReferralWallet({ session }) {
   const [profile,setProfile]=useState(null),[referrals,setReferrals]=useState([]),[commissions,setCommissions]=useState([]);
   const [note,setNote]=useState("");
@@ -1193,9 +1202,9 @@ function ReferralWallet({ session }) {
     <div className="cards">
       <article className="card"><h3>My referral code</h3><strong style={{fontSize:22}}>{profile?.referral_code||"Generating..."}</strong><button type="button" onClick={copy}>Copy referral link</button></article>
       <article className="card"><h3>Students referred</h3><strong>{referrals.length}</strong></article>
-      <article className="card"><h3>Total commission earned</h3><strong>{earned.toLocaleString()} XAF</strong></article>
-      <article className="card"><h3>Already paid</h3><strong>{paid.toLocaleString()} XAF</strong></article>
-      <article className="card"><h3>Outstanding to receive</h3><strong>{outstanding.toLocaleString()} XAF</strong></article>
+      <article className="card"><h3>Total commission earned</h3><strong>{formatCommissionTotals(commissions, c => c.status === "earned" || c.status === "paid")}</strong></article>
+      <article className="card"><h3>Already paid</h3><strong>{formatCommissionTotals(commissions, c => c.status === "paid")}</strong></article>
+      <article className="card"><h3>Outstanding to receive</h3><strong>{formatCommissionTotals(commissions, c => c.status === "earned")}</strong></article>
     </div>
     <h3>My referrals</h3>
     <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>No.</th><th>Referral date</th><th>Student account ID</th><th>Referral status</th></tr></thead><tbody>
@@ -1927,9 +1936,9 @@ Successful change combines a clear reason, participation, practical planning, ho
     {tab==="Referrals & Commissions"&&<><h2>Student referral & manual commission payments</h2>
       <div className="cards">
         <article className="card"><h3>Successful referrals</h3><strong>{referralRows.length}</strong></article>
-        <article className="card"><h3>Commissions earned</h3><strong>{commissionRows.filter(c=>c.status!=="reversed").reduce((n,c)=>n+Number(c.commission_amount||0),0).toLocaleString()} XAF</strong></article>
-        <article className="card"><h3>Awaiting manual payment</h3><strong>{commissionRows.filter(c=>c.status==="earned").reduce((n,c)=>n+Number(c.commission_amount||0),0).toLocaleString()} XAF</strong></article>
-        <article className="card"><h3>Already paid</h3><strong>{commissionRows.filter(c=>c.status==="paid").reduce((n,c)=>n+Number(c.commission_amount||0),0).toLocaleString()} XAF</strong></article>
+        <article className="card"><h3>Commissions earned</h3><strong>{formatCommissionTotals(commissionRows, c => c.status !== "reversed")}</strong></article>
+        <article className="card"><h3>Awaiting manual payment</h3><strong>{formatCommissionTotals(commissionRows, c => c.status === "earned")}</strong></article>
+        <article className="card"><h3>Already paid</h3><strong>{formatCommissionTotals(commissionRows, c => c.status === "paid")}</strong></article>
       </div>
       <h3>Referral attribution</h3><div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Referring student</th><th>New student</th><th>Referral code</th><th>Date</th><th>Status</th></tr></thead><tbody>
       {referralRows.map(r=>{const linkedCommissions=commissionRows.filter(c=>c.referred_student_id===r.referred_student_id);const referralStatus=linkedCommissions.some(c=>c.status==="paid")?"Commission paid":linkedCommissions.some(c=>c.status==="earned")?"Earned — awaiting payment":"Pending eligible verified payment";return <tr key={r.id}><td>{studentProfiles.find(p=>p.id===r.referrer_student_id)?.full_name||r.referrer_student_id.slice(0,8)}</td><td>{studentProfiles.find(p=>p.id===r.referred_student_id)?.full_name||r.referred_student_id.slice(0,8)}</td><td>{r.referral_code}</td><td>{new Date(r.created_at).toLocaleDateString()}</td><td>{referralStatus}</td></tr>;})}
