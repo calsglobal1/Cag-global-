@@ -260,7 +260,7 @@ function App() {
     if (!supabase) return;
     async function loadPublishedCourses() {
       const { data, error } = await supabase.from("courses")
-        .select("id,title,summary,description,category,department,level,fee_type,fee_amount,fee_currency,duration,pass_mark")
+        .select("id,title,summary,description,category,department,level,fee_type,fee_amount,fee_currency,duration,pass_mark,translations")
         .eq("published", true)
         .order("created_at", { ascending: true });
       if (!error) setCourses(data || []);
@@ -288,9 +288,9 @@ function App() {
     async function loadLearningRoom() {
       setLearningBusy(true);
       const [lessonResult, completionResult, examResult, certificateResult] = await Promise.all([
-        supabase.from("lessons").select("id,title,content,video_url,position").eq("course_id", learningCourse.id).order("position", { ascending: true }),
+        supabase.from("lessons").select("id,title,content,video_url,position,translations").eq("course_id", learningCourse.id).order("position", { ascending: true }),
         supabase.from("lesson_completions").select("id,lesson_id,completed_at").eq("student_id", session.user.id),
-        supabase.from("exams").select("id,title,instructions,published").eq("course_id", learningCourse.id).eq("published", true).limit(1).maybeSingle(),
+        supabase.from("exams").select("id,title,instructions,published,translations").eq("course_id", learningCourse.id).eq("published", true).limit(1).maybeSingle(),
         supabase.from("certificates").select("certificate_code,issued_at").eq("student_id", session.user.id).eq("course_id", learningCourse.id).maybeSingle()
       ]);
       if (!active) return;
@@ -617,25 +617,25 @@ function App() {
 
       {page === "Learning Classroom" && learningCourse && <section className="wrap inner-page">
         <label>CALS GLOBAL ONLINE ACADEMY / {t("LEARNING CLASSROOM")}</label>
-        <h1>{learningCourse.title}</h1>
+        <h1>{learningCourse.translations?.[language]?.title || learningCourse.title}</h1>
         <p className="lead dark">{t("Work through the lessons in order. Your completed lessons are saved to your student account.")}</p>
         {learningBusy && <p className="message">Loading your lessons and progress...</p>}
         <div className="notice"><b>{t("Progress:")}</b> {lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length} of {courseLessons.length} {t("lessons completed.")}</div>
         {courseLessons.length ? courseLessons.map((lesson, index) => {
           const completed = lessonCompletions.some(item => item.lesson_id === lesson.id);
           return <article className="course" key={lesson.id} style={{display:"block", marginBottom:"16px"}}>
-            <div style={{display:"flex",justifyContent:"space-between",gap:"12px",alignItems:"center"}}><h3>Lesson {lesson.position || index + 1}: {lesson.title}</h3><span>{completed ? t("Completed ✓") : t("Not completed")}</span></div>
-            {lesson.content && <div style={{whiteSpace:"pre-wrap",lineHeight:1.7}}>{lesson.content}</div>}
+            <div style={{display:"flex",justifyContent:"space-between",gap:"12px",alignItems:"center"}}><h3>Lesson {lesson.position || index + 1}: {lesson.translations?.[language]?.title || lesson.title}</h3><span>{completed ? t("Completed ✓") : t("Not completed")}</span></div>
+            {lesson.content && <div style={{whiteSpace:"pre-wrap",lineHeight:1.7}}>{lesson.translations?.[language]?.content || lesson.content}</div>}
             {lesson.video_url && <p><a href={lesson.video_url} target="_blank" rel="noreferrer">{t("Watch lesson video")}</a></p>}
             <button disabled={completed || learningBusy} onClick={() => markLessonComplete(lesson.id)}>{completed ? t("Completed") : t("Mark lesson as complete")}</button>
           </article>;
         }) : (!learningBusy && <p className="notice">{t("No lessons have been published for this course yet. Please check back soon.")}</p>)}
         {activeExam && courseLessons.length > 0 && lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length === courseLessons.length && !examStarted && !examResult && <article className="course" style={{display:"block",marginTop:"24px"}}>
-          <h2>{t("Final Examination")}</h2><p>{activeExam.instructions || t("You have completed all lessons and are ready to take your final examination.")}</p>
+          <h2>{t("Final Examination")}</h2><p>{activeExam.translations?.[language]?.instructions || activeExam.instructions || t("You have completed all lessons and are ready to take your final examination.")}</p>
           <button disabled={examBusy} onClick={startFinalExam}>{examBusy ? t("Loading examination...") : t("Start final examination")}</button>
         </article>}
         {examStarted && <article className="course" style={{display:"block",marginTop:"24px"}}>
-          <h2>{activeExam?.title || "Final Examination"}</h2>
+          <h2>{activeExam?.translations?.[language]?.title || activeExam?.title || "Final Examination"}</h2>
           {examQuestions.map((q,index)=><div key={q.question_id} style={{marginBottom:"22px"}}>
             <h3>{index+1}. {q.question_text} <small>({q.points} point{q.points===1?"":"s"})</small></h3>
             {(Array.isArray(q.options)?q.options:[]).map((option,optionIndex)=><label key={optionIndex} style={{display:"flex",gap:"10px",alignItems:"center",margin:"10px 0"}}>
@@ -660,7 +660,7 @@ function App() {
                 <p className="certificate-presented">This certificate is proudly presented to</p>
                 <h1 className="certificate-recipient">{certificateRecord?.profiles?.full_name || profile?.full_name || session?.user?.email || "Successful Learner"}</h1>
                 <p className="certificate-description">In recognition of successfully completing the course</p>
-                <h2 className="certificate-course">{certificateRecord?.courses?.title || learningCourse?.title || "CALS Global Online Academy"}</h2>
+                <h2 className="certificate-course">{learningCourse?.translations?.[language]?.title || certificateRecord?.courses?.title || learningCourse?.title || "CALS Global Online Academy"}</h2>
                 <p className="certificate-description">and passing the final examination with a score of <strong>{examResult.score}%</strong>.</p>
                 <div className="certificate-footer">
                   <div className="certificate-date"><strong>{certificateRecord?.issued_at ? new Date(certificateRecord.issued_at).toLocaleDateString() : new Date().toLocaleDateString()}</strong><span>DATE OF ISSUE</span></div>
@@ -688,7 +688,7 @@ function App() {
             <article><BookOpen /><h3>Learning</h3><p>Lessons and progress will appear here.</p></article>
             <article><b className="medal">★</b><h3>Certificates</h3><p>Certificates after course completion and passing exams.</p></article>
           </div>
-          <ProgrammeStudentArea session={session} go={go} openLearning={(course)=>{setLearningCourse(course);setCourseLessons([]);setLessonCompletions([]);go("Learning Classroom");}}/>
+          <ProgrammeStudentArea session={session} language={language} go={go} openLearning={(course)=>{setLearningCourse(course);setCourseLessons([]);setLessonCompletions([]);go("Learning Classroom");}}/>
           <h2>My Existing Course Enrolments</h2>
           {enrolments.length ? enrolments.map((item) => <article className="course" key={item.id}>
             <div><b>{item.courses?.title || "Course"}</b><p>{item.status}</p></div>
@@ -1572,13 +1572,13 @@ function ProgrammeCatalogue({ session, onLogin }) {
     {programmes.length===0?<p className="muted">No programmes have been released yet.</p>:programmes.map(p=><article className="programme-card" key={p.id}>
       <div className="programme-card-head"><span className="badge level">{p.level}</span><span className={Number(p.fee_amount||0)===0?"badge free":"badge paid"}>{Number(p.fee_amount||0)===0?"FREE":"PAID PROGRAMME"}</span></div>
       <h3>{p.title}</h3><p>{p.description}</p><p><b>{p.programme_courses?.length||0} courses in this pathway</b> · Pass mark: {p.pass_mark}%</p>
-      <ul>{(p.programme_courses||[]).sort((a,b)=>a.position-b.position).map(x=><li key={x.course_id}>{x.courses?.title}</li>)}</ul>
+      <ul>{(p.programme_courses||[]).sort((a,b)=>a.position-b.position).map(x=><li key={x.course_id}>{x.courses?.translations?.[language]?.title || x.courses?.title}</li>)}</ul>
       <button disabled={busy} onClick={()=>Number(p.fee_amount||0)===0?enrol(p):(session?setSelectedPaid(p):onLogin())}>{Number(p.fee_amount||0)===0?"Enrol in free programme":"Pay and submit receipt"}</button>
     </article>)}
   </section>;
 }
 
-function ProgrammeStudentArea({session,go,openLearning}) {
+function ProgrammeStudentArea({session,language="en",go,openLearning}) {
   const [rows,setRows]=useState([]); const [assignments,setAssignments]=useState([]); const [submissions,setSubmissions]=useState([]);
   const [exam,setExam]=useState(null); const [questions,setQuestions]=useState([]); const [answers,setAnswers]=useState({});
   const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [progress,setProgress]=useState({});
@@ -1600,7 +1600,7 @@ function ProgrammeStudentArea({session,go,openLearning}) {
     const progressResults=await Promise.all(ids.map(id=>supabase.rpc("get_programme_student_status",{p_programme_id:id})));
     const nextProgress={}; ids.forEach((id,index)=>{if(!progressResults[index].error)nextProgress[id]=progressResults[index].data;}); setProgress(nextProgress);
     const [a,s]=await Promise.all([
-      supabase.from("programme_assignments").select("id,programme_id,title,instructions,position,required").in("programme_id",ids).order("position"),
+      supabase.from("programme_assignments").select("id,programme_id,title,instructions,position,required,translations").in("programme_id",ids).order("position"),
       supabase.from("programme_assignment_submissions").select("id,assignment_id,status,feedback,submitted_at").eq("student_id",session.user.id)
     ]);
     if(a.error)setNotice(a.error.message);else setAssignments(a.data||[]); if(s.error)setNotice(s.error.message);else setSubmissions(s.data||[]);
@@ -1676,7 +1676,7 @@ function ProgrammeStudentArea({session,go,openLearning}) {
   if(!session)return <p className="muted">Sign in to view your programme progress.</p>;
   return <section className="programme-panel"><h2>My Department Programmes</h2>{notice&&<p className="message">{notice}</p>}
     {!rows.length?<p className="muted">You have not enrolled in a department programme yet.</p>:rows.map(row=>{const p=row.academic_programmes;const courseList=p?.programme_courses||[];const pAssignments=assignments.filter(a=>a.programme_id===row.programme_id);const cert=certificates[row.programme_id];
-      return <article className="programme-card" key={row.id}><span className="badge level">{p?.level}</span><h3>{p?.title}</h3><p>Status: <b>{row.status}</b> · Payment: {row.payment_status}</p>
+      return <article className="programme-card" key={row.id}><span className="badge level">{p?.level}</span><h3>{p?.translations?.[language]?.title || p?.title}</h3><p>Status: <b>{row.status}</b> · Payment: {row.payment_status}</p>
         <div className="programme-progress">{(()=>{const status=progress[row.programme_id]||{};const lessonTotal=Number(status.lesson_total||0);const lessonDone=Number(status.lessons_completed||0);const assignmentTotal=Number(status.assignments_required||0);const assignmentDone=Number(status.assignments_accepted||0);const percentage=lessonTotal?Math.round(lessonDone/lessonTotal*100):0;const ready=lessonTotal>0&&lessonDone>=lessonTotal&&assignmentDone>=assignmentTotal;return <><p><b>Learning progress:</b> {lessonDone} / {lessonTotal} lessons completed ({percentage}%)</p><progress className="programme-progress-bar" max="100" value={percentage}>{percentage}%</progress><p><b>Assignments:</b> {assignmentDone} / {assignmentTotal} approved</p><p className={ready?"readiness-ready":"readiness-pending"}><b>{ready?"Ready for final examination":"Completion requirements"}</b> — {ready?"All lessons and required assignments have been completed and approved.":`${Math.max(0,lessonTotal-lessonDone)} lessons and ${Math.max(0,assignmentTotal-assignmentDone)} assignment approvals remaining.`}</p></>})()}{progress[row.programme_id]?.latest_exam_score!=null&&<p><b>Latest examination:</b> {progress[row.programme_id].latest_exam_score}% · {progress[row.programme_id].latest_exam_passed?"Passed":"Not passed"}</p>}</div>
         <h4>Courses and lessons</h4>{courseList.map(c=><div className="programme-course-row" key={c.course_id}><span>{c.courses?.title}</span><button className="text-button" onClick={()=>openLearning({id:c.course_id,title:c.courses?.title})}>Open lessons</button></div>)}
         <h4>Shared programme assignments</h4>{pAssignments.map(a=>{const sub=submissions.find(s=>s.assignment_id===a.id);return <div className="assignment-card" key={a.id}><b>{a.position}. {a.title}</b><p>{a.instructions}</p><p>Status: <b className={"submission-status "+(sub?.status||"not-submitted")}>{sub?.status==="accepted"?"Approved":sub?.status==="submitted"?"Awaiting review":sub?.status==="rejected"?"Changes requested": "Not submitted"}</b>{sub?.submitted_at?" · Submitted "+new Date(sub.submitted_at).toLocaleDateString():""}</p>{sub?.feedback&&<p className="submission-feedback"><b>Administrator feedback:</b> {sub.feedback}</p>}
