@@ -2001,6 +2001,7 @@ function ProgrammeCatalogue({ session, language="en", onLogin }) {
 }
 
 function ProgrammeStudentArea({session,language="en",go,openLearning}) {
+  const t = (key) => translations[language]?.[key] || key;
   const [rows,setRows]=useState([]); const [assignments,setAssignments]=useState([]); const [submissions,setSubmissions]=useState([]);
   const [exam,setExam]=useState(null); const [questions,setQuestions]=useState([]); const [answers,setAnswers]=useState({});
   const [examResult,setExamResult]=useState(null); const [drafts,setDrafts]=useState({}); const [progress,setProgress]=useState({});
