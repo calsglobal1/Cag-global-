@@ -1129,7 +1129,7 @@ function App() {
             <article><BookOpen /><h3>Learning</h3><p>Lessons and progress will appear here.</p></article>
             <article><b className="medal">★</b><h3>Certificates</h3><p>Certificates after course completion and passing exams.</p></article>
           </div>
-          <ReferralWallet session={session}/><ProgrammeStudentArea session={session} language={language} go={go} openLearning={(course)=>{setLearningCourse(course);setCourseLessons([]);setLessonCompletions([]);go("Learning Classroom");}}/>
+          {profile?.role==="student" && <ReferralWallet session={session}/>}<ProgrammeStudentArea session={session} language={language} go={go} openLearning={(course)=>{setLearningCourse(course);setCourseLessons([]);setLessonCompletions([]);go("Learning Classroom");}}/>
           <h2>{t("My Existing Course Enrolments")}</h2>
           {enrolments.length ? enrolments.map((item) => <article className="course" key={item.id}>
             <div><b>{item.courses?.title || "Course"}</b><p>{item.status}</p></div>
