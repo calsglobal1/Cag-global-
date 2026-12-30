@@ -1324,6 +1324,9 @@ function AdminPanel({ session, profile, language="en" }) {
       sp.error && "Student accounts: " + sp.error.message,
       rr.error && "Registration requests: " + rr.error.message,
       pr.error && "Programme enrolments: " + pr.error.message,
+      rf.error && "Student referrals: " + rf.error.message,
+      cm.error && "Referral commissions: " + cm.error.message,
+      wr.error && "Referral withdrawals: " + wr.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
