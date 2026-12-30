@@ -93,7 +93,28 @@ const translations = {
     "A shared vision for lasting impact.":"Une vision commune pour un impact durable.",
     "FOUNDER":"FONDATEUR", "Student Portal":"Portail étudiant",
     "CALS Global Online Academy":"Académie en ligne CALS", "LEARN":"APPRENDRE",
-    "BUILD":"CONSTRUIRE", "IMPACT":"IMPACT", "Select language":"Choisir la langue"
+    "BUILD":"CONSTRUIRE", "IMPACT":"IMPACT",     "LEARNING CLASSROOM":"SALLE DE FORMATION",
+    "Work through the lessons in order. Your completed lessons are saved to your student account.":"Suivez les leçons dans l’ordre. Vos leçons terminées sont enregistrées dans votre compte étudiant.",
+    "Progress:":"Progression :",
+    "lessons completed.":"leçons terminées.",
+    "Completed ✓":"Terminé ✓",
+    "Not completed":"Non terminé",
+    "Watch lesson video":"Regarder la vidéo de la leçon",
+    "Completed":"Terminé",
+    "Mark lesson as complete":"Marquer la leçon comme terminée",
+    "No lessons have been published for this course yet. Please check back soon.":"Aucune leçon n’a encore été publiée pour ce cours. Veuillez revenir bientôt.",
+    "Final Examination":"Examen final",
+    "You have completed all lessons and are ready to take your final examination.":"Vous avez terminé toutes les leçons et pouvez passer votre examen final.",
+    "Loading examination...":"Chargement de l’examen...",
+    "Start final examination":"Commencer l’examen final",
+    "Submit examination":"Soumettre l’examen",
+    "Submitting...":"Envoi en cours...",
+    "Examination passed!":"Examen réussi !",
+    "Examination not passed":"Examen non réussi",
+    "Your score:":"Votre note :",
+    "Required:":"Note requise :",
+    "Certificate code:":"Code du certificat :",
+    "Select language":"Choisir la langue"
   },
   es: {
     Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
@@ -106,7 +127,28 @@ const translations = {
     "A shared vision for lasting impact.":"Una visión compartida para un impacto duradero.",
     "FOUNDER":"FUNDADOR", "Student Portal":"Portal del estudiante",
     "CALS Global Online Academy":"Academia en línea CALS", "LEARN":"APRENDER",
-    "BUILD":"CONSTRUIR", "IMPACT":"IMPACTO", "Select language":"Seleccionar idioma"
+    "BUILD":"CONSTRUIR", "IMPACT":"IMPACTO",     "LEARNING CLASSROOM":"AULA DE APRENDIZAJE",
+    "Work through the lessons in order. Your completed lessons are saved to your student account.":"Sigue las lecciones en orden. Las lecciones completadas se guardan en tu cuenta de estudiante.",
+    "Progress:":"Progreso:",
+    "lessons completed.":"lecciones completadas.",
+    "Completed ✓":"Completada ✓",
+    "Not completed":"No completada",
+    "Watch lesson video":"Ver el vídeo de la lección",
+    "Completed":"Completada",
+    "Mark lesson as complete":"Marcar la lección como completada",
+    "No lessons have been published for this course yet. Please check back soon.":"Todavía no se han publicado lecciones para este curso. Vuelve a consultar pronto.",
+    "Final Examination":"Examen final",
+    "You have completed all lessons and are ready to take your final examination.":"Has completado todas las lecciones y estás listo para realizar el examen final.",
+    "Loading examination...":"Cargando examen...",
+    "Start final examination":"Comenzar el examen final",
+    "Submit examination":"Enviar examen",
+    "Submitting...":"Enviando...",
+    "Examination passed!":"¡Examen aprobado!",
+    "Examination not passed":"Examen no aprobado",
+    "Your score:":"Tu puntuación:",
+    "Required:":"Requerido:",
+    "Certificate code:":"Código del certificado:",
+    "Select language":"Seleccionar idioma"
   },
   pt: {
     Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
@@ -119,7 +161,28 @@ const translations = {
     "A shared vision for lasting impact.":"Uma visão comum para um impacto duradouro.",
     "FOUNDER":"FUNDADOR", "Student Portal":"Portal do aluno",
     "CALS Global Online Academy":"Academia Online CALS", "LEARN":"APRENDER",
-    "BUILD":"CONSTRUIR", "IMPACT":"IMPACTO", "Select language":"Selecionar idioma"
+    "BUILD":"CONSTRUIR", "IMPACT":"IMPACTO",     "LEARNING CLASSROOM":"SALA DE APRENDIZAGEM",
+    "Work through the lessons in order. Your completed lessons are saved to your account.":"Siga as lições pela ordem. As lições concluídas ficam guardadas na sua conta de aluno.",
+    "Progress:":"Progresso:",
+    "lessons completed.":"lições concluídas.",
+    "Completed ✓":"Concluída ✓",
+    "Not completed":"Não concluída",
+    "Watch lesson video":"Ver vídeo da lição",
+    "Completed":"Concluída",
+    "Mark lesson as complete":"Marcar lição como concluída",
+    "No lessons have been published for this course yet. Please check back soon.":"Ainda não foram publicadas lições para este curso. Consulte novamente em breve.",
+    "Final Examination":"Exame final",
+    "You have completed all lessons and are ready to take your final examination.":"Concluiu todas as lições e está pronto para realizar o exame final.",
+    "Loading examination...":"A carregar o exame...",
+    "Start final examination":"Iniciar exame final",
+    "Submit examination":"Submeter exame",
+    "Submitting...":"A submeter...",
+    "Examination passed!":"Exame aprovado!",
+    "Examination not passed":"Exame não aprovado",
+    "Your score:":"A sua nota:",
+    "Required:":"Nota exigida:",
+    "Certificate code:":"Código do certificado:",
+    "Select language":"Selecionar idioma"
   }
 };
 
@@ -553,23 +616,23 @@ function App() {
       {page === "Administration" && <AdminPanel session={session} profile={isAdmin ? { ...profile, role: "admin" } : profile} />}
 
       {page === "Learning Classroom" && learningCourse && <section className="wrap inner-page">
-        <label>CALS GLOBAL ONLINE ACADEMY / LEARNING CLASSROOM</label>
+        <label>CALS GLOBAL ONLINE ACADEMY / {t("LEARNING CLASSROOM")}</label>
         <h1>{learningCourse.title}</h1>
-        <p className="lead dark">Work through the lessons in order. Your completed lessons are saved to your student account.</p>
+        <p className="lead dark">{t("Work through the lessons in order. Your completed lessons are saved to your student account.")}</p>
         {learningBusy && <p className="message">Loading your lessons and progress...</p>}
-        <div className="notice"><b>Progress:</b> {lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length} of {courseLessons.length} lessons completed.</div>
+        <div className="notice"><b>{t("Progress:")}</b> {lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length} of {courseLessons.length} {t("lessons completed.")}</div>
         {courseLessons.length ? courseLessons.map((lesson, index) => {
           const completed = lessonCompletions.some(item => item.lesson_id === lesson.id);
           return <article className="course" key={lesson.id} style={{display:"block", marginBottom:"16px"}}>
-            <div style={{display:"flex",justifyContent:"space-between",gap:"12px",alignItems:"center"}}><h3>Lesson {lesson.position || index + 1}: {lesson.title}</h3><span>{completed ? "Completed ✓" : "Not completed"}</span></div>
+            <div style={{display:"flex",justifyContent:"space-between",gap:"12px",alignItems:"center"}}><h3>Lesson {lesson.position || index + 1}: {lesson.title}</h3><span>{completed ? t("Completed ✓") : t("Not completed")}</span></div>
             {lesson.content && <div style={{whiteSpace:"pre-wrap",lineHeight:1.7}}>{lesson.content}</div>}
-            {lesson.video_url && <p><a href={lesson.video_url} target="_blank" rel="noreferrer">Watch lesson video</a></p>}
-            <button disabled={completed || learningBusy} onClick={() => markLessonComplete(lesson.id)}>{completed ? "Completed" : "Mark lesson as complete"}</button>
+            {lesson.video_url && <p><a href={lesson.video_url} target="_blank" rel="noreferrer">{t("Watch lesson video")}</a></p>}
+            <button disabled={completed || learningBusy} onClick={() => markLessonComplete(lesson.id)}>{completed ? t("Completed") : t("Mark lesson as complete")}</button>
           </article>;
-        }) : (!learningBusy && <p className="notice">No lessons have been published for this course yet. Please check back soon.</p>)}
+        }) : (!learningBusy && <p className="notice">{t("No lessons have been published for this course yet. Please check back soon.")}</p>)}
         {activeExam && courseLessons.length > 0 && lessonCompletions.filter(item => courseLessons.some(lesson => lesson.id === item.lesson_id)).length === courseLessons.length && !examStarted && !examResult && <article className="course" style={{display:"block",marginTop:"24px"}}>
-          <h2>Final Examination</h2><p>{activeExam.instructions || "You have completed all lessons and are ready to take your final examination."}</p>
-          <button disabled={examBusy} onClick={startFinalExam}>{examBusy ? "Loading examination..." : "Start final examination"}</button>
+          <h2>{t("Final Examination")}</h2><p>{activeExam.instructions || t("You have completed all lessons and are ready to take your final examination.")}</p>
+          <button disabled={examBusy} onClick={startFinalExam}>{examBusy ? t("Loading examination...") : t("Start final examination")}</button>
         </article>}
         {examStarted && <article className="course" style={{display:"block",marginTop:"24px"}}>
           <h2>{activeExam?.title || "Final Examination"}</h2>
@@ -580,13 +643,13 @@ function App() {
               <span>{String(option)}</span>
             </label>)}
           </div>)}
-          <button disabled={examBusy || examQuestions.length===0} onClick={submitFinalExam}>{examBusy?"Submitting...":"Submit examination"}</button>
+          <button disabled={examBusy || examQuestions.length===0} onClick={submitFinalExam}>{examBusy?t("Submitting..."):t("Submit examination")}</button>
         </article>}
         {examResult && <article className="notice" style={{marginTop:"20px"}}>
-          <h2>{examResult.passed ? "Examination passed!" : "Examination not passed"}</h2>
-          <p>Your score: <b>{examResult.score}%</b> · Required: {examResult.pass_mark}%</p>
+          <h2>{examResult.passed ? t("Examination passed!") : t("Examination not passed")}</h2>
+          <p>{t("Your score:")} <b>{examResult.score}%</b> · {t("Required:")} {examResult.pass_mark}%</p>
           {examResult.passed && <>
-            <p>Certificate code: <b>{examResult.certificate_code || "Issued"}</b></p>
+            <p>{t("Certificate code:")} <b>{examResult.certificate_code || "Issued"}</b></p>
             <article id="cals-certificate" className="cals-certificate">
               <div className="certificate-inner">
                 <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span> CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
