@@ -262,7 +262,23 @@ function App() {
 
   async function authenticate(kind) {
     if (!supabase) {
-      setMessage("The student portal is not connected yet. The website is available, but the administrator must finish the Supabase connection.");
+      setMessage("The student portal is not connected yet. Please try again later.");
+      return;
+    }
+    if (kind === "signup") {
+      if (!name.trim() || !email.trim()) {
+        setMessage("Please enter your full name and email address.");
+        return;
+      }
+      setMessage("Submitting your registration request...");
+      const normalizedEmail = email.trim().toLowerCase();
+      const { error } = await supabase.from("student_registration_requests").insert({
+        full_name: name.trim(), email: normalizedEmail, status: "pending"
+      });
+      setMessage(error
+        ? (error.code === "23505" ? "A registration request already exists for this email address." : "Registration request could not be submitted: " + error.message)
+        : "Your registration request has been sent to the CAG administrator. You will receive an email invitation to create your password after your request is approved.");
+      if (!error) { setName(""); setPassword(""); }
       return;
     }
     if (!email.trim() || !password) {
@@ -270,12 +286,8 @@ function App() {
       return;
     }
     try {
-      const result = kind === "signup"
-        ? await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } })
-        : await supabase.auth.signInWithPassword({ email, password });
-      setMessage(result.error?.message || (kind === "signup"
-        ? "Account request submitted. Check your email if confirmation is enabled."
-        : "You are signed in."));
+      const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      setMessage(result.error?.message || "You are signed in.");
     } catch (error) {
       setMessage(error.message || "We could not complete that request. Please try again.");
     }
@@ -453,11 +465,12 @@ function App() {
           <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17} /></button>
         </> : <>
           <p className="muted">Sign in to continue learning, or create a student account.</p>
-          <input placeholder="Full name (for registration)" value={name} onChange={(e) => setName(e.target.value)} />
+          <input placeholder="Full name (for new registration)" value={name} onChange={(e) => setName(e.target.value)} />
           <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
           <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <button onClick={() => authenticate("login")}>Sign in <LogIn size={17} /></button>
-          <button className="secondary" onClick={() => authenticate("signup")}>Create student account</button>
+          <button className="secondary" onClick={() => authenticate("signup")}>Request student registration</button>
+          <small>New registrations are reviewed by an administrator first. You will receive an email invitation to create your password only after approval.</small>
         </>}
         {message && <p className="message">{message}</p>}
       </section>}
@@ -597,6 +610,7 @@ function AdminPanel({ session, profile }) {
   const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
   const [studentProfiles, setStudentProfiles] = useState([]);
+  const [registrationRequests, setRegistrationRequests] = useState([]);
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
   const [reviewFeedback, setReviewFeedback] = useState({});
   const [academicProgrammes, setAcademicProgrammes] = useState([]);
@@ -618,7 +632,7 @@ function AdminPanel({ session, profile }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m,x,ps,ap,pe,pq,sp] = await Promise.all([
+    const [c,p,m,x,ps,ap,pe,pq,sp,rr] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
@@ -627,11 +641,12 @@ function AdminPanel({ session, profile }) {
       supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,published,pass_mark,programme_courses(course_id,courses(title))").order("department").order("level"),
       supabase.from("programme_exams").select("id,programme_id,title,published,pass_mark").order("created_at"),
       supabase.from("programme_exam_questions").select("exam_id"),
-      supabase.from("profiles").select("id,full_name,email,role,approved,created_at").eq("role","student").order("created_at",{ascending:false})
+      supabase.from("profiles").select("id,full_name,email,role,approved,created_at").eq("role","student").order("created_at",{ascending:false}),
+      supabase.from("student_registration_requests").select("id,full_name,email,status,created_at").eq("status","pending").order("created_at",{ascending:true})
     ]);
     const programmeExams=(pe.data||[]).map(ex=>({...ex,programme_exam_questions:(pq.data||[]).filter(q=>q.exam_id===ex.id)}));
     const programmeRows=(ap.data||[]).map(programme=>({...programme,programme_exams:programmeExams.filter(ex=>ex.programme_id===programme.id)}));
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]); setRegistrationRequests(rr.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
@@ -644,11 +659,19 @@ function AdminPanel({ session, profile }) {
       pe.error && "Programme examinations: " + pe.error.message,
       pq.error && "Programme examination questions: " + pq.error.message,
       sp.error && "Student accounts: " + sp.error.message,
+      rr.error && "Registration requests: " + rr.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
   }
   useEffect(()=>{refresh();},[]);
+  async function approveRegistrationRequest(requestId) {
+    setBusy(true); setNotice("Approving request and sending invitation...");
+    const {data,error}=await supabase.functions.invoke("approve-student-registration",{body:{request_id:requestId}});
+    setBusy(false);
+    setNotice(error ? "Could not approve registration: "+error.message : (data?.error || data?.message || "Registration processed."));
+    if(!error && data?.success) await refresh();
+  }
   async function setStudentApproval(studentId, approved) {
     setBusy(true); setNotice("");
     const {error}=await supabase.from("profiles").update({approved}).eq("id",studentId).eq("role","student");
@@ -1215,8 +1238,11 @@ Successful change combines a clear reason, participation, practical planning, ho
   return <section className="wrap inner-page">
     <label>CAG MANAGEMENT</label><h1>Administration Dashboard</h1>
     <p>Welcome, {profile.full_name||session.user.email}. Manage core website records here.</p>
-    <div className="admin-tabs">{["Overview","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}{x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
+    <div className="admin-tabs">{["Overview","Registration Requests","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
+    {tab==="Registration Requests"&&<><h2>New student registration requests</h2><p className="muted">Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.</p>
+      {registrationRequests.length ? registrationRequests.map(request=><article className="admin-row" key={request.id}><div><b>{request.full_name}</b><p>{request.email}</p><small>Requested: {new Date(request.created_at).toLocaleString()} · Awaiting review</small></div><div className="admin-actions"><button disabled={busy} onClick={()=>approveRegistrationRequest(request.id)}>Approve &amp; email invitation</button></div></article>) : <p>No pending registration requests.</p>}
+      <button className="secondary" onClick={refresh}>Refresh requests</button></>}
     {tab==="Students"&&<><h2>Student account approvals</h2><p className="muted">Newly registered learners cannot enter the learning portal until an administrator approves their accounts. Approving an account grants access to enrol and study; it does not automatically approve paid programme fees.</p>
       {studentProfiles.length ? studentProfiles.map(student=><article className="admin-row" key={student.id}><div><b>{student.full_name||"Student"}</b><p>{student.email||"Email unavailable"}</p><small>Registered: {student.created_at?new Date(student.created_at).toLocaleString():"Date unavailable"} · Status: <b>{student.approved?"Approved":"Awaiting approval"}</b></small></div><div className="admin-actions">{student.approved ? <button className="secondary" disabled={busy} onClick={()=>setStudentApproval(student.id,false)}>Suspend access</button> : <button disabled={busy} onClick={()=>setStudentApproval(student.id,true)}>Approve student</button>}</div></article>) : <p>No student accounts found yet.</p>}
       <button className="secondary" onClick={refresh}>Refresh student list</button></>}
