@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { toPng } from "html-to-image";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen, Building2, HeartHandshake, GraduationCap, LogIn, LogOut,
@@ -1452,6 +1453,29 @@ function ProgrammeStudentArea({session,go,openLearning}) {
     setBusy(true);setNotice("");const {data,error}=await supabase.rpc("submit_programme_exam_attempt",{p_exam_id:exam.id,p_answers:answers});setBusy(false);
     if(error){setNotice(error.message);return;}setExamResult(data);setQuestions([]);setNotice(data.passed?"Congratulations! You passed and your single programme certificate has been issued.":"You did not reach the pass mark. Review your lessons and try again.");await load();
   }
+  async function saveProgrammeCertificateImage(programmeId){
+    const element=document.getElementById("programme-certificate-"+programmeId);
+    if(!element)return;
+    setNotice("Preparing your certificate image...");
+    try{
+      if(document.fonts?.ready) await document.fonts.ready;
+      const dataUrl=await toPng(element,{cacheBust:true,pixelRatio:2,backgroundColor:"#f7f1e4"});
+      const response=await fetch(dataUrl);
+      const blob=await response.blob();
+      const file=new File([blob],"CALS-Programme-Certificate.png",{type:"image/png"});
+      if(navigator.canShare?.({files:[file]})&&navigator.share){
+        await navigator.share({files:[file],title:"CALS Programme Certificate",text:"Your CALS Global Online Academy programme certificate"});
+        setNotice("Certificate image is ready. Choose Save or Gallery in your device's sharing options.");
+      }else{
+        const link=document.createElement("a");link.href=dataUrl;link.download="CALS-Programme-Certificate.png";document.body.appendChild(link);link.click();link.remove();
+        setNotice("Certificate image downloaded as a PNG. Open it from Downloads and save it to Gallery if your device does not add it automatically.");
+      }
+    }catch(error){
+      if(error?.name==="AbortError"){setNotice("Image sharing was cancelled. You can try again.");return;}
+      console.error("Certificate image export failed:",error);
+      setNotice("Could not create the certificate image. Please try again or use the PDF option.");
+    }
+  }
   function printProgrammeCertificate(programmeId){
     const element=document.getElementById("programme-certificate-"+programmeId);
     if(!element)return;
@@ -1486,7 +1510,7 @@ function ProgrammeStudentArea({session,go,openLearning}) {
             </div>
             <div className="certificate-bottomline"><span>Certificate ID: <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
           </div>
-        </article><button className="cta certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>Print / Save Programme Certificate as PDF</button></>}
+        </article><div className="certificate-actions"><button className="cta certificate-print-button" type="button" onClick={()=>saveProgrammeCertificateImage(row.programme_id)}>Download Certificate Image / Save to Gallery</button><button className="secondary certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>Save Programme Certificate as PDF</button></div></>}
       </article>;
     })}
     {exam&&<article className="programme-card"><h3>{exam.title}</h3><p>{exam.instructions}</p>{questions.map((q,i)=><div className="exam-question" key={q.question_id}><b>{i+1}. {q.question}</b>{(Array.isArray(q.options)?q.options:[]).map((option,index)=><label key={index}><input type="radio" name={q.question_id} checked={Number(answers[q.question_id])===index} onChange={()=>setAnswers(v=>({...v,[q.question_id]:index}))}/>{String.fromCharCode(65+index)}. {option}</label>)}</div>)}
