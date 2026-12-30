@@ -613,15 +613,19 @@ function AdminPanel({ session, profile }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m,x,ps,ap] = await Promise.all([
+    const [c,p,m,x,ps,ap,pe,pq] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
       supabase.from("exams").select("*").order("course_id"),
       supabase.from("programme_assignment_submissions").select("*,profiles!programme_assignment_submissions_student_id_fkey(full_name),programme_assignments(title,programme_id,required,academic_programmes(title,department,level))").order("submitted_at",{ascending:false}),
-      supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,published,pass_mark,programme_courses(course_id,courses(title)),programme_exams(id,title,published,pass_mark,programme_exam_questions(id))").order("department").order("level")
+      supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,published,pass_mark,programme_courses(course_id,courses(title))").order("department").order("level"),
+      supabase.from("programme_exams").select("id,programme_id,title,published,pass_mark").order("created_at"),
+      supabase.from("programme_exam_questions").select("exam_id")
     ]);
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(ap.data||[]);
+    const programmeExams=(pe.data||[]).map(ex=>({...ex,programme_exam_questions:(pq.data||[]).filter(q=>q.exam_id===ex.id)}));
+    const programmeRows=(ap.data||[]).map(programme=>({...programme,programme_exams:programmeExams.filter(ex=>ex.programme_id===programme.id)}));
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
@@ -631,6 +635,8 @@ function AdminPanel({ session, profile }) {
       x.error && "Examinations: " + x.error.message,
       ps.error && "Programme submissions: " + ps.error.message,
       ap.error && "Programmes: " + ap.error.message,
+      pe.error && "Programme examinations: " + pe.error.message,
+      pq.error && "Programme examination questions: " + pq.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
