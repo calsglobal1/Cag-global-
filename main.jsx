@@ -1287,6 +1287,22 @@ Successful change combines a clear reason, participation, practical planning, ho
         <div><b>Selected programme examination</b><p>{academicProgrammes.flatMap(p=>p.programme_exams||[]).find(ex=>ex.id===selectedProgrammeExam)?.title||"Programme examination"} · {programmeExamQuestions.length} question(s) loaded</p></div>
         <button className="secondary" disabled={busy} onClick={()=>setProgrammeExamPublished(selectedProgrammeExam,!academicProgrammes.flatMap(p=>p.programme_exams||[]).find(ex=>ex.id===selectedProgrammeExam)?.published)}>{academicProgrammes.flatMap(p=>p.programme_exams||[]).find(ex=>ex.id===selectedProgrammeExam)?.published?"Unpublish examination":"Publish examination"}</button>
       </div>}
+      {selectedProgrammeExam&&<div className="admin-actions" style={{marginTop:12}}>
+        <button type="button" className="secondary" disabled={!programmeExamQuestions.length||programmeExamReviewBusy} onClick={()=>{setProgrammeExamPreviewAnswers({});setProgrammeExamPreviewOpen(v=>!v);}}>{programmeExamPreviewOpen?"Close student preview":"Preview as student"}</button>
+      </div>}
+      {selectedProgrammeExam&&programmeExamPreviewOpen&&<section className="admin-card" style={{marginTop:20}}>
+        <h3>Student Examination Preview</h3>
+        <p className="muted">This private preview shows the questions and answer choices as a student would see them. It does not publish the examination, reveal correct answers, or submit an attempt.</p>
+        <h4>{academicProgrammes.flatMap(p=>p.programme_exams||[]).find(ex=>ex.id===selectedProgrammeExam)?.title||"Programme Final Examination"}</h4>
+        {programmeExamQuestions.map((q,index)=><article className="exam-question" key={q.id}>
+          <b>{index+1}. {q.question}</b>
+          {(Array.isArray(q.options)?q.options:[]).map((option,optionIndex)=><label key={optionIndex}>
+            <input type="radio" name={"preview-"+q.id} checked={programmeExamPreviewAnswers[q.id]===optionIndex} onChange={()=>setProgrammeExamPreviewAnswers(v=>({...v,[q.id]:optionIndex}))}/>
+            {String.fromCharCode(65+optionIndex)}. {option}
+          </label>)}
+        </article>)}
+        <p className="muted">Preview only · {programmeExamQuestions.length} question(s) · {Object.keys(programmeExamPreviewAnswers).length} answered in this preview.</p>
+      </section>}
       {selectedProgrammeExam&&<section className="admin-card" style={{marginTop:20}}>
         <h3>Programme Examination — Review and Edit Questions</h3>
         <p className="muted">Check each question, four options and correct answer. Save each edited question individually.</p>
