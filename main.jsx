@@ -8,6 +8,8 @@ import {
 import { supabase, supabaseConfigured } from "./supabase.js";
 import "./style.css";
 
+const getCagOfficialLogoUrl = () => supabase?.storage.from("cag-brand-assets").getPublicUrl("official-logo.png").data?.publicUrl || "";
+
 const arms = [
   { id: "CALS", name: "Counselor Awah Leadership School", tag: "LEARN",
     slogan: "Impacting Lives is the Mandate.",
@@ -1150,6 +1152,20 @@ function App() {
 function AdminPanel({ session, profile, language="en" }) {
   const t = (text) => translations[language]?.[text] || text;
   const [tab, setTab] = useState("Overview");
+  const [brandLogoFile, setBrandLogoFile] = useState(null);
+  const [brandLogoBusy, setBrandLogoBusy] = useState(false);
+  const brandLogoUrl = getCagOfficialLogoUrl();
+  async function uploadOfficialLogo(){
+    if(!brandLogoFile) return;
+    if(brandLogoFile.type !== "image/png"){setNotice("Please choose the official logo as a PNG image.");return;}
+    if(brandLogoFile.size > 5*1024*1024){setNotice("The logo file must be 5 MB or smaller.");return;}
+    setBrandLogoBusy(true);setNotice("Uploading the official CAG logo...");
+    const {error}=await supabase.storage.from("cag-brand-assets").upload("official-logo.png",brandLogoFile,{upsert:true,contentType:"image/png",cacheControl:"3600"});
+    setBrandLogoBusy(false);
+    if(error){setNotice("Logo upload failed: "+error.message);return;}
+    setBrandLogoFile(null);
+    setNotice("Official CAG logo uploaded successfully. Refresh the page to see it on certificates.");
+  }
   const [courses, setCourses] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [exams, setExams] = useState([]);
@@ -1797,8 +1813,9 @@ Successful change combines a clear reason, participation, practical planning, ho
   return <section className="wrap inner-page">
     <label>{t("CAG MANAGEMENT")}</label><h1>{t("Administration Dashboard")}</h1>
     <p>{t("Welcome,")} {profile.full_name||session.user.email}. {t("Manage core website records here.")}</p>
-    <div className="admin-tabs">{["Overview","Registration Requests","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{t(x)}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
+    <div className="admin-tabs">{["Overview","Brand & Logo","Registration Requests","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{t(x)}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
+    {tab==="Brand & Logo"&&<section className="brand-logo-manager"><h2>Official CAG brand logo</h2><p className="muted">Upload the official logo directly from your phone. Select a PNG image (maximum 5 MB). The logo will be used on programme certificates.</p>{brandLogoUrl&&<div className="brand-logo-preview"><img src={brandLogoUrl+"?v="+Date.now()} alt="Current official CAG logo"/><span>Current uploaded logo</span></div>}<label className="file-upload-label">Choose official CAG logo (PNG)<input type="file" accept="image/png,.png" onChange={e=>setBrandLogoFile(e.target.files?.[0]||null)}/></label>{brandLogoFile&&<p>Selected: <b>{brandLogoFile.name}</b> · {(brandLogoFile.size/1024).toFixed(0)} KB</p>}<button className="cta" type="button" disabled={!brandLogoFile||brandLogoBusy} onClick={uploadOfficialLogo}>{brandLogoBusy?"Uploading...":"Upload and publish official logo"}</button></section>
     {tab==="Registration Requests"&&<><h2>{t("New student registration requests")}</h2><p className="muted">Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.</p>
       {registrationRequests.length ? registrationRequests.map(request=><article className="admin-row" key={request.id}><div><b>{request.full_name}</b><p>{request.email}</p><small>Requested: {new Date(request.created_at).toLocaleString()} · Awaiting review</small></div><div className="admin-actions"><button disabled={busy} onClick={()=>approveRegistrationRequest(request.id)}>{t("Approve & email invitation")}</button></div></article>) : <p>{t("No pending registration requests.")}</p>}
       <button className="secondary" onClick={refresh}>{t("Refresh requests")}</button></>}
