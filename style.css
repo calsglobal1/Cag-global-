@@ -100,3 +100,47 @@
 .readiness-ready{color:#17643b;background:#eaf6ee;border-radius:8px;padding:10px}
 .readiness-pending{color:#74561c;background:#fff7e7;border-radius:8px;padding:10px}
 @media(max-width:600px){.assignment-review-heading{flex-direction:column}.assignment-review-card{padding:15px}.assignment-review-meta{align-items:flex-start;flex-direction:column}}
+
+
+/* Premium single-page CALS certificate — red, black and white */
+.cals-certificate{box-sizing:border-box;width:1120px;max-width:100%;aspect-ratio:1.414/1;height:auto;min-height:0;margin:28px auto;padding:13px;background:#fff;border:0;box-shadow:0 12px 38px #0002;color:#171717;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+.certificate-inner{box-sizing:border-box;width:100%;height:100%;min-height:0;padding:34px 6% 25px;border:3px solid #c91f2c;outline:1px solid #171717;outline-offset:-10px;background:linear-gradient(135deg,#fff 0%,#fff 72%,#fff7f7 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.certificate-inner:before,.certificate-inner:after{content:"";position:absolute;top:0;bottom:0;width:9px;background:#c91f2c}
+.certificate-inner:before{left:0}.certificate-inner:after{right:0;background:#171717}
+.certificate-flag-row{position:absolute;top:19px;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.certificate-flag{position:relative;display:block;width:76px;height:43px;border:1px solid #ddd;box-shadow:0 2px 6px #0002;overflow:hidden}
+.cameroon-flag{background:linear-gradient(90deg,#007a3d 0 33.33%,#ce1126 33.33% 66.66%,#fcd116 66.66%)}
+.cameroon-flag i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid #fcd116}
+.equatorial-guinea-flag{background:linear-gradient(to bottom,#3e9a45 0 33.33%,#fff 33.33% 66.66%,#e3212b 66.66%)}
+.equatorial-guinea-flag i{position:absolute;left:0;top:0;width:0;height:0;border-top:21px solid transparent;border-bottom:21px solid transparent;border-left:29px solid #4b9bd6}
+.equatorial-guinea-flag b{position:absolute;left:7px;top:17px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #f5d34a;z-index:1}
+.certificate-brandline{width:100%;display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin:4px 0 12px;color:#171717;font-size:11px;font-weight:800;letter-spacing:2.1px}
+.certificate-emblem{width:55px;height:55px;margin:4px auto 8px;border:2px solid #c91f2c;border-radius:50%;display:grid;place-items:center;background:#171717;color:#fff;font:700 18px 'Playfair Display',serif;box-shadow:0 0 0 4px #f4dfe1}
+.certificate-title{margin:7px 0;color:#171717;font:800 clamp(30px,4vw,46px)/1.08 'Playfair Display',serif;letter-spacing:2px}
+.certificate-title span{display:block;font-size:.62em;letter-spacing:4px;color:#c91f2c;margin-top:6px}
+.certificate-rule{width:190px;height:2px;margin:13px auto 15px;background:#c91f2c}
+.certificate-rule i{background:#171717}
+.certificate-presented{margin:6px 0;color:#444;font-size:17px}
+.certificate-recipient{margin:7px 0 12px;color:#171717;font:700 clamp(28px,4vw,42px)/1.15 'Playfair Display',serif;text-transform:uppercase;border-bottom:1px solid #c91f2c;padding:0 20px 8px}
+.certificate-completion-text{margin:8px auto 3px;color:#171717;font-size:14px;font-weight:800;letter-spacing:1.3px;line-height:1.5}
+.certificate-course{max-width:90%;margin:5px auto;color:#c91f2c;font:800 clamp(22px,3vw,31px)/1.2 'Playfair Display',serif;letter-spacing:1px;text-transform:uppercase}
+.certificate-description{max-width:78%;margin:8px auto;color:#555;font-size:13px;line-height:1.5}
+.certificate-signatures{width:82%;display:grid;grid-template-columns:1fr 1fr;gap:75px;align-items:end;margin:24px auto 17px}
+.certificate-signature-block{display:flex;flex-direction:column;align-items:center;text-align:center;color:#171717}
+.certificate-signature-space{height:31px;width:100%;border-bottom:1px solid #171717;margin-bottom:7px}
+.certificate-signature-block strong{font:700 16px 'Playfair Display',serif}
+.certificate-signature-block span{font-size:9px;font-weight:800;letter-spacing:1px;color:#c91f2c;margin-top:4px}
+.certificate-bottomline{width:100%;border-top:1px solid #ddd;padding-top:9px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#333;font-size:8px;letter-spacing:.5px}
+.certificate-bottomline strong{color:#171717}
+.certificate-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.certificate-actions button{margin:10px 0 25px}
+@media(max-width:700px){.cals-certificate{width:100%;aspect-ratio:1.414/1;padding:6px}.certificate-inner{padding:40px 5% 14px}.certificate-flag-row{top:10px}.certificate-flag{width:48px;height:28px}.equatorial-guinea-flag i{border-top-width:14px;border-bottom-width:14px;border-left-width:19px}.equatorial-guinea-flag b{left:5px;top:11px;border-left-width:3px;border-right-width:3px;border-bottom-width:6px}.certificate-brandline{font-size:7px;letter-spacing:1px;gap:8px}.certificate-emblem{width:36px;height:36px;font-size:12px;margin:2px auto 5px}.certificate-title{font-size:clamp(17px,4.5vw,27px);letter-spacing:1px}.certificate-title span{letter-spacing:2px}.certificate-presented{font-size:11px}.certificate-recipient{font-size:clamp(15px,4vw,24px);margin:4px 0 6px;padding-bottom:4px}.certificate-completion-text{font-size:9px;letter-spacing:.5px}.certificate-course{font-size:clamp(13px,3.5vw,20px)}.certificate-description{font-size:9px;max-width:90%;margin:4px auto}.certificate-signatures{width:90%;gap:18px;margin:12px auto 9px}.certificate-signature-space{height:19px}.certificate-signature-block strong{font-size:10px}.certificate-signature-block span{font-size:6px}.certificate-bottomline{font-size:6px;padding-top:5px;gap:4px}}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ html,body{width:297mm!important;height:210mm!important;margin:0!important;padding:0!important}
+ body *{visibility:hidden!important}
+ #cals-certificate,#cals-certificate *{visibility:visible!important}
+ #cals-certificate{position:fixed!important;left:0!important;top:0!important;width:297mm!important;height:210mm!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;padding:3mm!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid!important;page-break-after:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ #cals-certificate .certificate-inner{width:100%!important;height:100%!important;min-height:0!important;padding:9mm 6%!important}
+ .certificate-print-button,.certificate-actions{display:none!important}
+}
