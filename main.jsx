@@ -1170,39 +1170,32 @@ function App() {
 
 
 function ReferralWallet({ session }) {
-  const [profile,setProfile]=useState(null),[referrals,setReferrals]=useState([]),[commissions,setCommissions]=useState([]),[withdrawals,setWithdrawals]=useState([]);
-  const [method,setMethod]=useState("Muni Dinero"),[accountName,setAccountName]=useState(""),[phone,setPhone]=useState("");
-  const [busy,setBusy]=useState(false),[note,setNote]=useState("");
+  const [profile,setProfile]=useState(null),[referrals,setReferrals]=useState([]),[commissions,setCommissions]=useState([]);
+  const [note,setNote]=useState("");
   const load=async()=>{
-    const [p,r,c,w]=await Promise.all([
+    const [p,r,c]=await Promise.all([
       supabase.from("profiles").select("referral_code,country").eq("id",session.user.id).maybeSingle(),
       supabase.from("student_referrals").select("id,referred_student_id,created_at").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false}),
-      supabase.from("referral_commissions").select("id,payment_amount,commission_amount,currency,status,created_at,programme_id").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false}),
-      supabase.from("referral_withdrawal_requests").select("id,amount,currency,payout_method,status,created_at,admin_note").eq("student_id",session.user.id).order("created_at",{ascending:false})
+      supabase.from("referral_commissions").select("id,payment_amount,commission_amount,currency,status,created_at,programme_id,paid_at,payout_method,payout_reference").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false})
     ]);
-    setProfile(p.data||null);setReferrals(r.data||[]);setCommissions(c.data||[]);setWithdrawals(w.data||[]);
-    const errs=[p.error,r.error,c.error,w.error].filter(Boolean);
+    setProfile(p.data||null);setReferrals(r.data||[]);setCommissions(c.data||[]);
+    const errs=[p.error,r.error,c.error].filter(Boolean);
     if(errs.length)setNote("Some referral information could not be loaded: "+errs[0].message);
   };
   useEffect(()=>{load();},[session.user.id]);
-  const available=commissions.filter(x=>x.status==="available").reduce((a,x)=>a+Number(x.commission_amount||0),0);
-  const earned=commissions.filter(x=>x.status!=="reversed").reduce((a,x)=>a+Number(x.commission_amount||0),0);
+  const sumStatus=(status)=>commissions.filter(x=>x.status===status).reduce((a,x)=>a+Number(x.commission_amount||0),0);
+  const earned=sumStatus("earned")+sumStatus("paid");
+  const outstanding=sumStatus("earned");
+  const paid=sumStatus("paid");
   const copy=async()=>{const link=window.location.origin+"/?ref="+encodeURIComponent(profile?.referral_code||"");try{await navigator.clipboard.writeText(link);setNote("Your referral link has been copied.");}catch{setNote(link);}};
-  async function requestWithdrawal(e){
-    e.preventDefault();if(!available){setNote("You have no available commission balance.");return;}
-    setBusy(true);setNote("");
-    const {data,error}=await supabase.rpc("request_cals_referral_withdrawal",{p_method:method,p_account_name:accountName,p_phone:phone});
-    setBusy(false);
-    setNote(error?"Withdrawal request failed: "+error.message:"Withdrawal request submitted for "+data.amount+" "+data.currency+".");
-    if(!error){setAccountName("");setPhone("");await load();}
-  }
   return <section className="referral-wallet">
-    <div className="section-heading"><label>CALS STUDENT EARNINGS</label><h2>My Referral & Commission Wallet</h2><p>Earn a 10% commission when a student you refer makes a verified payment for an Intermediate or Master Class programme.</p></div>
+    <div className="section-heading"><label>CALS STUDENT EARNINGS</label><h2>My Referral & Commission Earnings</h2><p>Earn a 10% commission when a student you refer makes a verified payment for an Intermediate or Master Class programme. Beginner programmes do not qualify. CALS administration pays commissions manually.</p></div>
     <div className="cards">
       <article className="card"><h3>My referral code</h3><strong style={{fontSize:22}}>{profile?.referral_code||"Generating..."}</strong><button type="button" onClick={copy}>Copy referral link</button></article>
       <article className="card"><h3>Students referred</h3><strong>{referrals.length}</strong></article>
-      <article className="card"><h3>Total commissions</h3><strong>{earned.toLocaleString()} XAF</strong></article>
-      <article className="card"><h3>Available balance</h3><strong>{available.toLocaleString()} XAF</strong></article>
+      <article className="card"><h3>Total commission earned</h3><strong>{earned.toLocaleString()} XAF</strong></article>
+      <article className="card"><h3>Already paid</h3><strong>{paid.toLocaleString()} XAF</strong></article>
+      <article className="card"><h3>Outstanding to receive</h3><strong>{outstanding.toLocaleString()} XAF</strong></article>
     </div>
     <h3>My referrals</h3>
     <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>No.</th><th>Referral date</th><th>Student account ID</th></tr></thead><tbody>
@@ -1210,23 +1203,11 @@ function ReferralWallet({ session }) {
       {!referrals.length&&<tr><td colSpan="3">No referrals recorded yet.</td></tr>}
     </tbody></table></div>
     <h3>Commission history</h3>
-    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Date</th><th>Payment amount</th><th>Commission (10%)</th><th>Status</th></tr></thead><tbody>
-      {commissions.map(c=><tr key={c.id}><td>{new Date(c.created_at).toLocaleDateString()}</td><td>{Number(c.payment_amount).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status}</td></tr>)}
-      {!commissions.length&&<tr><td colSpan="4">No commissions earned yet.</td></tr>}
+    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Date earned</th><th>Payment amount</th><th>Commission (10%)</th><th>Status</th><th>Date paid</th><th>Payment method</th></tr></thead><tbody>
+      {commissions.map(c=><tr key={c.id}><td>{new Date(c.created_at).toLocaleDateString()}</td><td>{Number(c.payment_amount).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status==="earned"?"Earned — awaiting payment":c.status==="paid"?"Paid":c.status}</td><td>{c.paid_at?new Date(c.paid_at).toLocaleDateString():"—"}</td><td>{c.payout_method||"—"}</td></tr>)}
+      {!commissions.length&&<tr><td colSpan="6">No commissions earned yet.</td></tr>}
     </tbody></table></div>
-    <h3>Request a withdrawal</h3>
-    <p className="muted">Withdrawals include your full available balance. Requests are reviewed by CALS administration.</p>
-    <form className="admin-form" onSubmit={requestWithdrawal}>
-      <select value={method} onChange={e=>setMethod(e.target.value)}><option>Muni Dinero</option><option>MTN Mobile Money</option></select>
-      <input value={accountName} onChange={e=>setAccountName(e.target.value)} placeholder="Payout account name" required/>
-      <input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Payout phone number with country code" required/>
-      <button className="cta" disabled={busy||available<=0}>{busy?"Submitting...":"Request withdrawal ("+available.toLocaleString()+" XAF)"}</button>
-    </form>
-    <h3>Withdrawal history</h3>
-    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th><th>Admin note</th></tr></thead><tbody>
-      {withdrawals.map(w=><tr key={w.id}><td>{new Date(w.created_at).toLocaleDateString()}</td><td>{Number(w.amount).toLocaleString()} {w.currency}</td><td>{w.payout_method}</td><td>{w.status}</td><td>{w.admin_note||"—"}</td></tr>)}
-      {!withdrawals.length&&<tr><td colSpan="5">No withdrawal requests yet.</td></tr>}
-    </tbody></table></div>
+    <p className="notice">When your commission is marked as Earned, it is owed to you by CALS. The administration will contact you or use your registered payment details to arrange payment. Your dashboard will update to Paid after the administration records the transaction.</p>
     {note&&<p className="notice" role="status">{note}</p>}
   </section>;
 }
@@ -1267,7 +1248,7 @@ function AdminPanel({ session, profile, language="en" }) {
   const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
   const [studentProfiles, setStudentProfiles] = useState([]);
-  const [referralRows,setReferralRows]=useState([]); const [commissionRows,setCommissionRows]=useState([]); const [withdrawalRows,setWithdrawalRows]=useState([]);
+  const [referralRows,setReferralRows]=useState([]); const [commissionRows,setCommissionRows]=useState([]);
   const [programmeEnrollments, setProgrammeEnrollments] = useState([]);
   const [registrationRequests, setRegistrationRequests] = useState([]);
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
@@ -1291,7 +1272,7 @@ function AdminPanel({ session, profile, language="en" }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m,x,ps,ap,pe,pq,sp,rr,pr,rf,cm,wr] = await Promise.all([
+    const [c,p,m,x,ps,ap,pe,pq,sp,rr,pr,rf,cm] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
@@ -1304,12 +1285,11 @@ function AdminPanel({ session, profile, language="en" }) {
       supabase.from("student_registration_requests").select("id,full_name,email,phone,country,status,created_at").eq("status","pending").order("created_at",{ascending:true}),
       supabase.from("programme_enrollments").select("id,student_id,programme_id,status,payment_status,enrolled_at,academic_programmes(title,department,level)").order("enrolled_at",{ascending:false}),
       supabase.from("student_referrals").select("*").order("created_at",{ascending:false}),
-      supabase.from("referral_commissions").select("*").order("created_at",{ascending:false}),
-      supabase.from("referral_withdrawal_requests").select("*").order("created_at",{ascending:false})
+      supabase.from("referral_commissions").select("*").order("created_at",{ascending:false})
     ]);
     const programmeExams=(pe.data||[]).map(ex=>({...ex,programme_exam_questions:(pq.data||[]).filter(q=>q.exam_id===ex.id)}));
     const programmeRows=(ap.data||[]).map(programme=>({...programme,programme_exams:programmeExams.filter(ex=>ex.programme_id===programme.id)}));
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]); setRegistrationRequests(rr.data||[]); setProgrammeEnrollments(pr.data||[]); setReferralRows(rf.data||[]);setCommissionRows(cm.data||[]);setWithdrawalRows(wr.data||[]);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]); setRegistrationRequests(rr.data||[]); setProgrammeEnrollments(pr.data||[]); setReferralRows(rf.data||[]);setCommissionRows(cm.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
@@ -1326,7 +1306,6 @@ function AdminPanel({ session, profile, language="en" }) {
       pr.error && "Programme enrolments: " + pr.error.message,
       rf.error && "Student referrals: " + rf.error.message,
       cm.error && "Referral commissions: " + cm.error.message,
-      wr.error && "Referral withdrawals: " + wr.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
@@ -1888,11 +1867,15 @@ Successful change combines a clear reason, participation, practical planning, ho
     if(error){setNotice("Could not open payment proof: "+error.message);return;}
     window.open(data.signedUrl,"_blank","noopener,noreferrer");
   }
-  async function reviewReferralWithdrawal(requestId,decision) {
-    if(!window.confirm("Confirm marking this referral withdrawal as "+decision+"?"))return;
+  async function markReferralCommissionPaid(commissionId) {
+    const method=window.prompt("Payment method: enter Muni Dinero, MTN Mobile Money, or Other","Muni Dinero");
+    if(!method)return;
+    const reference=window.prompt("Enter the payment transaction reference:");
+    if(!reference)return;
+    if(!window.confirm("Confirm that this commission has actually been paid?"))return;
     setBusy(true);setNotice("");
-    const {error}=await supabase.rpc("review_cals_referral_withdrawal",{p_request_id:requestId,p_decision:decision,p_note:null});
-    setBusy(false);setNotice(error?"Withdrawal update failed: "+error.message:"Withdrawal marked "+decision+".");
+    const {error}=await supabase.rpc("mark_cals_referral_commission_paid",{p_commission_id:commissionId,p_method:method.trim(),p_reference:reference.trim()});
+    setBusy(false);setNotice(error?"Commission payment update failed: "+error.message:"Commission marked as paid and recorded.");
     if(!error)await refresh();
   }
   async function reviewPayment(payment,status) {
@@ -1941,23 +1924,20 @@ Successful change combines a clear reason, participation, practical planning, ho
       </table></div>
     </> : <p>No student accounts found yet.</p>}
       <button className="secondary" onClick={refresh}>{t("Refresh student list")}</button></>}
-    {tab==="Referrals & Commissions"&&<><h2>Student referral & commission management</h2>
+    {tab==="Referrals & Commissions"&&<><h2>Student referral & manual commission payments</h2>
       <div className="cards">
-        <article className="card"><h3>Referrals</h3><strong>{referralRows.length}</strong></article>
-        <article className="card"><h3>Commissions recorded</h3><strong>{commissionRows.length}</strong></article>
-        <article className="card"><h3>Pending withdrawals</h3><strong>{withdrawalRows.filter(w=>w.status==="pending").length}</strong></article>
-        <article className="card"><h3>Commission liability</h3><strong>{commissionRows.filter(c=>["available","requested"].includes(c.status)).reduce((n,c)=>n+Number(c.commission_amount||0),0).toLocaleString()} XAF</strong></article>
+        <article className="card"><h3>Successful referrals</h3><strong>{referralRows.length}</strong></article>
+        <article className="card"><h3>Commissions earned</h3><strong>{commissionRows.filter(c=>c.status!=="reversed").reduce((n,c)=>n+Number(c.commission_amount||0),0).toLocaleString()} XAF</strong></article>
+        <article className="card"><h3>Awaiting manual payment</h3><strong>{commissionRows.filter(c=>c.status==="earned").reduce((n,c)=>n+Number(c.commission_amount||0),0).toLocaleString()} XAF</strong></article>
+        <article className="card"><h3>Already paid</h3><strong>{commissionRows.filter(c=>c.status==="paid").reduce((n,c)=>n+Number(c.commission_amount||0),0).toLocaleString()} XAF</strong></article>
       </div>
-      <h3>Referral attribution</h3><div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Referring student</th><th>New student ID</th><th>Referral code</th><th>Date</th></tr></thead><tbody>
+      <h3>Referral attribution</h3><div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Referring student</th><th>New student</th><th>Referral code</th><th>Date</th></tr></thead><tbody>
       {referralRows.map(r=><tr key={r.id}><td>{studentProfiles.find(p=>p.id===r.referrer_student_id)?.full_name||r.referrer_student_id.slice(0,8)}</td><td>{studentProfiles.find(p=>p.id===r.referred_student_id)?.full_name||r.referred_student_id.slice(0,8)}</td><td>{r.referral_code}</td><td>{new Date(r.created_at).toLocaleDateString()}</td></tr>)}
       {!referralRows.length&&<tr><td colSpan="4">No referrals recorded yet.</td></tr>}</tbody></table></div>
-      <h3>Commission ledger</h3><div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Referrer</th><th>Payment</th><th>Commission</th><th>Rate</th><th>Status</th><th>Date</th></tr></thead><tbody>
-      {commissionRows.map(c=><tr key={c.id}><td>{studentProfiles.find(p=>p.id===c.referrer_student_id)?.full_name||c.referrer_student_id.slice(0,8)}</td><td>{Number(c.payment_amount).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.commission_rate}%</td><td>{c.status}</td><td>{new Date(c.created_at).toLocaleDateString()}</td></tr>)}
-      {!commissionRows.length&&<tr><td colSpan="6">No commissions recorded yet.</td></tr>}</tbody></table></div>
-      <h3>Withdrawal requests</h3><div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Amount</th><th>Method</th><th>Account</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead><tbody>
-      {withdrawalRows.map(w=><tr key={w.id}><td>{studentProfiles.find(p=>p.id===w.student_id)?.full_name||w.student_id.slice(0,8)}</td><td>{Number(w.amount).toLocaleString()} {w.currency}</td><td>{w.payout_method}</td><td>{w.payout_account_name}</td><td>{w.payout_phone}</td><td>{w.status}</td><td>{w.status==="pending"?<div className="admin-actions"><button disabled={busy} onClick={()=>reviewReferralWithdrawal(w.id,"paid")}>Mark paid</button><button className="secondary" disabled={busy} onClick={()=>reviewReferralWithdrawal(w.id,"rejected")}>Reject</button></div>:"—"}</td></tr>)}
-      {!withdrawalRows.length&&<tr><td colSpan="7">No withdrawal requests yet.</td></tr>}</tbody></table></div>
-      <p className="muted">Commissions are credited only after eligible Intermediate or Master Class payments are approved. Beginner payments do not earn commissions.</p>
+      <h3>Commission ledger & payment control</h3><div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Referring student</th><th>Referred student</th><th>Tuition paid</th><th>Commission (10%)</th><th>Status</th><th>Payment method</th><th>Transaction reference</th><th>Date paid</th><th>Action</th></tr></thead><tbody>
+      {commissionRows.map(c=><tr key={c.id}><td>{studentProfiles.find(p=>p.id===c.referrer_student_id)?.full_name||c.referrer_student_id.slice(0,8)}</td><td>{studentProfiles.find(p=>p.id===c.referred_student_id)?.full_name||c.referred_student_id.slice(0,8)}</td><td>{Number(c.payment_amount).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status==="earned"?"Earned — awaiting payment":c.status==="paid"?"Paid":c.status}</td><td>{c.payout_method||"—"}</td><td>{c.payout_reference||"—"}</td><td>{c.paid_at?new Date(c.paid_at).toLocaleDateString():"—"}</td><td>{c.status==="earned"?<button disabled={busy} onClick={()=>markReferralCommissionPaid(c.id)}>Record payment</button>:"—"}</td></tr>)}
+      {!commissionRows.length&&<tr><td colSpan="9">No commissions recorded yet.</td></tr>}</tbody></table></div>
+      <p className="muted">Only verified Intermediate and Master Class payments generate a 10% commission. Beginner payments do not qualify. The administrator must make the actual payment first, then record its method and transaction reference here. Student accounts cannot edit commission amounts or payment status.</p>
       <button className="secondary" onClick={refresh}>Refresh referral records</button></>}
     {tab==="Overview"&&<div className="cards">
       <article className="card"><h3>Courses</h3><strong>{courses.length}</strong><p>Course records</p></article>
