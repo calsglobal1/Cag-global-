@@ -1459,13 +1459,20 @@ function ProgrammeStudentArea({session,go,openLearning}) {
     setNotice("Preparing your certificate image...");
     try{
       if(document.fonts?.ready) await document.fonts.ready;
-      const exportNode=element.cloneNode(true);
-      exportNode.removeAttribute("id");
-      exportNode.classList.add("certificate-export-copy");
-      Object.assign(exportNode.style,{width:"1600px",height:"1131px",maxWidth:"none",minHeight:"0",aspectRatio:"1600 / 1131",position:"fixed",left:"-20000px",top:"0",margin:"0",transform:"none"});
-      document.body.appendChild(exportNode);
-      const dataUrl=await toPng(exportNode,{cacheBust:true,pixelRatio:2,width:1600,height:1131,backgroundColor:"#ffffff"});
-      exportNode.remove();
+      // Capture the visible certificate itself. Off-screen cloned nodes can render blank
+      // in mobile browsers because their layout and paint surfaces are not composited.
+      const rect=element.getBoundingClientRect();
+      const captureWidth=Math.max(element.scrollWidth,Math.ceil(rect.width),900);
+      const captureHeight=Math.ceil(captureWidth/1.414);
+      const dataUrl=await toPng(element,{
+        cacheBust:true,
+        pixelRatio:3,
+        width:captureWidth,
+        height:Math.max(element.scrollHeight,Math.ceil(rect.height)),
+        backgroundColor:"#ffffff",
+        style:{transform:"none",margin:"0",boxShadow:"none"}
+      });
+      if(!dataUrl||dataUrl.length<10000) throw new Error("The certificate image appears empty. Please keep the certificate visible and try again.");
       const response=await fetch(dataUrl);
       const blob=await response.blob();
       const file=new File([blob],"CALS-Programme-Certificate.png",{type:"image/png"});
