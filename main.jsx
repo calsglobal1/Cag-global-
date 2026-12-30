@@ -115,6 +115,26 @@ const translations = {
     "Required:":"Note requise :",
     "Certificate code:":"Code du certificat :",
     "Select language":"Choisir la langue"
+
+    "Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.":"Le Counselor Awah Group réunit l’apprentissage, l’entreprise et l’impact communautaire à travers CALS, CARE et CALF.",
+    "Raising leaders. Raising entrepreneurs.":"Former des leaders. Former des entrepreneurs.",
+    "Raising nation builders.":"Former des bâtisseurs de nations.",
+    "Let's start a conversation.":"Commençons une conversation.",
+    "CONTACT US":"CONTACTEZ-NOUS",
+    "Your name":"Votre nom",
+    "Your email":"Votre adresse e-mail",
+    "Subject":"Objet",
+    "Your message":"Votre message",
+    "Send message":"Envoyer le message",
+    "Sign in to continue learning, or create a student account.":"Connectez-vous pour poursuivre votre apprentissage ou créer un compte étudiant.",
+    "Full name (for new registration)":"Nom complet (pour une nouvelle inscription)",
+    "Email address":"Adresse e-mail",
+    "Password for sign-in":"Mot de passe de connexion",
+    "Sign in":"Se connecter",
+    "Request student registration":"Demander une inscription étudiante",
+    "Open dashboard":"Ouvrir le tableau de bord",
+    "Save password":"Enregistrer le mot de passe",
+    "Set your account password":"Définir le mot de passe de votre compte",
   },
   es: {
     Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
@@ -149,6 +169,26 @@ const translations = {
     "Required:":"Requerido:",
     "Certificate code:":"Código del certificado:",
     "Select language":"Seleccionar idioma"
+
+    "Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.":"Counselor Awah Group reúne educación, emprendimiento e impacto comunitario a través de CALS, CARE y CALF.",
+    "Raising leaders. Raising entrepreneurs.":"Formando líderes. Formando emprendedores.",
+    "Raising nation builders.":"Formando constructores de naciones.",
+    "Let's start a conversation.":"Comencemos una conversación.",
+    "CONTACT US":"CONTÁCTENOS",
+    "Your name":"Su nombre",
+    "Your email":"Su correo electrónico",
+    "Subject":"Asunto",
+    "Your message":"Su mensaje",
+    "Send message":"Enviar mensaje",
+    "Sign in to continue learning, or create a student account.":"Inicie sesión para continuar aprendiendo o crear una cuenta de estudiante.",
+    "Full name (for new registration)":"Nombre completo (para nuevo registro)",
+    "Email address":"Correo electrónico",
+    "Password for sign-in":"Contraseña para iniciar sesión",
+    "Sign in":"Iniciar sesión",
+    "Request student registration":"Solicitar registro de estudiante",
+    "Open dashboard":"Abrir panel",
+    "Save password":"Guardar contraseña",
+    "Set your account password":"Establecer la contraseña de su cuenta",
   },
   pt: {
     Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
@@ -183,6 +223,26 @@ const translations = {
     "Required:":"Nota exigida:",
     "Certificate code:":"Código do certificado:",
     "Select language":"Selecionar idioma"
+
+    "Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.":"O Counselor Awah Group reúne aprendizagem, empreendedorismo e impacto comunitário através da CALS, CARE e CALF.",
+    "Raising leaders. Raising entrepreneurs.":"Formar líderes. Formar empreendedores.",
+    "Raising nation builders.":"Formar construtores de nações.",
+    "Let's start a conversation.":"Vamos iniciar uma conversa.",
+    "CONTACT US":"CONTACTE-NOS",
+    "Your name":"O seu nome",
+    "Your email":"O seu e-mail",
+    "Subject":"Assunto",
+    "Your message":"A sua mensagem",
+    "Send message":"Enviar mensagem",
+    "Sign in to continue learning, or create a student account.":"Inicie sessão para continuar a aprender ou criar uma conta de aluno.",
+    "Full name (for new registration)":"Nome completo (para novo registo)",
+    "Email address":"Endereço de e-mail",
+    "Password for sign-in":"Palavra-passe para iniciar sessão",
+    "Sign in":"Iniciar sessão",
+    "Request student registration":"Solicitar registo de aluno",
+    "Open dashboard":"Abrir painel",
+    "Save password":"Guardar palavra-passe",
+    "Set your account password":"Definir a palavra-passe da sua conta",
   }
 };
 
@@ -512,7 +572,7 @@ function App() {
         <section className="hero">
           <label>{t("ONE GROUP. THREE COMPLEMENTARY ARMS.")}</label>
           <h1>{t("Building people.")}<br /><em>{t("Transforming communities.")}</em></h1>
-          <p>Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.</p>
+          <p>{t("Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.")}</p>
           <button onClick={() => go("About")}>{t("Discover CAG")} <ChevronRight size={18} /></button>
         </section>
         <section className="wrap">
@@ -521,7 +581,7 @@ function App() {
           <div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} />)}</div>
         </section>
         <section className="mission-band">
-          <label>{t("OUR MANDATE")}</label><h2>Raising leaders. Raising entrepreneurs.<br />Raising nation builders.</h2>
+          <label>{t("OUR MANDATE")}</label><h2>{t("Raising leaders. Raising entrepreneurs.")}<br />{t("Raising nation builders.")}</h2>
           <button onClick={() => go("Contact")}>{t("Get in touch")} <ChevronRight size={18} /></button>
         </section>
       </>}
@@ -597,17 +657,17 @@ function App() {
       {page === "Student Login" && <section className="auth">
         <label>CALS GLOBAL ONLINE ACADEMY</label><h1>Student Portal</h1>
         {session ? <><p>Signed in as {session.user.email}</p>
-          <button onClick={() => go("Dashboard")}>Open dashboard</button>
+          <button onClick={() => go("Dashboard")}>{t("Open dashboard")}</button>
           <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17} /></button>
-          <div className="notice" style={{marginTop:"18px",textAlign:"left"}}><h3>Set your account password</h3><p>After your registration is approved and you accept the email invitation, create your password here. You will then be able to sign in and return to your learning programme anytime.</p><input type="password" autoComplete="new-password" placeholder="Create a password (at least 8 characters)" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/><button onClick={setStudentPassword}>Save password</button></div>
+          <div className="notice" style={{marginTop:"18px",textAlign:"left"}}><h3>{t("Set your account password")}</h3><p>After your registration is approved and you accept the email invitation, create your password here. You will then be able to sign in and return to your learning programme anytime.</p><input type="password" autoComplete="new-password" placeholder="Create a password (at least 8 characters)" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/><button onClick={setStudentPassword}>{t("Save password")}</button></div>
         </> : <>
-          <p className="muted">Sign in to continue learning, or create a student account.</p>
-          <input placeholder="Full name (for new registration)" value={name} onChange={(e) => setName(e.target.value)} />
-          <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input type="password" placeholder="Password for sign-in" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <p className="muted">{t("Sign in to continue learning, or create a student account.")}</p>
+          <input placeholder={t("Full name (for new registration)")} value={name} onChange={(e) => setName(e.target.value)} />
+          <input type="email" placeholder={t("Email address")} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="password" placeholder={t("Password for sign-in")} value={password} onChange={(e) => setPassword(e.target.value)} />
           <small>Registration requests do not require a password. Create one after the administrator approves your request and emails your invitation.</small>
-          <button onClick={() => authenticate("login")}>Sign in <LogIn size={17} /></button>
-          <button className="secondary" onClick={() => authenticate("signup")}>Request student registration</button>
+          <button onClick={() => authenticate("login")}>{t("Sign in")} <LogIn size={17} /></button>
+          <button className="secondary" onClick={() => authenticate("signup")}>{t("Request student registration")}</button>
           <small>New registrations are reviewed by an administrator first. You will receive an email invitation to create your password only after approval.</small>
         </>}
         {message && <p className="message">{message}</p>}
@@ -699,7 +759,7 @@ function App() {
       </section>}
 
       {page === "Contact" && <section className="wrap inner-page">
-        <label>CONTACT US</label><h1>Let's start a conversation.</h1>
+        <label>{t("CONTACT US")}</label><h1>{t("Let's start a conversation.")}</h1>
         <div className="contact">
           <div className="contact-details">
             <p><Mail /> <a href="mailto:counselorawah@gmail.com">counselorawah@gmail.com</a></p>
@@ -708,11 +768,11 @@ function App() {
             <p>Social platforms: Awah Clinton Akwa / CALS.global</p>
           </div>
           <form onSubmit={sendContact}>
-            <input name="name" placeholder="Your name" required />
-            <input name="email" type="email" placeholder="Your email" required />
-            <input name="subject" placeholder="Subject" />
-            <textarea name="message" placeholder="Your message" required />
-            <button type="submit">Send message</button>
+            <input name="name" placeholder={t("Your name")} required />
+            <input name="email" type="email" placeholder={t("Your email")} required />
+            <input name="subject" placeholder={t("Subject")} />
+            <textarea name="message" placeholder={t("Your message")} required />
+            <button type="submit">{t("Send message")}</button>
             {message && <p className="message">{message}</p>}
           </form>
         </div>
