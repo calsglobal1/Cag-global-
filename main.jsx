@@ -1837,7 +1837,16 @@ Successful change combines a clear reason, participation, practical planning, ho
       <h3>Enrolments by programme</h3>
       {(()=>{const counts={};programmeEnrollments.forEach(e=>{const k=e.academic_programmes?.title||"Programme";counts[k]=(counts[k]||0)+1;});const rows=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...rows.map(r=>r[1]));return rows.length?<div className="student-enrolment-chart">{rows.map(([label,count])=><div className="student-chart-row" key={label}><span>{label}</span><div className="student-chart-track"><i style={{width:(count/max*100)+"%"}}/></div><b>{count}</b></div>)}</div>:<p className="muted">Chart will appear when programme enrolments are recorded.</p>;})()}
       <h3>Student directory</h3>
-      {studentProfiles.map(student=><article className="admin-row" key={student.id}><div><b>{student.full_name||"Student"}</b><p>{student.email||"Email unavailable"}</p><p><b>Phone:</b> {student.phone||"Not provided"} · <b>Country:</b> {student.country||"Not provided"}</p><small>Registered: {student.created_at?new Date(student.created_at).toLocaleString():"Date unavailable"} · Status: <b>{student.approved?"Approved":"Awaiting approval"}</b></small><p><b>Programmes:</b> {programmeEnrollments.filter(e=>e.student_id===student.id).map(e=>e.academic_programmes?.title||"Programme").join(" · ")||"No programme enrolments yet"}</p></div><div className="admin-actions">{student.approved?<button className="secondary" disabled={busy} onClick={()=>setStudentApproval(student.id,false)}>Suspend access</button>:<button disabled={busy} onClick={()=>setStudentApproval(student.id,true)}>Approve student</button>}</div></article>)}
+      <div className="student-table-wrap"><table className="student-directory-table">
+        <thead><tr><th>No.</th><th>Student name</th><th>Email address</th><th>Phone number</th><th>Country</th><th>Registration date</th><th>Enrolled programmes</th><th>Account status</th><th>Action</th></tr></thead>
+        <tbody>{studentProfiles.map((student,index)=><tr key={student.id}>
+          <td>{index+1}</td><td>{student.full_name||"Student"}</td><td>{student.email||"—"}</td><td>{student.phone||"Not provided"}</td><td>{student.country||"Not provided"}</td>
+          <td>{student.created_at?new Date(student.created_at).toLocaleDateString():"—"}</td>
+          <td>{programmeEnrollments.filter(e=>e.student_id===student.id).map(e=>e.academic_programmes?.title||"Programme").join(", ")||"None yet"}</td>
+          <td><span className={student.approved?"student-status-approved":"student-status-pending"}>{student.approved?"Approved":"Awaiting approval"}</span></td>
+          <td>{student.approved?<button className="secondary" disabled={busy} onClick={()=>setStudentApproval(student.id,false)}>Suspend</button>:<button disabled={busy} onClick={()=>setStudentApproval(student.id,true)}>Approve</button>}</td>
+        </tr>)}</tbody>
+      </table></div>
     </> : <p>No student accounts found yet.</p>}
       <button className="secondary" onClick={refresh}>{t("Refresh student list")}</button></>}
     {tab==="Overview"&&<div className="cards">
