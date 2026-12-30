@@ -209,3 +209,13 @@ header .site-brand-logo{width:58px;height:58px;object-fit:contain;flex:0 0 auto;
 .certificate-level-master-class .certificate-inner:before{background:linear-gradient(90deg,#8d1118,#e0bd62,#8d1118)}
 @media(max-width:700px){.certificate-seal{width:42px;height:42px;right:18px;bottom:38px;font-size:8px;border-width:2px}.certificate-seal small{font-size:5px}}
 @media print{.certificate-seal{right:14mm;bottom:18mm}}
+
+
+/* Student management and enrolment analytics */
+.student-enrolment-chart{display:grid;gap:12px;margin:16px 0 28px;padding:18px;background:#fff;border:1px solid #e6e8ec;border-radius:14px}
+.student-chart-row{display:grid;grid-template-columns:minmax(130px,260px) minmax(80px,1fr) 32px;gap:12px;align-items:center}
+.student-chart-row>span{font-size:.92rem;overflow-wrap:anywhere}
+.student-chart-track{height:13px;background:#edf0f4;border-radius:99px;overflow:hidden}
+.student-chart-track i{display:block;height:100%;background:linear-gradient(90deg,#a51e2c,#d8a64b);border-radius:99px;min-width:3px}
+.student-chart-row>b{text-align:right}
+@media(max-width:620px){.student-chart-row{grid-template-columns:1fr 36px;gap:6px}.student-chart-row>span{grid-column:1/-1}.student-chart-track{grid-column:1}.student-chart-row>b{grid-column:2;grid-row:2}}
