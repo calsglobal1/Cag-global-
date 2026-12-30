@@ -2050,6 +2050,7 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
     if(!textValue.trim()&&!file){setNotice("Please write your assignment response or attach a file before submitting.");return;}
     setBusy(true);setNotice(""); let filePath=null;
     if(file){
+      if(file.size>10*1024*1024){setBusy(false);setNotice("Assignment files must be 10 MB or smaller.");return;}
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       filePath=session.user.id+"/"+id+"/"+Date.now()+"-"+safeName;
       const {error:uploadError}=await supabase.storage.from("assignment-submissions").upload(filePath,file,{upsert:false});
