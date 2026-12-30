@@ -2169,7 +2169,7 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
             <p className="certificate-presented">{t("This is to certify that")}</p>
             <h1 className="certificate-recipient">{studentName}</h1>
             <p className="certificate-completion-text">{t("HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN")}</p>
-            <h2 className="certificate-course">{(row.academic_programmes?.title||"Leadership and Management").replace(/\s+(Beginner|Intermediate|Master Class)$/i,"").replace(/&amp;|&/g,"and")}</h2>
+            <h2 className="certificate-course">{(row.academic_programmes?.title||"Leadership and Management").replace(/\s*(?:[—–-]\s*)?(?:Beginner|Intermediate|Master Class)(?:\s+(?:Programme|Program|Level))?$/i,"").replace(/&amp;|&/g,"and")}</h2>
             <p className="certificate-description">{t("Having fulfilled the required learning activities, assignments and final examination under the CALS Global Online Academy.")}</p>
             <div className="certificate-signatures">
               <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
