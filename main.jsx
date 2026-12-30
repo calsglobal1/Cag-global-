@@ -79,8 +79,55 @@ const flagshipLessons = [
   "Developing Your Personal Leadership Vision", "Creating Your Leadership Development Plan"
 ];
 
+const languageNames = { en: "English", fr: "Français", es: "Español", pt: "Português" };
+const translations = {
+  en: {},
+  fr: {
+    Home:"Accueil", About:"À propos", Contact:"Contact", Dashboard:"Tableau de bord",
+    "Student Login":"Connexion étudiant", Administration:"Administration",
+    "Sign out":"Déconnexion", "ONE GROUP. THREE COMPLEMENTARY ARMS.":"UN GROUPE. TROIS BRANCHES COMPLÉMENTAIRES.",
+    "Building people.":"Former les personnes.", "Transforming communities.":"Transformer les communautés.",
+    "Discover CAG":"Découvrir CAG", "OUR STRUCTURE":"NOTRE STRUCTURE", "Our Three Arms":"Nos trois branches",
+    "Three complementary areas working toward one shared vision.":"Trois domaines complémentaires au service d'une vision commune.",
+    "OUR MANDATE":"NOTRE MISSION", "Get in touch":"Nous contacter", "ABOUT CAG":"À PROPOS DE CAG",
+    "A shared vision for lasting impact.":"Une vision commune pour un impact durable.",
+    "FOUNDER":"FONDATEUR", "Student Portal":"Portail étudiant",
+    "CALS Global Online Academy":"Académie en ligne CALS", "LEARN":"APPRENDRE",
+    "BUILD":"CONSTRUIRE", "IMPACT":"IMPACT", "Select language":"Choisir la langue"
+  },
+  es: {
+    Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
+    "Student Login":"Acceso de estudiantes", Administration:"Administración",
+    "Sign out":"Cerrar sesión", "ONE GROUP. THREE COMPLEMENTARY ARMS.":"UN GRUPO. TRES ÁREAS COMPLEMENTARIAS.",
+    "Building people.":"Formando personas.", "Transforming communities.":"Transformando comunidades.",
+    "Discover CAG":"Descubrir CAG", "OUR STRUCTURE":"NUESTRA ESTRUCTURA", "Our Three Arms":"Nuestras tres áreas",
+    "Three complementary areas working toward one shared vision.":"Tres áreas complementarias que trabajan por una visión compartida.",
+    "OUR MANDATE":"NUESTRA MISIÓN", "Get in touch":"Contáctenos", "ABOUT CAG":"SOBRE CAG",
+    "A shared vision for lasting impact.":"Una visión compartida para un impacto duradero.",
+    "FOUNDER":"FUNDADOR", "Student Portal":"Portal del estudiante",
+    "CALS Global Online Academy":"Academia en línea CALS", "LEARN":"APRENDER",
+    "BUILD":"CONSTRUIR", "IMPACT":"IMPACTO", "Select language":"Seleccionar idioma"
+  },
+  pt: {
+    Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
+    "Student Login":"Acesso do aluno", Administration:"Administração",
+    "Sign out":"Terminar sessão", "ONE GROUP. THREE COMPLEMENTARY ARMS.":"UM GRUPO. TRÊS ÁREAS COMPLEMENTARES.",
+    "Building people.":"Formar pessoas.", "Transforming communities.":"Transformar comunidades.",
+    "Discover CAG":"Conhecer a CAG", "OUR STRUCTURE":"A NOSSA ESTRUTURA", "Our Three Arms":"As nossas três áreas",
+    "Three complementary areas working toward one shared vision.":"Três áreas complementares que trabalham por uma visão comum.",
+    "OUR MANDATE":"A NOSSA MISSÃO", "Get in touch":"Entre em contacto", "ABOUT CAG":"SOBRE A CAG",
+    "A shared vision for lasting impact.":"Uma visão comum para um impacto duradouro.",
+    "FOUNDER":"FUNDADOR", "Student Portal":"Portal do aluno",
+    "CALS Global Online Academy":"Academia Online CALS", "LEARN":"APRENDER",
+    "BUILD":"CONSTRUIR", "IMPACT":"IMPACTO", "Select language":"Selecionar idioma"
+  }
+};
+
 function App() {
-  const [page, setPage] = useState("Home");
+  const [language, setLanguage] = useState(() => {
+    try { return localStorage.getItem("cag-language") || "en"; } catch { return "en"; }
+  });
+  const t = (text) => translations[language]?.[text] || text;
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -104,6 +151,11 @@ function App() {
   const [examBusy, setExamBusy] = useState(false);
   const [certificateRecord, setCertificateRecord] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try { localStorage.setItem("cag-language", language); } catch {}
+  }, [language]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -365,13 +417,24 @@ function App() {
         </button>
         <nav className={menuOpen ? "open" : ""}>
           {["Home", "About", "CALS", "CARE", "CALF", "Contact"].map((item) =>
-            <button key={item} onClick={() => go(item)}>{item}</button>
+            <button key={item} onClick={() => go(item)}>{t(item)}</button>
           )}
+          <label className="language-picker" aria-label={t("Select language")}>
+            <span className="sr-only">{t("Select language")}</span>
+            <select value={language} onChange={(event) => {
+              const next = event.target.value;
+              setLanguage(next);
+              try { localStorage.setItem("cag-language", next); } catch {}
+              document.documentElement.lang = next;
+            }}>
+              {Object.entries(languageNames).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+            </select>
+          </label>
           <button className="cta" onClick={() => go(session ? "Dashboard" : "Student Login")}>
-            {session ? "Dashboard" : "Student Login"}
+            {t(session ? "Dashboard" : "Student Login")}
           </button>
-          {isAdmin && <button className="cta" onClick={() => go("Administration")}>Administration</button>}
-          {session && <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={16}/></button>}
+          {isAdmin && <button className="cta" onClick={() => go("Administration")}>{t("Administration")}</button>}
+          {session && <button className="secondary" onClick={signOutStudent}>{t("Sign out")} <LogOut size={16}/></button>}
         </nav>
       </header>
 
@@ -383,26 +446,26 @@ function App() {
 
       {page === "Home" && <>
         <section className="hero">
-          <label>ONE GROUP. THREE COMPLEMENTARY ARMS.</label>
-          <h1>Building people.<br /><em>Transforming communities.</em></h1>
+          <label>{t("ONE GROUP. THREE COMPLEMENTARY ARMS.")}</label>
+          <h1>{t("Building people.")}<br /><em>{t("Transforming communities.")}</em></h1>
           <p>Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.</p>
-          <button onClick={() => go("About")}>Discover CAG <ChevronRight size={18} /></button>
+          <button onClick={() => go("About")}>{t("Discover CAG")} <ChevronRight size={18} /></button>
         </section>
         <section className="wrap">
-          <div className="section-heading"><label>OUR STRUCTURE</label><h2>Our Three Arms</h2>
-            <p>Three complementary areas working toward one shared vision.</p></div>
+          <div className="section-heading"><label>{t("OUR STRUCTURE")}</label><h2>{t("Our Three Arms")}</h2>
+            <p>{t("Three complementary areas working toward one shared vision.")}</p></div>
           <div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} />)}</div>
         </section>
         <section className="mission-band">
-          <label>OUR MANDATE</label><h2>Raising leaders. Raising entrepreneurs.<br />Raising nation builders.</h2>
-          <button onClick={() => go("Contact")}>Get in touch <ChevronRight size={18} /></button>
+          <label>{t("OUR MANDATE")}</label><h2>Raising leaders. Raising entrepreneurs.<br />Raising nation builders.</h2>
+          <button onClick={() => go("Contact")}>{t("Get in touch")} <ChevronRight size={18} /></button>
         </section>
       </>}
 
       {page === "About" && <section className="wrap inner-page">
-        <label>ABOUT CAG</label><h1>A shared vision for lasting impact.</h1>
+        <label>{t("ABOUT CAG")}</label><h1>{t("A shared vision for lasting impact.")}</h1>
         <p className="lead dark">Counselor Awah Group is a founder-established initiative bringing together leadership education, real-estate enterprise and community-focused social impact.</p>
-        <div className="founder-card"><div className="founder-mark">CA</div><div><label>FOUNDER</label><h2>Awah Clinton Akwa</h2>
+        <div className="founder-card"><div className="founder-mark">CA</div><div><label>{t("FOUNDER")}</label><h2>Awah Clinton Akwa</h2>
           <p>Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.</p></div></div>
         <div className="notice">CAG and its proposed foundation activities are being developed and remain subject to applicable registration, licensing and regulatory requirements. This website does not imply government recognition or formal partnerships.</div>
         <h2>Our Three Arms</h2><div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} />)}</div>
@@ -416,7 +479,7 @@ function App() {
         {page === "CALS" ? <>
           <div className="portal-callout"><GraduationCap size={34} /><div><h3>CALS Global Online Academy</h3>
             <p>Free and paid learning programmes designed to develop capable, confident and responsible people.</p></div>
-            <button onClick={() => go(session ? "Dashboard" : "Student Login")}>Student Portal</button></div>
+            <button onClick={() => go(session ? "Dashboard" : "Student Login")}>{t("Student Portal")}</button></div>
           <div className="notice"><b>How learning works:</b> Learners can explore the course catalogue. Free-course access and paid-course enrolment will be activated as the student platform and payment verification workflow are completed. Certificates are intended for learners who complete the required lessons and pass the course assessment.</div>
           <ProgrammeCatalogue session={session} onLogin={()=>go("Student Login")}/>
           <div className="notice"><b>One pathway, one qualification.</b> Each department's Beginner, Intermediate and Master Class levels are designed as unified programmes. All included courses, shared assignments, one general examination and one level certificate belong to that programme. Individual legacy course records are retained privately to protect existing learning history and certificates.</div>
