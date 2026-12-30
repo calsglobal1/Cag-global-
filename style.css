@@ -21,7 +21,14 @@
 .certificate-presented,.certificate-description{color:#555d6b;font-size:14px;line-height:1.7;margin:7px 0}
 .certificate-recipient{max-width:100%;margin:8px 0 12px;color:#172846;font:700 clamp(25px,4vw,38px)/1.2 'Playfair Display',serif;text-transform:uppercase;overflow-wrap:anywhere}
 .certificate-course{max-width:90%;margin:8px auto;color:#9a742f;font:700 clamp(19px,3vw,27px)/1.3 'Playfair Display',serif}
-.certificate-programme-label{margin:12px 0 2px;color:#777;font-size:10px;font-weight:700;letter-spacing:2px}
+.certificate-completion-text{margin:15px auto 4px;max-width:90%;color:#172846;font-size:13px;font-weight:800;letter-spacing:1.3px;line-height:1.7}
+.certificate-signatures{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:end;margin:42px auto 28px;max-width:88%}
+.certificate-signature-block{display:flex;flex-direction:column;align-items:center;text-align:center;color:#172846}
+.certificate-signature-space{height:34px;width:100%;border-bottom:1px solid #8c744b;margin-bottom:8px}
+.certificate-signature-block strong{font:700 16px 'Playfair Display',serif}
+.certificate-signature-block span{font-size:9px;letter-spacing:1px;color:#777;margin-top:5px}
+.certificate-bottomline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.certificate-signatures{gap:18px;margin:28px auto 20px;max-width:96%}.certificate-signature-space{height:28px}.certificate-signature-block strong{font-size:12px}.certificate-signature-block span{font-size:7px}.certificate-completion-text{font-size:11px}.certificate-bottomline{font-size:7px;gap:5px}}
 .certificate-footer{width:100%;display:grid;grid-template-columns:1fr 100px 1fr;align-items:end;gap:15px;margin:34px 0 25px}
 .certificate-date,.certificate-signature{display:flex;flex-direction:column;gap:7px;border-top:1px solid #b18a42;padding-top:9px;color:#172846}
 .certificate-date strong,.certificate-signature strong{font:700 17px 'Playfair Display',serif}
