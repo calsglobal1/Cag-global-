@@ -190,6 +190,31 @@ const translations = {
     "Administrator access required":"Accès administrateur requis",
     "This area is restricted to authorised CAG administrators.":"Cette section est réservée aux administrateurs autorisés de CAG.",
     "Administration Dashboard":"Tableau de bord d’administration",
+
+    "CAG MANAGEMENT":"GESTION CAG",
+    "Welcome,":"Bienvenue,",
+    "Manage core website records here.":"Gérez ici les principaux éléments du site web.",
+    "Overview":"Vue d’ensemble",
+    "Registration Requests":"Demandes d’inscription",
+    "Students":"Étudiants",
+    "Courses":"Cours",
+    "Examinations":"Examens",
+    "Programmes":"Programmes",
+    "Assignments":"Devoirs",
+    "Payments":"Paiements",
+    "Messages":"Messages",
+    "New student registration requests":"Nouvelles demandes d’inscription des étudiants",
+    "Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.":"Examinez chaque demande avant la création du compte. L’approbation envoie une invitation par e-mail à l’étudiant pour créer son mot de passe. Après avoir accepté l’invitation, l’étudiant peut accéder au portail sans nouvelle approbation.",
+    "Approve & email invitation":"Approuver et envoyer l’invitation",
+    "No pending registration requests.":"Aucune demande d’inscription en attente.",
+    "Refresh requests":"Actualiser les demandes",
+    "Student account approvals":"Approbation des comptes étudiants",
+    "Refresh student list":"Actualiser la liste des étudiants",
+    "Add a course":"Ajouter un cours",
+    "Course title":"Titre du cours",
+    "Short course description":"Brève description du cours",
+    "Publish programme":"Publier le programme",
+    "Unpublish programme":"Dépublier le programme",
   },
   es: {
     Home:"Inicio", About:"Acerca de", Contact:"Contacto", Dashboard:"Panel",
@@ -299,6 +324,31 @@ const translations = {
     "Administrator access required":"Se requiere acceso de administrador",
     "This area is restricted to authorised CAG administrators.":"Esta sección está restringida a los administradores autorizados de CAG.",
     "Administration Dashboard":"Panel de administración",
+
+    "CAG MANAGEMENT":"GESTIÓN DE CAG",
+    "Welcome,":"Bienvenido,",
+    "Manage core website records here.":"Gestione aquí los principales registros del sitio web.",
+    "Overview":"Resumen",
+    "Registration Requests":"Solicitudes de registro",
+    "Students":"Estudiantes",
+    "Courses":"Cursos",
+    "Examinations":"Exámenes",
+    "Programmes":"Programas",
+    "Assignments":"Tareas",
+    "Payments":"Pagos",
+    "Messages":"Mensajes",
+    "New student registration requests":"Nuevas solicitudes de registro de estudiantes",
+    "Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.":"Revise cada solicitud antes de crear la cuenta. La aprobación envía una invitación por correo electrónico para que el estudiante cree su contraseña. Después de aceptar la invitación, podrá acceder al portal sin nuevas aprobaciones.",
+    "Approve & email invitation":"Aprobar y enviar invitación",
+    "No pending registration requests.":"No hay solicitudes de registro pendientes.",
+    "Refresh requests":"Actualizar solicitudes",
+    "Student account approvals":"Aprobaciones de cuentas de estudiantes",
+    "Refresh student list":"Actualizar lista de estudiantes",
+    "Add a course":"Añadir un curso",
+    "Course title":"Título del curso",
+    "Short course description":"Breve descripción del curso",
+    "Publish programme":"Publicar programa",
+    "Unpublish programme":"Retirar programa",
   },
   pt: {
     Home:"Início", About:"Sobre", Contact:"Contacto", Dashboard:"Painel",
@@ -408,6 +458,31 @@ const translations = {
     "Administrator access required":"É necessário acesso de administrador",
     "This area is restricted to authorised CAG administrators.":"Esta área é restrita aos administradores autorizados da CAG.",
     "Administration Dashboard":"Painel de administração",
+
+    "CAG MANAGEMENT":"GESTÃO DA CAG",
+    "Welcome,":"Bem-vindo,",
+    "Manage core website records here.":"Gira aqui os principais registos do site.",
+    "Overview":"Visão geral",
+    "Registration Requests":"Pedidos de registo",
+    "Students":"Alunos",
+    "Courses":"Cursos",
+    "Examinations":"Exames",
+    "Programmes":"Programas",
+    "Assignments":"Trabalhos",
+    "Payments":"Pagamentos",
+    "Messages":"Mensagens",
+    "New student registration requests":"Novos pedidos de registo de alunos",
+    "Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.":"Analise cada pedido antes de criar a conta. A aprovação envia um convite por e-mail para o aluno definir a palavra-passe. Depois de aceitar o convite, poderá aceder ao portal sem novas aprovações.",
+    "Approve & email invitation":"Aprovar e enviar convite",
+    "No pending registration requests.":"Não existem pedidos de registo pendentes.",
+    "Refresh requests":"Atualizar pedidos",
+    "Student account approvals":"Aprovação de contas de alunos",
+    "Refresh student list":"Atualizar lista de alunos",
+    "Add a course":"Adicionar um curso",
+    "Course title":"Título do curso",
+    "Short course description":"Breve descrição do curso",
+    "Publish programme":"Publicar programa",
+    "Unpublish programme":"Retirar programa",
   }
 };
 
@@ -1600,24 +1675,24 @@ Successful change combines a clear reason, participation, practical planning, ho
   }
   if(!session||profile?.role!=="admin") return <section className="wrap inner-page"><h1>{t("Administrator access required")}</h1><p>This area is restricted to authorised CAG administrators.</p></section>;
   return <section className="wrap inner-page">
-    <label>CAG MANAGEMENT</label><h1>{t("Administration Dashboard")}</h1>
-    <p>Welcome, {profile.full_name||session.user.email}. Manage core website records here.</p>
-    <div className="admin-tabs">{["Overview","Registration Requests","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
+    <label>{t("CAG MANAGEMENT")}</label><h1>{t("Administration Dashboard")}</h1>
+    <p>{t("Welcome,")} {profile.full_name||session.user.email}. {t("Manage core website records here.")}</p>
+    <div className="admin-tabs">{["Overview","Registration Requests","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{t(x)}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
-    {tab==="Registration Requests"&&<><h2>New student registration requests</h2><p className="muted">Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.</p>
-      {registrationRequests.length ? registrationRequests.map(request=><article className="admin-row" key={request.id}><div><b>{request.full_name}</b><p>{request.email}</p><small>Requested: {new Date(request.created_at).toLocaleString()} · Awaiting review</small></div><div className="admin-actions"><button disabled={busy} onClick={()=>approveRegistrationRequest(request.id)}>Approve &amp; email invitation</button></div></article>) : <p>No pending registration requests.</p>}
-      <button className="secondary" onClick={refresh}>Refresh requests</button></>}
-    {tab==="Students"&&<><h2>Student account approvals</h2><p className="muted">Administrator approval is required only once, during a student's initial registration. After approval, the student can sign in and access the learning portal whenever needed, unless an administrator suspends access. Account approval grants access to enrol and study; it does not automatically approve paid programme fees.</p>
+    {tab==="Registration Requests"&&<><h2>{t("New student registration requests")}</h2><p className="muted">Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.</p>
+      {registrationRequests.length ? registrationRequests.map(request=><article className="admin-row" key={request.id}><div><b>{request.full_name}</b><p>{request.email}</p><small>Requested: {new Date(request.created_at).toLocaleString()} · Awaiting review</small></div><div className="admin-actions"><button disabled={busy} onClick={()=>approveRegistrationRequest(request.id)}>{t("Approve & email invitation")}</button></div></article>) : <p>{t("No pending registration requests.")}</p>}
+      <button className="secondary" onClick={refresh}>{t("Refresh requests")}</button></>}
+    {tab==="Students"&&<><h2>{t("Student account approvals")}</h2><p className="muted">Administrator approval is required only once, during a student's initial registration. After approval, the student can sign in and access the learning portal whenever needed, unless an administrator suspends access. Account approval grants access to enrol and study; it does not automatically approve paid programme fees.</p>
       {studentProfiles.length ? studentProfiles.map(student=><article className="admin-row" key={student.id}><div><b>{student.full_name||"Student"}</b><p>{student.email||"Email unavailable"}</p><small>Registered: {student.created_at?new Date(student.created_at).toLocaleString():"Date unavailable"} · Status: <b>{student.approved?"Approved":"Awaiting approval"}</b></small></div><div className="admin-actions">{student.approved ? <button className="secondary" disabled={busy} onClick={()=>setStudentApproval(student.id,false)}>Suspend access</button> : <button disabled={busy} onClick={()=>setStudentApproval(student.id,true)}>Approve student</button>}</div></article>) : <p>No student accounts found yet.</p>}
-      <button className="secondary" onClick={refresh}>Refresh student list</button></>}
+      <button className="secondary" onClick={refresh}>{t("Refresh student list")}</button></>}
     {tab==="Overview"&&<div className="cards">
       <article className="card"><h3>Courses</h3><strong>{courses.length}</strong><p>Course records</p></article>
       <article className="card"><h3>Payments</h3><strong>{payments.length}</strong><p>Payment submissions</p></article>
       <article className="card"><h3>Messages</h3><strong>{messages.length}</strong><p>Contact messages</p></article>
     </div>}
-    {tab==="Courses"&&<><h2>Add a course</h2><form className="admin-form" onSubmit={addCourse}>
-      <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Course title" required/>
-      <textarea value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Short course description"/>
+    {tab==="Courses"&&<><h2>{t("Add a course")}</h2><form className="admin-form" onSubmit={addCourse}>
+      <input value={title} onChange={e=>setTitle(e.target.value)} placeholder={t("Course title")} required/>
+      <textarea value={summary} onChange={e=>setSummary(e.target.value)} placeholder={t("Short course description")}/>
       <select value={department} onChange={e=>setDepartment(e.target.value)}>
         {["Leadership & Management","Public Speaking & Communication","Entrepreneurship & Business Development","Sales & Marketing","Digital & Technology Skills","Personal Development & Purpose","Financial Education"].map(item=><option key={item}>{item}</option>)}
       </select>
