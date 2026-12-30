@@ -1496,20 +1496,18 @@ function ProgrammeStudentArea({session,go,openLearning}) {
             <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span>CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
             <div className="certificate-emblem">CAG</div>
             <p className="certificate-kicker">PROUDLY RECOGNISES ACHIEVEMENT</p>
-            <h2 className="certificate-title">CERTIFICATE <span>OF COMPLETION</span></h2>
+            <h2 className="certificate-title">CERTIFICATE <span>OF COURSE COMPLETION</span></h2>
             <div className="certificate-rule"><i /></div>
-            <p className="certificate-presented">This certificate is proudly presented to</p>
+            <p className="certificate-presented">This is to certify that</p>
             <h1 className="certificate-recipient">{studentName}</h1>
-            <p className="certificate-description">In recognition of successfully completing the</p>
-            <p className="certificate-programme-label">PROGRAMME NAME</p>
-            <h2 className="certificate-course">{row.academic_programmes?.title||"CALS Global Online Academy Programme"}</h2>
-            <p className="certificate-description">under the {p?.department||"CALS"} department, and passing the general examination with the required standard.</p>
-            <div className="certificate-footer">
-              <div className="certificate-date"><strong>{new Date(cert.issued_at).toLocaleDateString()}</strong><span>DATE OF ISSUE</span></div>
-              <div className="certificate-seal"><span>★</span><small>CALS<br/>ACHIEVEMENT</small></div>
-              <div className="certificate-signature"><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
+            <p className="certificate-completion-text">HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN</p>
+            <h2 className="certificate-course">{(row.academic_programmes?.title||"Leadership and Management").replace(/\\s+(Beginner|Intermediate|Master Class)$/i,"").replace(/&amp;|&/g,"and")}</h2>
+            <p className="certificate-description">Presented by CALS Global Online Academy, Counselor Awah Group, in recognition of successful completion of the required lessons, assignments and final examination.</p>
+            <div className="certificate-signatures">
+              <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
+              <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Mickaella Bilibi</strong><span>THE ACADEMY DIRECTOR</span></div>
             </div>
-            <div className="certificate-bottomline"><span>Certificate ID: <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
+            <div className="certificate-bottomline"><span>DATE OF ISSUE: <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>CERTIFICATE ID: <strong>{cert.certificate_code}</strong></span><span>COUNSELOR AWAH GROUP · CALS GLOBAL ONLINE ACADEMY</span></div>
           </div>
         </article><div className="certificate-actions"><button className="cta certificate-print-button" type="button" onClick={()=>saveProgrammeCertificateImage(row.programme_id)}>Download Certificate Image / Save to Gallery</button><button className="secondary certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>Save Programme Certificate as PDF</button></div></>}
       </article>;
