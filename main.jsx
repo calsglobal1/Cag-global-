@@ -1981,7 +1981,7 @@ function ProgrammeCatalogue({ session, language="en", onLogin }) {
   useEffect(()=>{if(session)loadMyPayments();},[session]);
   async function loadMyPayments(){const {data}=await supabase.from("payment_submissions").select("id,programme_id,course_title,amount,currency,status,transaction_reference,created_at").eq("user_id",session.user.id).not("programme_id","is",null).order("created_at",{ascending:false});setMyPayments(data||[]);}
   async function load(){
-    const {data,error}=await supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,pass_mark,programme_courses(course_id,courses(title,summary,duration))").eq("published",true).order("department").order("level");
+    const {data,error}=await supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,pass_mark,programme_courses(course_id,courses(title,summary,duration,translations))").eq("published",true).order("department").order("level");
     if(error){setNotice("Programmes could not be loaded: "+error.message);return;} setProgrammes(data||[]);
   }
   async function enrol(programme){
