@@ -1459,7 +1459,13 @@ function ProgrammeStudentArea({session,go,openLearning}) {
     setNotice("Preparing your certificate image...");
     try{
       if(document.fonts?.ready) await document.fonts.ready;
-      const dataUrl=await toPng(element,{cacheBust:true,pixelRatio:2,backgroundColor:"#f7f1e4"});
+      const exportNode=element.cloneNode(true);
+      exportNode.removeAttribute("id");
+      exportNode.classList.add("certificate-export-copy");
+      Object.assign(exportNode.style,{width:"1600px",height:"1131px",maxWidth:"none",minHeight:"0",aspectRatio:"1600 / 1131",position:"fixed",left:"-20000px",top:"0",margin:"0",transform:"none"});
+      document.body.appendChild(exportNode);
+      const dataUrl=await toPng(exportNode,{cacheBust:true,pixelRatio:2,width:1600,height:1131,backgroundColor:"#ffffff"});
+      exportNode.remove();
       const response=await fetch(dataUrl);
       const blob=await response.blob();
       const file=new File([blob],"CALS-Programme-Certificate.png",{type:"image/png"});
@@ -1495,19 +1501,24 @@ function ProgrammeStudentArea({session,go,openLearning}) {
           <div className="certificate-inner">
             <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span>CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
             <div className="certificate-emblem">CAG</div>
-            <p className="certificate-kicker">PROUDLY RECOGNISES ACHIEVEMENT</p>
+            <div className="certificate-flag-row" aria-label="Cameroon and Equatorial Guinea flags">
+              <span className="certificate-flag cameroon-flag"><i></i></span>
+              <span className="certificate-flag equatorial-guinea-flag"><i></i><b></b></span>
+            </div>
+            <div className="certificate-brandline"><span>COUNSELOR AWAH GROUP</span><span>CALS GLOBAL ONLINE ACADEMY</span></div>
+            <div className="certificate-emblem">CAG</div>
             <h2 className="certificate-title">CERTIFICATE <span>OF COURSE COMPLETION</span></h2>
             <div className="certificate-rule"><i /></div>
             <p className="certificate-presented">This is to certify that</p>
             <h1 className="certificate-recipient">{studentName}</h1>
             <p className="certificate-completion-text">HAS SUCCESSFULLY COMPLETED A TRAINING COURSE IN</p>
             <h2 className="certificate-course">{(row.academic_programmes?.title||"Leadership and Management").replace(/\\s+(Beginner|Intermediate|Master Class)$/i,"").replace(/&amp;|&/g,"and")}</h2>
-            <p className="certificate-description">Presented by CALS Global Online Academy, Counselor Awah Group, in recognition of successful completion of the required lessons, assignments and final examination.</p>
+            <p className="certificate-description">Having fulfilled the required learning activities, assignments and final examination under the CALS Global Online Academy.</p>
             <div className="certificate-signatures">
               <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
               <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Mickaella Bilibi</strong><span>THE ACADEMY DIRECTOR</span></div>
             </div>
-            <div className="certificate-bottomline"><span>DATE OF ISSUE: <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>CERTIFICATE ID: <strong>{cert.certificate_code}</strong></span><span>COUNSELOR AWAH GROUP · CALS GLOBAL ONLINE ACADEMY</span></div>
+            <div className="certificate-bottomline"><span>DATE OF ISSUE: <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>VERIFICATION CODE: <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
           </div>
         </article><div className="certificate-actions"><button className="cta certificate-print-button" type="button" onClick={()=>saveProgrammeCertificateImage(row.programme_id)}>Download Certificate Image / Save to Gallery</button><button className="secondary certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>Save Programme Certificate as PDF</button></div></>}
       </article>;
