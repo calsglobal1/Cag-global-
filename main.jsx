@@ -1075,7 +1075,7 @@ function App() {
             <article id="cals-certificate" className="cals-certificate">
               <div className="certificate-inner">
                 <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span> CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
-                <div className="certificate-emblem">CAG</div>
+                <div className="certificate-emblem">{getCagOfficialLogoUrl() ? <img src={getCagOfficialLogoUrl()} alt="Official CAG logo" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.textContent="CAG";}}/> : "CAG"}</div>
                 <p className="certificate-kicker">PROUDLY RECOGNISES ACHIEVEMENT</p>
                 <h2 className="certificate-title">CERTIFICATE <span>OF COMPLETION</span></h2>
                 <div className="certificate-rule"><i /></div>
@@ -2125,13 +2125,13 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
         {cert&&<><article id={"programme-certificate-"+row.programme_id} className={"cals-certificate printable-certificate certificate-level-"+String(p?.level||"beginner").toLowerCase().replace(/\s+/g,"-")}>
           <div className="certificate-inner">
             <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span>CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
-            <div className="certificate-emblem">CAG</div>
+            <div className="certificate-emblem">{getCagOfficialLogoUrl() ? <img src={getCagOfficialLogoUrl()} alt="Official CAG logo" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.textContent="CAG";}}/> : "CAG"}</div>
             <div className="certificate-flag-row" aria-label="Cameroon and Equatorial Guinea flags">
               <span className="certificate-flag cameroon-flag"><i></i></span>
               <span className="certificate-flag equatorial-guinea-flag"><i></i><b></b></span>
             </div>
             <div className="certificate-brandline"><span>COUNSELOR AWAH GROUP</span><span>CALS GLOBAL ONLINE ACADEMY</span></div>
-            <div className="certificate-emblem">CAG</div>
+            <div className="certificate-emblem">{getCagOfficialLogoUrl() ? <img src={getCagOfficialLogoUrl()} alt="Official CAG logo" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.textContent="CAG";}}/> : "CAG"}</div>
             <h2 className="certificate-title">{t("CERTIFICATE OF COURSE COMPLETION")}</h2>
             <div className="certificate-rule"><i /></div>
             <p className="certificate-presented">{t("This is to certify that")}</p>
