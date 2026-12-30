@@ -185,3 +185,27 @@
 .brand-logo-preview img{max-width:180px;max-height:130px;object-fit:contain;background:#fff}
 .certificate-emblem img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;padding:3px}
 @media(max-width:700px){.brand-logo-manager{padding:14px}.brand-logo-preview img{max-width:130px;max-height:100px}}
+
+
+/* Official CAG logo in the public site header */
+header .brand{display:flex;align-items:center;gap:12px}
+header .site-brand-logo{width:58px;height:58px;object-fit:contain;flex:0 0 auto;background:#fff;border-radius:8px;padding:3px}
+@media(max-width:700px){header .site-brand-logo{width:43px;height:43px}header .brand small{max-width:190px}}
+/* Premium level-specific certificate finishes */
+.cals-certificate{overflow:hidden;border:2px solid #c9a65a}
+.certificate-inner{position:relative;isolation:isolate}
+.certificate-inner:before{z-index:0;pointer-events:none}
+.certificate-inner>*{position:relative;z-index:1}
+.certificate-seal{position:absolute!important;right:48px;bottom:54px;width:76px;height:76px;border:4px double #c9a65a;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;letter-spacing:1px;box-shadow:0 2px 8px #0002;transform:rotate(-12deg)}
+.certificate-seal small{font-size:7px;letter-spacing:1.5px}
+.certificate-level-beginner .certificate-inner{border-color:#b78b48;background:linear-gradient(135deg,#fff 0%,#fffdf7 70%,#fbf0dc 100%)}
+.certificate-level-beginner .certificate-seal{color:#7d5a26;border-color:#b78b48;background:radial-gradient(circle,#fff9e9 0 48%,#dfc18a 49% 53%,#9d7337 54%)}
+.certificate-level-beginner .certificate-inner:before{background:linear-gradient(90deg,#9a7136,#d5b16b,#9a7136)}
+.certificate-level-intermediate .certificate-inner{border-color:#9b9b9b;background:linear-gradient(135deg,#fff 0%,#fbfbfc 72%,#eceff2 100%)}
+.certificate-level-intermediate .certificate-seal{color:#414b57;border-color:#aeb5bd;background:radial-gradient(circle,#fff 0 48%,#c8cdd2 49% 53%,#68727d 54%)}
+.certificate-level-intermediate .certificate-inner:before{background:linear-gradient(90deg,#59616b,#d5d9de,#59616b)}
+.certificate-level-master-class .certificate-inner{border-color:#c49a32;background:linear-gradient(135deg,#fff 0%,#fffdf7 65%,#f7e8c3 100%)}
+.certificate-level-master-class .certificate-seal{color:#fff;border-color:#e0bd62;background:radial-gradient(circle,#fff4d1 0 42%,#d9b24d 43% 53%,#8d1118 54%)}
+.certificate-level-master-class .certificate-inner:before{background:linear-gradient(90deg,#8d1118,#e0bd62,#8d1118)}
+@media(max-width:700px){.certificate-seal{width:42px;height:42px;right:18px;bottom:38px;font-size:8px;border-width:2px}.certificate-seal small{font-size:5px}}
+@media print{.certificate-seal{right:14mm;bottom:18mm}}
