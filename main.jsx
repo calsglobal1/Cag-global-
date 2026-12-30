@@ -600,6 +600,8 @@ function AdminPanel({ session, profile }) {
   const [selectedProgrammeExam, setSelectedProgrammeExam] = useState("");
   const [programmeExamQuestions, setProgrammeExamQuestions] = useState([]);
   const [programmeExamReviewBusy, setProgrammeExamReviewBusy] = useState(false);
+  const [programmeExamPreviewOpen, setProgrammeExamPreviewOpen] = useState(false);
+  const [programmeExamPreviewAnswers, setProgrammeExamPreviewAnswers] = useState({});
   const [messages, setMessages] = useState([]);
   const [notice, setNotice] = useState("");
   const [openingPaymentProof,setOpeningPaymentProof] = useState(""); const [openingFile,setOpeningFile] = useState("");
