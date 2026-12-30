@@ -893,7 +893,7 @@ function App() {
     <>
       <header>
         <div className="brand" onClick={() => go("Home")} role="button" tabIndex="0">
-          <b>CAG</b>
+          <img className="site-brand-logo" src={getCagOfficialLogoUrl()+"?v=brand"} alt="Official Counselor Awah Group logo" onError={e=>{e.currentTarget.style.display="none";}}/>
           <span>COUNSELOR AWAH GROUP
             <small>Raising Leaders. Raising Entrepreneurs. Raising Nation Builders.</small>
           </span>
@@ -2125,7 +2125,7 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
         {cert&&<><article id={"programme-certificate-"+row.programme_id} className={"cals-certificate printable-certificate certificate-level-"+String(p?.level||"beginner").toLowerCase().replace(/\s+/g,"-")}>
           <div className="certificate-inner">
             <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span>CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
-            <div className="certificate-emblem">{getCagOfficialLogoUrl() ? <img src={getCagOfficialLogoUrl()} alt="Official CAG logo" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.textContent="CAG";}}/> : "CAG"}</div>
+
             <div className="certificate-flag-row" aria-label="Cameroon and Equatorial Guinea flags">
               <span className="certificate-flag cameroon-flag"><i></i></span>
               <span className="certificate-flag equatorial-guinea-flag"><i></i><b></b></span>
@@ -2143,6 +2143,7 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
               <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Awah Clinton Akwa</strong><span>FOUNDER &amp; VISIONARY LEADER</span></div>
               <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Mickaella Bilibi</strong><span>{t("THE ACADEMY DIRECTOR")}</span></div>
             </div>
+            <div className="certificate-seal" aria-label="CALS Global verified certificate seal">CALS<br/><small>VERIFIED</small></div>
             <div className="certificate-bottomline"><span>{t("DATE OF ISSUE:")} <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>{t("VERIFICATION CODE:")} <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
           </div>
         </article><div className="certificate-actions"><button className="cta certificate-print-button" type="button" onClick={()=>saveProgrammeCertificateImage(row.programme_id)}>{t("Download Certificate Image / Save to Gallery")}</button><button className="secondary certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>{t("Save Programme Certificate as PDF")}</button></div></>}
