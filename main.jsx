@@ -661,6 +661,21 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!supabase || !session?.user?.id) return;
+    let active = true;
+    (async () => {
+      const {data,error}=await supabase.from("student_registration_requests")
+        .select("referral_code").eq("auth_user_id",session.user.id).maybeSingle();
+      if(!active || error || !data?.referral_code) return;
+      const {error:applyError}=await supabase.rpc("apply_cals_referral_code",{p_code:data.referral_code});
+      if(applyError && !String(applyError.message||"").toLowerCase().includes("already been recorded")) {
+        console.warn("Referral attribution could not be applied:",applyError.message);
+      }
+    })();
+    return ()=>{active=false;};
+  }, [session]);
+
+  useEffect(() => {
     if (!supabase || !session?.user?.id) { setProfile(null); setIsAdmin(false); return; }
     let active = true;
     async function checkAdmin() {
@@ -814,7 +829,7 @@ function App() {
       setMessage("Submitting your registration request...");
       const normalizedEmail = email.trim().toLowerCase();
       const { error } = await supabase.from("student_registration_requests").insert({
-        full_name: name.trim(), email: normalizedEmail, phone: phone.trim(), country, referral_code: (new URLSearchParams(window.location.search).get("ref") || "").trim() || null, status: "pending"
+        full_name: name.trim(), email: normalizedEmail, phone: phone.trim(), country, referral_code: (document.getElementById("cals-referral-code")?.value || new URLSearchParams(window.location.search).get("ref") || "").trim() || null, status: "pending"
       });
       setMessage(error
         ? (error.code === "23505" ? "A registration request already exists for this email address." : "Registration request could not be submitted: " + error.message)
