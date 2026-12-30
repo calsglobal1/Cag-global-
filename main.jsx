@@ -124,13 +124,13 @@ function App() {
     let active = true;
     async function checkAdmin() {
       const [profileResult, adminResult] = await Promise.all([
-        supabase.from("profiles").select("full_name,role").eq("id", session.user.id).maybeSingle(),
+        supabase.from("profiles").select("full_name,role,approved").eq("id", session.user.id).maybeSingle(),
         supabase.rpc("is_admin")
       ]);
       if (!active) return;
       const roleIsAdmin = profileResult.data?.role === "admin";
       const functionIsAdmin = adminResult.data === true;
-      setProfile(profileResult.data || (functionIsAdmin ? { full_name: session.user.email, role: "admin" } : null));
+      setProfile(profileResult.data || (functionIsAdmin ? { full_name: session.user.email, role: "admin", approved: true } : null));
       setIsAdmin(roleIsAdmin || functionIsAdmin);
       if (profileResult.error) console.error("Profile role lookup failed:", profileResult.error);
       if (adminResult.error) console.error("Admin function check failed:", adminResult.error);
@@ -532,7 +532,7 @@ function App() {
         {!session ? <button onClick={() => go("Student Login")}>Sign in first</button> : <>
           <p>{session.user.email}</p>
           <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17}/></button>
-          <div className="stats">
+          {profile?.role==="admin" || profile?.approved ? <>          <div className="stats">
             <article><GraduationCap /><h3>{enrolments.length}</h3><p>Course enrolments</p></article>
             <article><BookOpen /><h3>Learning</h3><p>Lessons and progress will appear here.</p></article>
             <article><b className="medal">★</b><h3>Certificates</h3><p>Certificates after course completion and passing exams.</p></article>
@@ -543,6 +543,7 @@ function App() {
             <div><b>{item.courses?.title || "Course"}</b><p>{item.status}</p></div>
             <button onClick={() => { setLearningCourse({ id: item.course_id, title: item.courses?.title || "Course" }); setCourseLessons([]); setLessonCompletions([]); go("Learning Classroom"); }}>Open classroom</button>
           </article>) : <p className="muted">You have not enrolled in a course yet.</p>}
+</> : <div className="notice"><h3>Account awaiting approval</h3><p>Your registration has been received. A CAG administrator must approve your student account before you can access lessons, assignments, examinations or certificates. Please check again later.</p><button className="secondary" onClick={()=>window.location.reload()}>Check approval status</button></div>}
         </>}
       </section>}
 
@@ -595,6 +596,7 @@ function AdminPanel({ session, profile }) {
   const [lessonContent, setLessonContent] = useState("");
   const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
+  const [studentProfiles, setStudentProfiles] = useState([]);
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
   const [reviewFeedback, setReviewFeedback] = useState({});
   const [academicProgrammes, setAcademicProgrammes] = useState([]);
@@ -616,7 +618,7 @@ function AdminPanel({ session, profile }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m,x,ps,ap,pe,pq] = await Promise.all([
+    const [c,p,m,x,ps,ap,pe,pq,sp] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
@@ -624,11 +626,12 @@ function AdminPanel({ session, profile }) {
       supabase.from("programme_assignment_submissions").select("*,profiles!programme_assignment_submissions_student_id_fkey(full_name),programme_assignments(title,programme_id,required,academic_programmes(title,department,level))").order("submitted_at",{ascending:false}),
       supabase.from("academic_programmes").select("id,department,level,title,description,fee_amount,fee_currency,published,pass_mark,programme_courses(course_id,courses(title))").order("department").order("level"),
       supabase.from("programme_exams").select("id,programme_id,title,published,pass_mark").order("created_at"),
-      supabase.from("programme_exam_questions").select("exam_id")
+      supabase.from("programme_exam_questions").select("exam_id"),
+      supabase.from("profiles").select("id,full_name,email,role,approved,created_at").eq("role","student").order("created_at",{ascending:false})
     ]);
     const programmeExams=(pe.data||[]).map(ex=>({...ex,programme_exam_questions:(pq.data||[]).filter(q=>q.exam_id===ex.id)}));
     const programmeRows=(ap.data||[]).map(programme=>({...programme,programme_exams:programmeExams.filter(ex=>ex.programme_id===programme.id)}));
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
@@ -640,11 +643,19 @@ function AdminPanel({ session, profile }) {
       ap.error && "Programmes: " + ap.error.message,
       pe.error && "Programme examinations: " + pe.error.message,
       pq.error && "Programme examination questions: " + pq.error.message,
+      sp.error && "Student accounts: " + sp.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
   }
   useEffect(()=>{refresh();},[]);
+  async function setStudentApproval(studentId, approved) {
+    setBusy(true); setNotice("");
+    const {error}=await supabase.from("profiles").update({approved}).eq("id",studentId).eq("role","student");
+    setBusy(false);
+    setNotice(error ? "Student approval could not be updated: "+error.message : (approved ? "Student account approved. Learning portal access is now enabled." : "Student access has been suspended."));
+    if(!error) await refresh();
+  }
   async function loadExamQuestions(examId = selectedExam) {
     if (!examId) { setReviewQuestions([]); return; }
     setReviewBusy(true);
@@ -1204,8 +1215,11 @@ Successful change combines a clear reason, participation, practical planning, ho
   return <section className="wrap inner-page">
     <label>CAG MANAGEMENT</label><h1>Administration Dashboard</h1>
     <p>Welcome, {profile.full_name||session.user.email}. Manage core website records here.</p>
-    <div className="admin-tabs">{["Overview","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}</button>)}</div>
+    <div className="admin-tabs">{["Overview","Students","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{x}{x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
+    {tab==="Students"&&<><h2>Student account approvals</h2><p className="muted">Newly registered learners cannot enter the learning portal until an administrator approves their accounts. Approving an account grants access to enrol and study; it does not automatically approve paid programme fees.</p>
+      {studentProfiles.length ? studentProfiles.map(student=><article className="admin-row" key={student.id}><div><b>{student.full_name||"Student"}</b><p>{student.email||"Email unavailable"}</p><small>Registered: {student.created_at?new Date(student.created_at).toLocaleString():"Date unavailable"} · Status: <b>{student.approved?"Approved":"Awaiting approval"}</b></small></div><div className="admin-actions">{student.approved ? <button className="secondary" disabled={busy} onClick={()=>setStudentApproval(student.id,false)}>Suspend access</button> : <button disabled={busy} onClick={()=>setStudentApproval(student.id,true)}>Approve student</button>}</div></article>) : <p>No student accounts found yet.</p>}
+      <button className="secondary" onClick={refresh}>Refresh student list</button></>}
     {tab==="Overview"&&<div className="cards">
       <article className="card"><h3>Courses</h3><strong>{courses.length}</strong><p>Course records</p></article>
       <article className="card"><h3>Payments</h3><strong>{payments.length}</strong><p>Payment submissions</p></article>
