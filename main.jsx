@@ -86,6 +86,7 @@ function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [courses, setCourses] = useState([]);
@@ -293,6 +294,14 @@ function App() {
     }
   }
 
+  async function setStudentPassword() {
+    if (!supabase || !session) return;
+    if (newPassword.length < 8) { setMessage("Please choose a password with at least 8 characters."); return; }
+    const {error}=await supabase.auth.updateUser({password:newPassword});
+    setMessage(error ? "Password could not be saved: "+error.message : "Your password has been set successfully. You can now sign in with your email and password anytime.");
+    if(!error) setNewPassword("");
+  }
+
   async function enrol(courseId) {
     if (!session) { go("Student Login"); return; }
     if (!supabase) { setMessage("The student portal connection is not configured."); return; }
@@ -463,11 +472,13 @@ function App() {
         {session ? <><p>Signed in as {session.user.email}</p>
           <button onClick={() => go("Dashboard")}>Open dashboard</button>
           <button className="secondary" onClick={signOutStudent}>Sign out <LogOut size={17} /></button>
+          <div className="notice" style={{marginTop:"18px",textAlign:"left"}}><h3>Set your account password</h3><p>After your registration is approved and you accept the email invitation, create your password here. You will then be able to sign in and return to your learning programme anytime.</p><input type="password" autoComplete="new-password" placeholder="Create a password (at least 8 characters)" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/><button onClick={setStudentPassword}>Save password</button></div>
         </> : <>
           <p className="muted">Sign in to continue learning, or create a student account.</p>
           <input placeholder="Full name (for new registration)" value={name} onChange={(e) => setName(e.target.value)} />
           <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input type="password" placeholder="Password for sign-in" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <small>Registration requests do not require a password. Create one after the administrator approves your request and emails your invitation.</small>
           <button onClick={() => authenticate("login")}>Sign in <LogIn size={17} /></button>
           <button className="secondary" onClick={() => authenticate("signup")}>Request student registration</button>
           <small>New registrations are reviewed by an administrator first. You will receive an email invitation to create your password only after approval.</small>
