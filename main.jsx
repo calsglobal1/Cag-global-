@@ -1992,6 +1992,8 @@ function ProgrammeCatalogue({ session, language="en", onLogin }) {
   async function submitProgrammePayment(){
     if(!session){onLogin();return;}
     if(!selectedPaid||!transactionReference.trim()||!proofFile){setNotice("Please enter the transaction reference and attach your payment receipt.");return;}
+    if(proofFile.size>10*1024*1024){setNotice("Payment receipts must be 10 MB or smaller.");return;}
+    if(!["application/pdf","image/jpeg","image/png"].includes(proofFile.type)){setNotice("Please upload a PDF, JPG or PNG payment receipt.");return;}
     const isEG=country==="Equatorial Guinea"; const method=isEG?"Muni Dinero":"MTN Mobile Money";
     setBusy(true);setNotice("");
     const safeName=proofFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
@@ -2000,7 +2002,7 @@ function ProgrammeCatalogue({ session, language="en", onLogin }) {
     if(uploadError){setBusy(false);setNotice("Receipt upload failed: "+uploadError.message);return;}
     const {error}=await supabase.from("payment_submissions").insert({user_id:session.user.id,programme_id:selectedPaid.id,course_title:selectedPaid.title,course_code:selectedPaid.id,country,payment_method:method,amount:Number(selectedPaid.fee_amount),currency:selectedPaid.fee_currency|| (isEG?"XAF":"XAF"),transaction_reference:transactionReference.trim(),proof_file_path:path,status:"pending"});
     setBusy(false);
-    if(error){setNotice("Your receipt uploaded, but submission failed: "+error.message);return;}
+    if(error){await supabase.storage.from("Payment-proofs").remove([path]);setNotice("Payment submission failed: "+error.message);return;}
     setNotice("Payment submitted for verification. Programme access will be activated after CAG confirms your payment.");
     setSelectedPaid(null);setTransactionReference("");setProofFile(null);loadMyPayments();
   }
