@@ -2072,39 +2072,71 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
     if(error){setNotice(error.message);return;}setExamResult(data);setQuestions([]);setNotice(data.passed?"Congratulations! You passed and your single programme certificate has been issued.":"You did not reach the pass mark. Review your lessons and try again.");await load();
   }
   async function saveProgrammeCertificateImage(programmeId){
-    const element=document.getElementById("programme-certificate-"+programmeId);
-    if(!element)return;
-    setNotice("Preparing your certificate image...");
+    const original=document.getElementById("programme-certificate-"+programmeId);
+    if(!original)return;
+    setNotice("Preparing a high-resolution certificate image...");
+    let exportNode=null;
     try{
       if(document.fonts?.ready) await document.fonts.ready;
-      // Capture the visible certificate itself. Off-screen cloned nodes can render blank
-      // in mobile browsers because their layout and paint surfaces are not composited.
-      const rect=element.getBoundingClientRect();
-      const captureWidth=Math.max(element.scrollWidth,Math.ceil(rect.width),900);
-      const captureHeight=Math.ceil(captureWidth/1.414);
-      const dataUrl=await toPng(element,{
-        cacheBust:true,
-        pixelRatio:3,
-        width:captureWidth,
-        height:Math.max(element.scrollHeight,Math.ceil(rect.height)),
+      // Render a full-size A4-landscape export copy so phone-screen scaling cannot
+      // crop the signatures or reduce the saved image resolution.
+      exportNode=original.cloneNode(true);
+      exportNode.removeAttribute("id");
+      exportNode.classList.add("certificate-export-render");
+      Object.assign(exportNode.style,{
+        position:"fixed",left:"0",top:"0",zIndex:"2147483000",
+        width:"1120px",height:"792px",maxWidth:"none",minHeight:"0",
+        aspectRatio:"auto",margin:"0",padding:"13px",overflow:"hidden",
+        transform:"none",boxShadow:"none"
+      });
+      const inner=exportNode.querySelector(".certificate-inner");
+      if(inner) Object.assign(inner.style,{
+        width:"100%",height:"100%",minHeight:"0",boxSizing:"border-box",
+        padding:"25px 6% 18px",justifyContent:"space-evenly",overflow:"hidden"
+      });
+      const compact=(selector,styles)=>{
+        exportNode.querySelectorAll(selector).forEach(node=>Object.assign(node.style,styles));
+      };
+      compact(".certificate-brandline",{margin:"2px 0 5px",fontSize:"10px"});
+      compact(".certificate-emblem",{width:"48px",height:"48px",margin:"2px auto 4px"});
+      compact(".certificate-title",{fontSize:"38px",margin:"4px 0"});
+      compact(".certificate-rule",{margin:"6px auto 7px"});
+      compact(".certificate-presented",{margin:"3px 0",fontSize:"15px"});
+      compact(".certificate-recipient",{fontSize:"34px",margin:"3px 0 5px",paddingBottom:"4px"});
+      compact(".certificate-completion-text",{fontSize:"12px",margin:"3px auto 2px"});
+      compact(".certificate-course",{fontSize:"26px",margin:"3px auto"});
+      compact(".certificate-description",{fontSize:"11px",margin:"4px auto",lineHeight:"1.35"});
+      compact(".certificate-signatures",{width:"82%",gap:"65px",margin:"12px auto 10px"});
+      compact(".certificate-signature-space",{height:"28px",marginBottom:"5px"});
+      compact(".certificate-signature-block strong",{fontSize:"15px"});
+      compact(".certificate-signature-block span",{fontSize:"8px",marginTop:"3px"});
+      compact(".certificate-bottomline",{fontSize:"8px",paddingTop:"6px"});
+      compact(".certificate-seal",{width:"68px",height:"68px",right:"40px",bottom:"42px"});
+      document.body.appendChild(exportNode);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const dataUrl=await toPng(exportNode,{
+        cacheBust:true,pixelRatio:3,width:1120,height:792,
         backgroundColor:"#ffffff",
         style:{transform:"none",margin:"0",boxShadow:"none"}
       });
-      if(!dataUrl||dataUrl.length<10000) throw new Error("The certificate image appears empty. Please keep the certificate visible and try again.");
+      if(!dataUrl||dataUrl.length<20000) throw new Error("The certificate image appears incomplete. Please try again.");
       const response=await fetch(dataUrl);
       const blob=await response.blob();
+      if(blob.type!=="image/png"||blob.size<15000) throw new Error("The certificate image could not be created at full quality.");
       const file=new File([blob],"CALS-Programme-Certificate.png",{type:"image/png"});
       if(navigator.canShare?.({files:[file]})&&navigator.share){
-        await navigator.share({files:[file],title:"CALS Programme Certificate",text:"Your CALS Global Online Academy programme certificate"});
-        setNotice("Certificate image is ready. Choose Save or Gallery in your device's sharing options.");
+        await navigator.share({files:[file],title:"CALS Programme Certificate",text:"High-resolution CALS Global Online Academy certificate"});
+        setNotice("High-resolution certificate prepared. Choose Save to device or Gallery in the sharing options.");
       }else{
         const link=document.createElement("a");link.href=dataUrl;link.download="CALS-Programme-Certificate.png";document.body.appendChild(link);link.click();link.remove();
-        setNotice("Certificate image downloaded as a PNG. Open it from Downloads and save it to Gallery if your device does not add it automatically.");
+        setNotice("High-resolution certificate downloaded as a PNG. Check your Downloads folder.");
       }
     }catch(error){
       if(error?.name==="AbortError"){setNotice("Image sharing was cancelled. You can try again.");return;}
       console.error("Certificate image export failed:",error);
       setNotice("Could not create the certificate image. Please try again or use the PDF option.");
+    }finally{
+      if(exportNode?.parentNode) exportNode.parentNode.removeChild(exportNode);
     }
   }
   function printProgrammeCertificate(programmeId){
