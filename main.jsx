@@ -1501,7 +1501,8 @@ function ProgrammeStudentArea({session,go,openLearning}) {
             <p className="certificate-presented">This certificate is proudly presented to</p>
             <h1 className="certificate-recipient">{studentName}</h1>
             <p className="certificate-description">In recognition of successfully completing the</p>
-            <h2 className="certificate-course">{p?.title||"CALS Global Online Academy Programme"}</h2>
+            <p className="certificate-programme-label">PROGRAMME NAME</p>
+            <h2 className="certificate-course">{row.academic_programmes?.title||"CALS Global Online Academy Programme"}</h2>
             <p className="certificate-description">under the {p?.department||"CALS"} department, and passing the general examination with the required standard.</p>
             <div className="certificate-footer">
               <div className="certificate-date"><strong>{new Date(cert.issued_at).toLocaleDateString()}</strong><span>DATE OF ISSUE</span></div>
