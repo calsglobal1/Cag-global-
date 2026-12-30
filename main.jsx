@@ -621,6 +621,8 @@ function App() {
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState("Equatorial Guinea");
   const [message, setMessage] = useState("");
   const [courses, setCourses] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState(null);
@@ -805,19 +807,19 @@ function App() {
       return;
     }
     if (kind === "signup") {
-      if (!name.trim() || !email.trim()) {
+      if (!name.trim() || !email.trim() || !phone.trim() || !country) {
         setMessage("Please enter your full name and email address.");
         return;
       }
       setMessage("Submitting your registration request...");
       const normalizedEmail = email.trim().toLowerCase();
       const { error } = await supabase.from("student_registration_requests").insert({
-        full_name: name.trim(), email: normalizedEmail, status: "pending"
+        full_name: name.trim(), email: normalizedEmail, phone: phone.trim(), country, status: "pending"
       });
       setMessage(error
         ? (error.code === "23505" ? "A registration request already exists for this email address." : "Registration request could not be submitted: " + error.message)
         : "Your registration request has been sent to the CAG administrator. You will receive an email invitation to create your password after your request is approved.");
-      if (!error) { setName(""); setPassword(""); }
+      if (!error) { setName(""); setPassword(""); setPhone(""); setCountry("Equatorial Guinea"); }
       return;
     }
     if (!email.trim() || !password) {
@@ -1026,6 +1028,8 @@ function App() {
           <p className="muted">{t("Sign in to continue learning, or create a student account.")}</p>
           <input placeholder={t("Full name (for new registration)")} value={name} onChange={(e) => setName(e.target.value)} />
           <input type="email" placeholder={t("Email address")} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="tel" placeholder="Phone number (include country code)" value={phone} onChange={e=>setPhone(e.target.value)} required />
+          <label>Country</label><select value={country} onChange={e=>setCountry(e.target.value)}><option>Equatorial Guinea</option><option>Cameroon</option><option>Nigeria</option><option>Other</option></select>
           <input type="password" placeholder={t("Password for sign-in")} value={password} onChange={(e) => setPassword(e.target.value)} />
           <small>Registration requests do not require a password. Create one after the administrator approves your request and emails your invitation.</small>
           <button onClick={() => authenticate("login")}>{t("Sign in")} <LogIn size={17} /></button>
