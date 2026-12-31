@@ -233,3 +233,75 @@ header .site-brand-logo{width:58px;height:58px;object-fit:contain;flex:0 0 auto;
 .student-status-approved,.student-status-pending{display:inline-block;padding:5px 9px;border-radius:20px;font-size:.78rem;font-weight:700;white-space:nowrap}
 .student-status-approved{background:#e6f5eb;color:#176b37}
 .student-status-pending{background:#fff3d9;color:#865b08}
+
+
+/* CAG certificate reference standard: red, gold, white; no flags; original group logo */
+.cals-certificate{width:1120px;max-width:100%;aspect-ratio:1.414/1;height:auto;margin:28px auto;padding:12px;background:#fff;border:1px solid #d2ad57;box-shadow:0 14px 38px #28140e22;overflow:hidden;color:#171717}
+.certificate-inner{width:100%;height:100%;min-height:0;box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;padding:24px 5% 18px;border:2px solid #d2ad57;outline:1px solid #f0dfb5;outline-offset:-8px;background:linear-gradient(135deg,#fff 0%,#fffefa 76%,#fff5f1 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+.certificate-inner:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;right:0;bottom:0;width:24%;background:linear-gradient(145deg,#a80d17 0%,#c91922 56%,#8e0911 100%);clip-path:polygon(100% 0,100% 100%,0 100%,28% 88%,58% 65%,82% 28%,100% 0)}
+.certificate-inner:after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-4%;right:12%;bottom:-2px;height:13%;border-top:5px solid #d5ad53;border-radius:0 80% 0 0;box-shadow:0 -5px 0 #a90e18}
+.certificate-header{width:100%;display:grid;grid-template-columns:190px 1fr 118px;align-items:center;gap:18px;margin:0 0 5px;position:relative}
+.certificate-official-logo{width:100%;max-height:138px;object-fit:contain;object-position:center;background:#fff}
+.certificate-header-title{text-align:center;border-left:2px solid #d3ad5d;padding-left:16px}
+.certificate-header-title .certificate-brandline{display:block;margin:0 0 2px;font-size:10px;letter-spacing:2px;color:#29221a}
+.certificate-header-title h2{font:700 36px/1 'Playfair Display',serif;color:#a70f18;margin:0}
+.certificate-header-title h3{font:700 22px/1.1 'Playfair Display',serif;color:#171717;margin:3px 0 8px}
+.certificate-header-title p{display:inline-block;margin:0;padding:5px 18px;border-radius:30px;background:#ad111a;color:#fff;font:italic 700 13px 'Playfair Display',serif}
+.certificate-header-seal{width:105px;height:105px;border-radius:50%;border:5px double #e0bd70;background:radial-gradient(circle,#c31b24 0 58%,#920b13 59%);box-shadow:0 0 0 5px #f6e7c5;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff4d3;font:700 17px 'Playfair Display',serif;text-align:center}
+.certificate-header-seal small{font-size:11px;letter-spacing:2px}
+.certificate-topline{display:none}
+.certificate-flag-row{display:none!important}
+.certificate-brandline{color:#2b241d}
+.certificate-emblem{display:none}
+.certificate-title{align-self:center;margin:4px 0 0;padding:8px 26px;color:#fff;background:#a80f18;border:3px solid #d5ad58;box-shadow:0 4px 0 #740910;font:700 28px/1.1 'Playfair Display',serif;letter-spacing:1px;transform:none}
+.certificate-rule{height:2px;width:150px;margin:3px auto 2px;background:#d2ad57}
+.certificate-presented{margin:2px 0;color:#29221c;font:italic 18px 'Playfair Display',serif}
+.certificate-recipient{margin:0 0 2px;padding:0 18px 5px;border-bottom:2px solid #d2ad57;color:#111;font:italic 42px/1.1 'Playfair Display',serif;letter-spacing:1px}
+.certificate-completion-text{margin:1px auto;color:#222;font-size:13px;letter-spacing:.7px}
+.certificate-course{margin:2px auto;color:#a70f18;font:700 27px/1.12 'Playfair Display',serif;letter-spacing:.3px}
+.certificate-description{max-width:82%;margin:2px auto;color:#333;font-size:12px;line-height:1.35}
+.certificate-signatures{width:84%;max-width:850px;display:grid;grid-template-columns:1fr 1fr;gap:90px;margin:8px auto 5px;align-items:end}
+.certificate-signature-space{height:34px!important;margin:0 0 5px!important;border-bottom:1px solid #a88b4e!important;background:transparent!important}
+.certificate-signature-block strong{font:700 15px 'Playfair Display',serif;color:#171717}
+.certificate-signature-block span{font-size:9px;font-weight:800;letter-spacing:.7px;color:#a70f18}
+.certificate-seal{display:none!important}
+.certificate-bottomline{width:100%;border-top:1px solid #d8c28f;padding:6px 4% 0;margin-top:2px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#333;font-size:8px;letter-spacing:.4px}
+.certificate-bottomline strong{color:#8e1018}
+.certificate-level-beginner .certificate-inner{border-color:#bd9148}
+.certificate-level-beginner .certificate-title{background:#9b7137;border-color:#d5b779}
+.certificate-level-beginner .certificate-course{color:#946b32}
+.certificate-level-intermediate .certificate-inner{border-color:#9b9b9b}
+.certificate-level-intermediate .certificate-title{background:#59616b;border-color:#c4c9ce}
+.certificate-level-intermediate .certificate-course{color:#59616b}
+.certificate-level-master-class .certificate-inner{border-color:#c49a32}
+.certificate-level-master-class .certificate-title{background:#8f1018;border-color:#e2c36f}
+.certificate-level-master-class .certificate-course{color:#9b741e}
+@media(max-width:700px){
+ .cals-certificate{padding:5px}
+ .certificate-inner{padding:18px 4% 10px}
+ .certificate-header{grid-template-columns:78px 1fr 48px;gap:6px}
+ .certificate-official-logo{max-height:58px}
+ .certificate-header-title{padding-left:6px}
+ .certificate-header-title .certificate-brandline{font-size:5px;letter-spacing:.5px}
+ .certificate-header-title h2{font-size:clamp(12px,3.5vw,20px)}
+ .certificate-header-title h3{font-size:clamp(8px,2.5vw,14px);margin:2px 0 4px}
+ .certificate-header-title p{font-size:6px;padding:3px 5px}
+ .certificate-header-seal{width:42px;height:42px;border-width:2px;font-size:8px;box-shadow:0 0 0 2px #f6e7c5}
+ .certificate-header-seal small{font-size:5px}
+ .certificate-title{font-size:clamp(11px,3vw,19px);padding:4px 7px;border-width:1px}
+ .certificate-presented{font-size:10px}
+ .certificate-recipient{font-size:clamp(14px,4vw,24px);padding-bottom:3px}
+ .certificate-completion-text{font-size:7px;letter-spacing:0}
+ .certificate-course{font-size:clamp(11px,3vw,18px)}
+ .certificate-description{font-size:7px;max-width:94%}
+ .certificate-signatures{width:90%;gap:18px;margin:4px auto 2px}
+ .certificate-signature-space{height:18px!important;margin-bottom:3px!important}
+ .certificate-signature-block strong{font-size:8px}
+ .certificate-signature-block span{font-size:5px}
+ .certificate-bottomline{font-size:5px;padding-top:3px}
+}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ #cals-certificate{width:297mm!important;height:210mm!important;padding:3mm!important}
+ #cals-certificate .certificate-inner{padding:7mm 5%!important}
+}
