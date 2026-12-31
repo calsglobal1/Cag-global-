@@ -2285,14 +2285,16 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
         <h4>One general examination · {p?.pass_mark||70}% pass mark</h4><p className="muted">The final examination becomes available after every lesson is completed and all required assignments are approved.</p><button disabled={busy||row.status!=="active"||Number(progress[row.programme_id]?.lessons_completed||0)<Number(progress[row.programme_id]?.lesson_total||0)||Number(progress[row.programme_id]?.assignments_accepted||0)<Number(progress[row.programme_id]?.assignments_required||0)} onClick={()=>openExam(row.programme_id)}>{t("Open programme examination")}</button><button className="secondary" onClick={load}>{t("Refresh programme status")}</button>
         {cert&&<><article id={"programme-certificate-"+row.programme_id} className={"cals-certificate printable-certificate certificate-level-"+String(p?.level||"beginner").toLowerCase().replace(/\s+/g,"-")}>
           <div className="certificate-inner">
-            <div className="certificate-topline"><span>COUNSELOR AWAH GROUP</span><span>CAG · CALS GLOBAL ONLINE ACADEMY</span></div>
-
-            <div className="certificate-flag-row" aria-label="Cameroon and Equatorial Guinea flags">
-              <span className="certificate-flag cameroon-flag"><i></i></span>
-              <span className="certificate-flag equatorial-guinea-flag"><i></i><b></b></span>
+            <div className="certificate-header">
+              <img className="certificate-official-logo" src={getCagOfficialLogoUrl()} alt="Official Counselor Awah Group logo" onError={e=>{e.currentTarget.style.display="none";}}/>
+              <div className="certificate-header-title">
+                <div className="certificate-brandline">COUNSELOR AWAH GROUP</div>
+                <h2>CALS GLOBAL</h2>
+                <h3>ONLINE ACADEMY</h3>
+                <p>Impacting Lives is the Mandate</p>
+              </div>
+              <div className="certificate-header-seal" aria-label="CALS Global award seal">CALS<br/><small>GLOBAL</small></div>
             </div>
-            <div className="certificate-brandline"><span>COUNSELOR AWAH GROUP</span><span>CALS GLOBAL ONLINE ACADEMY</span></div>
-            <div className="certificate-emblem">{getCagOfficialLogoUrl() ? <img src={getCagOfficialLogoUrl()} alt="Official CAG logo" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.textContent="CAG";}}/> : "CAG"}</div>
             <h2 className="certificate-title">{t("CERTIFICATE OF COURSE COMPLETION")}</h2>
             <div className="certificate-rule"><i /></div>
             <p className="certificate-presented">{t("This is to certify that")}</p>
@@ -2305,7 +2307,7 @@ function ProgrammeStudentArea({session,language="en",go,openLearning}) {
               <div className="certificate-signature-block"><div className="certificate-signature-space"></div><strong>Mickaella Bilibi</strong><span>{t("THE ACADEMY DIRECTOR")}</span></div>
             </div>
             <div className="certificate-seal" aria-label="CALS Global verified certificate seal">CALS<br/><small>VERIFIED</small></div>
-            <div className="certificate-bottomline"><span>{t("DATE OF ISSUE:")} <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>{t("VERIFICATION CODE:")} <strong>{cert.certificate_code}</strong></span><span>LEARN · LEAD · IMPACT</span></div>
+            <div className="certificate-bottomline"><span>{t("DATE OF ISSUE:")} <strong>{new Date(cert.issued_at).toLocaleDateString()}</strong></span><span>{t("VERIFICATION CODE:")} <strong>{cert.certificate_code}</strong></span><span>LEARN. EARN. IMPACT.</span></div>
           </div>
         </article><div className="certificate-actions"><button className="cta certificate-print-button" type="button" onClick={()=>saveProgrammeCertificateImage(row.programme_id)}>{t("Download Certificate Image / Save to Gallery")}</button><button className="secondary certificate-print-button" type="button" onClick={()=>printProgrammeCertificate(row.programme_id)}>{t("Save Programme Certificate as PDF")}</button></div></>}
       </article>;
