@@ -956,7 +956,7 @@ function App() {
             <button onClick={() => go("About")}>{t("Discover CAG")} <ChevronRight size={18} /></button>
             <button className="hero-secondary" onClick={() => go("Contact")}>{t("Get in touch")}</button>
           </div>
-          <div className="hero-pillars"><span>LEARN</span><i></i><span>BUILD</span><i></i><span>IMPACT</span></div>
+          <div className="hero-pillars"><span>LEARN</span><i></i><span>EARN</span><i></i><span>IMPACT</span></div>
         </section>
 
         <section className="wrap home-about">
