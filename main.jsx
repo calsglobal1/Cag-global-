@@ -1180,44 +1180,84 @@ function formatCommissionTotals(rows, predicate) {
 
 function ReferralWallet({ session }) {
   const [profile,setProfile]=useState(null),[referrals,setReferrals]=useState([]),[commissions,setCommissions]=useState([]);
-  const [note,setNote]=useState("");
+  const [careLeads,setCareLeads]=useState([]),[careCommissions,setCareCommissions]=useState([]);
+  const [form,setForm]=useState({client_name:"",client_email:"",client_phone:"",service_type:"Property rental",property_location:"",notes:"",client_consent:false});
+  const [note,setNote]=useState(""),[busy,setBusy]=useState(false);
   const load=async()=>{
-    const [p,r,c]=await Promise.all([
+    const [p,r,c,cr,cc]=await Promise.all([
       supabase.from("profiles").select("referral_code,country").eq("id",session.user.id).maybeSingle(),
       supabase.from("student_referrals").select("id,referred_student_id,created_at").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false}),
-      supabase.from("referral_commissions").select("id,payment_amount,commission_amount,currency,status,created_at,programme_id,paid_at,payout_method,payout_reference").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false})
+      supabase.from("referral_commissions").select("id,payment_amount,commission_amount,currency,status,created_at,programme_id,paid_at,payout_method,payout_reference").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false}),
+      supabase.from("care_student_referrals").select("id,client_name,service_type,property_location,status,created_at,admin_note").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false}),
+      supabase.from("care_referral_commissions").select("id,collected_service_fee,commission_rate,commission_amount,currency,status,created_at,paid_at,payout_method,payout_reference,care_referral_id").eq("referrer_student_id",session.user.id).order("created_at",{ascending:false})
     ]);
-    setProfile(p.data||null);setReferrals(r.data||[]);setCommissions(c.data||[]);
-    const errs=[p.error,r.error,c.error].filter(Boolean);
-    if(errs.length)setNote("Some referral information could not be loaded: "+errs[0].message);
+    setProfile(p.data||null);setReferrals(r.data||[]);setCommissions(c.data||[]);setCareLeads(cr.data||[]);setCareCommissions(cc.data||[]);
+    const errs=[p.error,r.error,c.error,cr.error,cc.error].filter(Boolean);
+    if(errs.length)setNote("Some earnings information could not be loaded: "+errs[0].message);
   };
   useEffect(()=>{load();},[session.user.id]);
-  const sumStatus=(status)=>commissions.filter(x=>x.status===status).reduce((a,x)=>a+Number(x.commission_amount||0),0);
-  const earned=sumStatus("earned")+sumStatus("paid");
-  const outstanding=sumStatus("earned");
-  const paid=sumStatus("paid");
-  const copy=async()=>{const link=window.location.origin+"/?ref="+encodeURIComponent(profile?.referral_code||"");try{await navigator.clipboard.writeText(link);setNote("Your referral link has been copied.");}catch{setNote(link);}};
+  const totals=(rows,predicate)=>formatCommissionTotals(rows,predicate);
+  const combined=[...commissions,...careCommissions];
+  const copy=async()=>{const link=window.location.origin+"/?ref="+encodeURIComponent(profile?.referral_code||"");try{await navigator.clipboard.writeText(link);setNote("Your CAG referral link has been copied.");}catch{setNote(link);}};
+  async function submitCareReferral(e){
+    e.preventDefault();
+    if(!form.client_consent){setNote("Please confirm that the client has agreed to have their details shared with CARE.");return;}
+    setBusy(true);setNote("");
+    const payload={...form,referrer_student_id:session.user.id,referral_code:profile?.referral_code};
+    const {error}=await supabase.from("care_student_referrals").insert(payload);
+    setBusy(false);
+    if(error){setNote("CARE referral could not be submitted: "+error.message);return;}
+    setForm({client_name:"",client_email:"",client_phone:"",service_type:"Property rental",property_location:"",notes:"",client_consent:false});
+    setNote("Your CARE referral has been submitted for administrator review.");
+    await load();
+  }
   return <section className="referral-wallet">
-    <div className="section-heading"><label>CALS STUDENT EARNINGS</label><h2>My Referral & Commission Earnings</h2><p>Earn a 10% commission when a student you refer makes a verified payment for an Intermediate or Master Class programme. Beginner programmes do not qualify. CALS administration pays commissions manually.</p></div>
+    <div className="section-heading"><label>CAG STUDENT EARNINGS</label><h2>One Earnings Portal · Multiple Income Streams</h2><p>Learn. Earn. Build. Impact. Use your existing CAG referral identity for CALS programme referrals and CARE property referrals. Commissions are verified by the administration and paid manually.</p></div>
     <div className="cards">
-      <article className="card"><h3>My referral code</h3><strong style={{fontSize:22}}>{profile?.referral_code||"Generating..."}</strong><button type="button" onClick={copy}>Copy referral link</button></article>
-      <article className="card"><h3>Students referred</h3><strong>{referrals.length}</strong></article>
-      <article className="card"><h3>Total commission earned</h3><strong>{formatCommissionTotals(commissions, c => c.status === "earned" || c.status === "paid")}</strong></article>
-      <article className="card"><h3>Already paid</h3><strong>{formatCommissionTotals(commissions, c => c.status === "paid")}</strong></article>
-      <article className="card"><h3>Outstanding to receive</h3><strong>{formatCommissionTotals(commissions, c => c.status === "earned")}</strong></article>
+      <article className="card"><h3>Your CAG referral code</h3><strong style={{fontSize:22}}>{profile?.referral_code||"Loading..."}</strong><button type="button" onClick={copy}>Copy referral link</button></article>
+      <article className="card"><h3>Combined commissions earned</h3><strong>{totals(combined,c=>c.status==="earned"||c.status==="paid")}</strong></article>
+      <article className="card"><h3>Already paid</h3><strong>{totals(combined,c=>c.status==="paid")}</strong></article>
+      <article className="card"><h3>Outstanding</h3><strong>{totals(combined,c=>c.status==="earned")}</strong></article>
     </div>
-    <h3>My referrals</h3>
-    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>No.</th><th>Referral date</th><th>Student account ID</th><th>Referral status</th></tr></thead><tbody>
-      {referrals.map((r,i)=>{const earnedForReferral=commissions.filter(c=>c.referred_student_id===r.referred_student_id);const referralStatus=earnedForReferral.some(c=>c.status==="paid")?"Commission paid":earnedForReferral.some(c=>c.status==="earned")?"Commission earned — awaiting payment":"Awaiting eligible verified payment";return <tr key={r.id}><td>{i+1}</td><td>{new Date(r.created_at).toLocaleDateString()}</td><td>{r.referred_student_id.slice(0,8)}…</td><td>{referralStatus}</td></tr>;})}
-      {!referrals.length&&<tr><td colSpan="4">No referrals recorded yet.</td></tr>}
-    </tbody></table></div>
-    <h3>Commission history</h3>
-    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Date earned</th><th>Payment amount</th><th>Commission (10%)</th><th>Status</th><th>Date paid</th><th>Payment method</th></tr></thead><tbody>
+    <div className="notice"><b>Separate records, one overview:</b> CALS and CARE commissions remain separately recorded and identifiable. Combined totals are displayed here for convenience.</div>
+    <h3>CALS Global Academy referrals</h3>
+    <p>Earn 10% when a referred student makes a verified Intermediate or Master Class payment. Beginner enrolments do not qualify.</p>
+    <div className="cards">
+      <article className="card"><h4>Students referred</h4><strong>{referrals.length}</strong></article>
+      <article className="card"><h4>CALS earned</h4><strong>{totals(commissions,c=>c.status==="earned"||c.status==="paid")}</strong></article>
+      <article className="card"><h4>CALS outstanding</h4><strong>{totals(commissions,c=>c.status==="earned")}</strong></article>
+    </div>
+    <h4>CALS commission history</h4>
+    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Date</th><th>Tuition amount</th><th>Commission</th><th>Status</th><th>Date paid</th><th>Method</th></tr></thead><tbody>
       {commissions.map(c=><tr key={c.id}><td>{new Date(c.created_at).toLocaleDateString()}</td><td>{Number(c.payment_amount).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status==="earned"?"Earned — awaiting payment":c.status==="paid"?"Paid":c.status}</td><td>{c.paid_at?new Date(c.paid_at).toLocaleDateString():"—"}</td><td>{c.payout_method||"—"}</td></tr>)}
-      {!commissions.length&&<tr><td colSpan="6">No commissions earned yet.</td></tr>}
+      {!commissions.length&&<tr><td colSpan="6">No CALS commissions earned yet.</td></tr>}
     </tbody></table></div>
-    <p className="notice">When your commission is marked as Earned, it is owed to you by CALS. The administration will contact you or use your registered payment details to arrange payment. Your dashboard will update to Paid after the administration records the transaction.</p>
+    <h3>CARE Student Property Ambassador referrals</h3>
+    <p>Introduce genuine clients who need property rentals, sales or property management. CARE verifies the transaction and must receive its service fee before your 10% commission is recorded.</p>
+    <form className="programme-card" onSubmit={submitCareReferral}>
+      <h4>Submit a CARE property referral</h4>
+      <label>Client full name<input required minLength="2" maxLength="120" value={form.client_name} onChange={e=>setForm(v=>({...v,client_name:e.target.value}))}/></label>
+      <label>Client phone number<input required value={form.client_phone} onChange={e=>setForm(v=>({...v,client_phone:e.target.value}))}/></label>
+      <label>Client email (optional)<input type="email" value={form.client_email} onChange={e=>setForm(v=>({...v,client_email:e.target.value}))}/></label>
+      <label>Service required<select value={form.service_type} onChange={e=>setForm(v=>({...v,service_type:e.target.value}))}><option>Property rental</option><option>Property sale</option><option>Property management</option></select></label>
+      <label>Property location / area<input required value={form.property_location} onChange={e=>setForm(v=>({...v,property_location:e.target.value}))}/></label>
+      <label>Additional details (optional)<textarea rows="3" value={form.notes} onChange={e=>setForm(v=>({...v,notes:e.target.value}))}/></label>
+      <label className="checkbox-label"><input type="checkbox" checked={form.client_consent} onChange={e=>setForm(v=>({...v,client_consent:e.target.checked}))}/> I confirm the client has agreed that I may share these details with CARE for follow-up.</label>
+      <button type="submit" disabled={busy||!profile?.referral_code}>{busy?"Submitting...":"Submit CARE referral"}</button>
+    </form>
+    <h4>My CARE referrals</h4>
+    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Date</th><th>Client</th><th>Service</th><th>Location</th><th>Status</th></tr></thead><tbody>
+      {careLeads.map(x=><tr key={x.id}><td>{new Date(x.created_at).toLocaleDateString()}</td><td>{x.client_name}</td><td>{x.service_type}</td><td>{x.property_location}</td><td>{x.status}</td></tr>)}
+      {!careLeads.length&&<tr><td colSpan="5">No CARE referrals submitted yet.</td></tr>}
+    </tbody></table></div>
+    <h4>CARE commission history</h4>
+    <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Date</th><th>CARE service fee received</th><th>Commission (10%)</th><th>Status</th><th>Date paid</th><th>Method</th></tr></thead><tbody>
+      {careCommissions.map(c=><tr key={c.id}><td>{new Date(c.created_at).toLocaleDateString()}</td><td>{Number(c.collected_service_fee).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status==="earned"?"Earned — awaiting payment":c.status==="paid"?"Paid":c.status}</td><td>{c.paid_at?new Date(c.paid_at).toLocaleDateString():"—"}</td><td>{c.payout_method||"—"}</td></tr>)}
+      {!careCommissions.length&&<tr><td colSpan="6">No CARE commissions earned yet.</td></tr>}
+    </tbody></table></div>
+    <p className="notice">Student ambassadors introduce interested clients only. Do not collect rent or deposits, promise property availability or prices, or negotiate on CARE's behalf. CARE administration handles client verification, transactions, commission approval and manual payment.</p>
     {note&&<p className="notice" role="status">{note}</p>}
+    <button className="secondary" type="button" onClick={load}>Refresh earnings</button>
   </section>;
 }
 
