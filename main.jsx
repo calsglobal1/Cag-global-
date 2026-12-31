@@ -1297,7 +1297,7 @@ function AdminPanel({ session, profile, language="en" }) {
   const [lessonVideo, setLessonVideo] = useState("");
   const [payments, setPayments] = useState([]);
   const [studentProfiles, setStudentProfiles] = useState([]);
-  const [referralRows,setReferralRows]=useState([]); const [commissionRows,setCommissionRows]=useState([]);
+  const [referralRows,setReferralRows]=useState([]); const [commissionRows,setCommissionRows]=useState([]); const [careReferralRows,setCareReferralRows]=useState([]); const [careCommissionRows,setCareCommissionRows]=useState([]);
   const [programmeEnrollments, setProgrammeEnrollments] = useState([]);
   const [registrationRequests, setRegistrationRequests] = useState([]);
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
@@ -1321,7 +1321,7 @@ function AdminPanel({ session, profile, language="en" }) {
   const [busy, setBusy] = useState(false);
   async function refresh() {
     if (!supabase) return;
-    const [c,p,m,x,ps,ap,pe,pq,sp,rr,pr,rf,cm] = await Promise.all([
+    const [c,p,m,x,ps,ap,pe,pq,sp,rr,pr,rf,cm,careR,careC] = await Promise.all([
       supabase.from("courses").select("*").order("created_at",{ascending:false}),
       supabase.from("payment_submissions").select("*").order("created_at",{ascending:false}),
       supabase.from("contact_messages").select("*").order("created_at",{ascending:false}),
@@ -1338,7 +1338,7 @@ function AdminPanel({ session, profile, language="en" }) {
     ]);
     const programmeExams=(pe.data||[]).map(ex=>({...ex,programme_exam_questions:(pq.data||[]).filter(q=>q.exam_id===ex.id)}));
     const programmeRows=(ap.data||[]).map(programme=>({...programme,programme_exams:programmeExams.filter(ex=>ex.programme_id===programme.id)}));
-    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]); setRegistrationRequests(rr.data||[]); setProgrammeEnrollments(pr.data||[]); setReferralRows(rf.data||[]);setCommissionRows(cm.data||[]);
+    setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]); setRegistrationRequests(rr.data||[]); setProgrammeEnrollments(pr.data||[]); setReferralRows(rf.data||[]);setCommissionRows(cm.data||[]);setCareReferralRows(careR.data||[]);setCareCommissionRows(careC.data||[]);
     const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
     setLessons(l.data||[]);
     const errors = [
@@ -1354,7 +1354,7 @@ function AdminPanel({ session, profile, language="en" }) {
       rr.error && "Registration requests: " + rr.error.message,
       pr.error && "Programme enrolments: " + pr.error.message,
       rf.error && "Student referrals: " + rf.error.message,
-      cm.error && "Referral commissions: " + cm.error.message,
+      cm.error && "Referral commissions: " + cm.error.message,\n      careR.error && "CARE referrals: " + careR.error.message,\n      careC.error && "CARE commissions: " + careC.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
@@ -1927,6 +1927,38 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(false);setNotice(error?"Commission payment update failed: "+error.message:"Commission marked as paid and recorded.");
     if(!error)await refresh();
   }
+  async function reviewCareReferral(row,status) {
+    const note=window.prompt("Optional administrator note for this CARE referral:",row.admin_note||"");
+    if(note===null)return;
+    setBusy(true);setNotice("");
+    const {error}=await supabase.rpc("review_care_student_referral",{p_referral_id:row.id,p_status:status,p_admin_note:note});
+    setBusy(false);setNotice(error?"CARE referral update failed: "+error.message:"CARE referral status updated.");
+    if(!error)await refresh();
+  }
+  async function recordCareCommission(row) {
+    const fee=window.prompt("Enter the actual CARE service fee received (not property value or total rent):");
+    if(fee===null)return;
+    const amount=Number(fee);
+    if(!Number.isFinite(amount)||amount<=0){setNotice("Enter a valid service fee greater than zero.");return;}
+    const currency=(window.prompt("Currency (for example XAF):","XAF")||"XAF").trim().toUpperCase();
+    const note=window.prompt("Optional note (e.g. receipt/reference):","")||null;
+    if(!window.confirm("Record a 10% student commission based on CARE's collected service fee of "+amount.toLocaleString()+" "+currency+"?"))return;
+    setBusy(true);setNotice("");
+    const {error}=await supabase.rpc("record_care_referral_commission",{p_referral_id:row.id,p_collected_service_fee:amount,p_currency:currency,p_admin_note:note});
+    setBusy(false);setNotice(error?"CARE commission could not be recorded: "+error.message:"CARE commission recorded at 10% of the collected service fee.");
+    if(!error)await refresh();
+  }
+  async function markCareCommissionPaid(id) {
+    const method=window.prompt("Payment method: enter Muni Dinero, MTN Mobile Money, or Other","Muni Dinero");
+    if(!method)return;
+    const reference=window.prompt("Enter the payment transaction reference:");
+    if(!reference)return;
+    if(!window.confirm("Confirm that this CARE commission has actually been paid?"))return;
+    setBusy(true);setNotice("");
+    const {error}=await supabase.rpc("mark_care_referral_commission_paid",{p_commission_id:id,p_method:method.trim(),p_reference:reference.trim()});
+    setBusy(false);setNotice(error?"CARE commission payment update failed: "+error.message:"CARE commission marked as paid and recorded.");
+    if(!error)await refresh();
+  }
   async function reviewPayment(payment,status) {
     setBusy(true);setNotice("");
     let error=null;
@@ -1944,7 +1976,7 @@ Successful change combines a clear reason, participation, practical planning, ho
   return <section className="wrap inner-page">
     <label>{t("CAG MANAGEMENT")}</label><h1>{t("Administration Dashboard")}</h1>
     <p>{t("Welcome,")} {profile.full_name||session.user.email}. {t("Manage core website records here.")}</p>
-    <div className="admin-tabs">{["Overview","Brand & Logo","Registration Requests","Students","Referrals & Commissions","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{t(x)}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
+    <div className="admin-tabs">{["Overview","Brand & Logo","Registration Requests","Students","Referrals & Commissions","CAG Earnings Management","Courses","Examinations","Programmes","Assignments","Payments","Messages"].map(x=><button className={tab===x?"active":""} key={x} onClick={()=>setTab(x)}>{t(x)}{x==="Registration Requests" ? " ("+registrationRequests.length+" pending)" : x==="Students" ? " ("+studentProfiles.filter(p=>!p.approved).length+" pending)" : ""}</button>)}</div>
     {notice&&<p className="notice">{notice}</p>}
     {(tab==="Brand & Logo"||tab==="Overview")&&<section className="brand-logo-manager"><h2>Official CAG brand logo</h2><p className="muted">Upload the official logo directly from your phone. Select a PNG image (maximum 5 MB). The logo will be used on programme certificates.</p>{brandLogoUrl&&<div className="brand-logo-preview"><img src={brandLogoUrl+"?v="+Date.now()} alt="Current official CAG logo"/><span>Current uploaded logo</span></div>}<label className="file-upload-label">Choose official CAG logo (PNG)<input type="file" accept="image/png,.png" onChange={e=>setBrandLogoFile(e.target.files?.[0]||null)}/></label>{brandLogoFile&&<p>Selected: <b>{brandLogoFile.name}</b> · {(brandLogoFile.size/1024).toFixed(0)} KB</p>}<button className="cta" type="button" disabled={!brandLogoFile||brandLogoBusy} onClick={uploadOfficialLogo}>{brandLogoBusy?"Uploading...":"Upload and publish official logo"}</button></section>}
     {tab==="Registration Requests"&&<><h2>{t("New student registration requests")}</h2><p className="muted">Review each request before an account is created. Approval sends an email invitation for the student to set their password. After accepting the invitation, the student can sign in and access the learning portal without repeated administrator approval.</p>
@@ -1988,6 +2020,33 @@ Successful change combines a clear reason, participation, practical planning, ho
       {!commissionRows.length&&<tr><td colSpan="9">No commissions recorded yet.</td></tr>}</tbody></table></div>
       <p className="muted">Only verified Intermediate and Master Class payments generate a 10% commission. Beginner payments do not qualify. The administrator must make the actual payment first, then record its method and transaction reference here. Student accounts cannot edit commission amounts or payment status.</p>
       <button className="secondary" onClick={refresh}>Refresh referral records</button></>}
+    {tab==="CAG Earnings Management"&&<>
+      <h2>CAG Student Earnings Management</h2>
+      <p className="muted">One administrator view for both income streams. CALS and CARE ledgers remain separately recorded. CARE commission is 10% of the actual service fee collected by CARE, not property price or total rent.</p>
+      <div className="cards">
+        <article className="card"><h3>CARE referrals</h3><strong>{careReferralRows.length}</strong></article>
+        <article className="card"><h3>CARE commissions earned</h3><strong>{formatCommissionTotals(careCommissionRows,c=>c.status==="earned"||c.status==="paid")}</strong></article>
+        <article className="card"><h3>CARE awaiting payment</h3><strong>{formatCommissionTotals(careCommissionRows,c=>c.status==="earned")}</strong></article>
+        <article className="card"><h3>CARE already paid</h3><strong>{formatCommissionTotals(careCommissionRows,c=>c.status==="paid")}</strong></article>
+      </div>
+      <h3>CARE Student Property Ambassador referrals</h3>
+      <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Client</th><th>Phone</th><th>Service</th><th>Location</th><th>Date</th><th>Status</th><th>Review</th></tr></thead><tbody>
+        {careReferralRows.map(row=><tr key={row.id}><td>{studentProfiles.find(p=>p.id===row.referrer_student_id)?.full_name||row.referrer_student_id.slice(0,8)}</td><td>{row.client_name}</td><td>{row.client_phone}</td><td>{row.service_type}</td><td>{row.property_location}</td><td>{new Date(row.created_at).toLocaleDateString()}</td><td>{row.status}</td><td>{row.status!=="rejected"&&row.status!=="duplicate"?<div className="admin-actions"><button disabled={busy} onClick={()=>reviewCareReferral(row,"contacted")}>Contacted</button><button disabled={busy} onClick={()=>reviewCareReferral(row,"qualified")}>Qualified</button><button disabled={busy} onClick={()=>reviewCareReferral(row,"converted")}>Converted</button><button className="secondary" disabled={busy} onClick={()=>reviewCareReferral(row,"rejected")}>Reject</button><button className="secondary" disabled={busy} onClick={()=>reviewCareReferral(row,"duplicate")}>Duplicate</button></div>:"—"}</td></tr>)}
+        {!careReferralRows.length&&<tr><td colSpan="8">No CARE referrals submitted yet.</td></tr>}
+      </tbody></table></div>
+      <h3>CARE commission ledger & manual payment control</h3>
+      <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Client</th><th>CARE service fee received</th><th>Commission (10%)</th><th>Status</th><th>Payment method</th><th>Reference</th><th>Action</th></tr></thead><tbody>
+        {careCommissionRows.map(c=>{const lead=careReferralRows.find(r=>r.id===c.care_referral_id);return <tr key={c.id}><td>{studentProfiles.find(p=>p.id===c.referrer_student_id)?.full_name||c.referrer_student_id.slice(0,8)}</td><td>{lead?.client_name||c.care_referral_id.slice(0,8)}</td><td>{Number(c.collected_service_fee).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status}</td><td>{c.payout_method||"—"}</td><td>{c.payout_reference||"—"}</td><td>{c.status==="earned"?<button disabled={busy} onClick={()=>markCareCommissionPaid(c.id)}>Record payment</button>:"—"}</td></tr>;})}
+        {!careCommissionRows.length&&<tr><td colSpan="8">No CARE commissions recorded yet.</td></tr>}
+      </tbody></table></div>
+      <h3>Combined CAG earnings snapshot</h3>
+      <div className="cards">
+        <article className="card"><h4>CALS commissions</h4><strong>{formatCommissionTotals(commissionRows,c=>c.status==="earned"||c.status==="paid")}</strong></article>
+        <article className="card"><h4>CARE commissions</h4><strong>{formatCommissionTotals(careCommissionRows,c=>c.status==="earned"||c.status==="paid")}</strong></article>
+        <article className="card"><h4>Combined outstanding</h4><strong>{formatCommissionTotals([...commissionRows,...careCommissionRows],c=>c.status==="earned")}</strong></article>
+      </div>
+      <button className="secondary" onClick={refresh}>Refresh CAG earnings</button>
+    </>}
     {tab==="Overview"&&<div className="cards">
       <article className="card"><h3>Courses</h3><strong>{courses.length}</strong><p>Course records</p></article>
       <article className="card"><h3>Payments</h3><strong>{payments.length}</strong><p>Payment submissions</p></article>
