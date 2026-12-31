@@ -1004,7 +1004,6 @@ function App() {
         <p className="lead dark">Counselor Awah Group is a founder-established initiative bringing together leadership education, real-estate enterprise and community-focused social impact.</p>
         <div className="founder-card"><div className="founder-mark">CA</div><div><label>{t("FOUNDER")}</label><h2>Awah Clinton Akwa</h2>
           <p>{t("Public speaker, lifestyle entrepreneur and purpose crusader, from the Northwest Region of Cameroon.")}</p></div></div>
-        <div className="notice">CAG and its proposed foundation activities are being developed and remain subject to applicable registration, licensing and regulatory requirements. This website does not imply government recognition or formal partnerships.</div>
         <h2>{t("Our Three Arms")}</h2><div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} />)}</div>
       </section>}
 
