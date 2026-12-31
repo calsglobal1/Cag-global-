@@ -1298,6 +1298,7 @@ function AdminPanel({ session, profile, language="en" }) {
   const [payments, setPayments] = useState([]);
   const [studentProfiles, setStudentProfiles] = useState([]);
   const [referralRows,setReferralRows]=useState([]); const [commissionRows,setCommissionRows]=useState([]); const [careReferralRows,setCareReferralRows]=useState([]); const [careCommissionRows,setCareCommissionRows]=useState([]);
+  const [careAdminNotes,setCareAdminNotes]=useState({});
   const [programmeEnrollments, setProgrammeEnrollments] = useState([]);
   const [registrationRequests, setRegistrationRequests] = useState([]);
   const [programmeSubmissions, setProgrammeSubmissions] = useState([]);
@@ -1932,11 +1933,10 @@ Successful change combines a clear reason, participation, practical planning, ho
     if(!error)await refresh();
   }
   async function reviewCareReferral(row,status) {
-    const note=window.prompt("Optional administrator note for this CARE referral:",row.admin_note||"");
-    if(note===null)return;
+    const note=(careAdminNotes[row.id] ?? row.admin_note ?? "").trim();
     setBusy(true);setNotice("");
-    const {error}=await supabase.rpc("review_care_student_referral",{p_referral_id:row.id,p_status:status,p_admin_note:note});
-    setBusy(false);setNotice(error?"CARE referral update failed: "+error.message:"CARE referral status updated.");
+    const {error}=await supabase.rpc("review_care_student_referral",{p_referral_id:row.id,p_status:status,p_admin_note:note||null});
+    setBusy(false);setNotice(error?"CARE referral update failed: "+error.message:"CARE referral status and administrator note saved.");
     if(!error)await refresh();
   }
   async function recordCareCommission(row) {
@@ -2035,8 +2035,8 @@ Successful change combines a clear reason, participation, practical planning, ho
       </div>
       <h3>CARE Student Property Ambassador referrals</h3>
       <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Client</th><th>Phone</th><th>Service</th><th>Location</th><th>Date</th><th>Status</th><th>Review</th></tr></thead><tbody>
-        {careReferralRows.map(row=><tr key={row.id}><td>{studentProfiles.find(p=>p.id===row.referrer_student_id)?.full_name||row.referrer_student_id.slice(0,8)}</td><td>{row.client_name}</td><td>{row.client_phone}</td><td>{row.service_type}</td><td>{row.property_location}</td><td>{new Date(row.created_at).toLocaleDateString()}</td><td>{row.status}</td><td>{row.status!=="rejected"&&row.status!=="duplicate"?<div className="admin-actions"><button disabled={busy} onClick={()=>reviewCareReferral(row,"contacted")}>Contacted</button><button disabled={busy} onClick={()=>reviewCareReferral(row,"qualified")}>Qualified</button><button disabled={busy} onClick={()=>reviewCareReferral(row,"converted")}>Converted</button><button className="secondary" disabled={busy} onClick={()=>reviewCareReferral(row,"rejected")}>Reject</button><button className="secondary" disabled={busy} onClick={()=>reviewCareReferral(row,"duplicate")}>Duplicate</button></div>:"—"}</td></tr>)}
-        {!careReferralRows.length&&<tr><td colSpan="8">No CARE referrals submitted yet.</td></tr>}
+        {careReferralRows.map(row=><tr key={row.id}><td>{studentProfiles.find(p=>p.id===row.referrer_student_id)?.full_name||row.referrer_student_id.slice(0,8)}</td><td>{row.client_name}</td><td>{row.client_phone}</td><td>{row.service_type}</td><td>{row.property_location}</td><td>{new Date(row.created_at).toLocaleDateString()}</td><td>{row.status}</td><td><label className="muted">Administrator note<textarea rows="2" maxLength="1000" value={careAdminNotes[row.id]??row.admin_note??""} onChange={e=>setCareAdminNotes(v=>({...v,[row.id]:e.target.value}))} placeholder="Add review notes for this referral"/></label></td><td>{row.status!=="rejected"&&row.status!=="duplicate"?<div className="admin-actions"><button disabled={busy} onClick={()=>reviewCareReferral(row,"contacted")}>Contacted</button><button disabled={busy} onClick={()=>reviewCareReferral(row,"qualified")}>Qualified</button><button disabled={busy} onClick={()=>reviewCareReferral(row,"converted")}>Converted</button><button className="secondary" disabled={busy} onClick={()=>reviewCareReferral(row,"rejected")}>Reject</button><button className="secondary" disabled={busy} onClick={()=>reviewCareReferral(row,"duplicate")}>Duplicate</button></div>:"—"}</td></tr>)}
+        {!careReferralRows.length&&<tr><td colSpan="9">No CARE referrals submitted yet.</td></tr>}
       </tbody></table></div>
       <h3>CARE commission ledger & manual payment control</h3>
       <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Client</th><th>CARE service fee received</th><th>Commission (10%)</th><th>Status</th><th>Payment method</th><th>Reference</th><th>Action</th></tr></thead><tbody>
