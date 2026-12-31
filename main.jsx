@@ -952,15 +952,49 @@ function App() {
           <label>{t("ONE GROUP. THREE COMPLEMENTARY ARMS.")}</label>
           <h1>{t("Building people.")}<br /><em>{t("Transforming communities.")}</em></h1>
           <p>{t("Counselor Awah Group brings together learning, enterprise and community impact through CALS, CARE and CALF.")}</p>
-          <button onClick={() => go("About")}>{t("Discover CAG")} <ChevronRight size={18} /></button>
+          <div className="hero-actions">
+            <button onClick={() => go("About")}>{t("Discover CAG")} <ChevronRight size={18} /></button>
+            <button className="hero-secondary" onClick={() => go("Contact")}>{t("Get in touch")}</button>
+          </div>
+          <div className="hero-pillars"><span>LEARN</span><i></i><span>BUILD</span><i></i><span>IMPACT</span></div>
         </section>
-        <section className="wrap">
+
+        <section className="wrap home-about">
+          <div className="section-heading"><label>ABOUT US</label><h2>One group. A shared purpose. Meaningful impact.</h2></div>
+          <p className="home-intro">Counselor Awah Group (CAG) is a founder-established platform initiated by Awah Clinton Akwa. It is being developed as an integrated group bringing together education and skills development, real estate and economic opportunities, and community empowerment.</p>
+          <p className="home-intro">CAG is organised around three complementary arms: Counselor Awah Leadership School (CALS), Counselor Awah Real Estate (CARE), and Counselor Awah Leadership Foundation (CALF). Each arm has a distinct area of focus while contributing to the wider purpose of developing people, creating opportunities and supporting positive community transformation.</p>
+          <div className="founder-card"><div className="founder-mark">CA</div><div><label>FOUNDER & INITIATOR</label><h2>Awah Clinton Akwa</h2><p>Public speaker | Lifestyle Entrepreneur | Purpose Crusader</p></div></div>
+        </section>
+
+        <section className="wrap home-arms">
           <div className="section-heading"><label>{t("OUR STRUCTURE")}</label><h2>{t("Our Three Arms")}</h2>
             <p>{t("Three complementary areas working toward one shared vision.")}</p></div>
           <div className="grid">{arms.map((arm) => <Arm key={arm.id} arm={arm} go={go} language={language} />)}</div>
         </section>
+
+        <section className="home-purpose">
+          <div className="purpose-card"><label>OUR VISION</label><h2>To become an internationally recognised platform for raising transformational leaders, developing entrepreneurs, creating opportunities and empowering communities.</h2></div>
+          <div className="purpose-card"><label>OUR MISSION</label><p>To develop people, create opportunities and contribute to community transformation through leadership education, practical skills development, entrepreneurship, real estate initiatives, mentorship and community-focused programmes.</p></div>
+        </section>
+
+        <section className="wrap home-philosophy">
+          <div className="section-heading"><label>GROUP MOTTO & PHILOSOPHY</label><h2>Raising Leaders. Raising Entrepreneurs. Raising Nation Builders.</h2></div>
+          <p>CAG is founded on the belief that empowered people can create positive change in their families, workplaces and communities. The Group's philosophy places value on learning, responsible leadership, enterprise, collaboration and service.</p>
+        </section>
+
+        <section className="wrap home-values">
+          <div className="section-heading"><label>WHAT GUIDES US</label><h2>Our Core Values</h2><p>The principles that shape how we learn, lead, serve and grow.</p></div>
+          <div className="values-grid">
+            <article className="value-card"><span>01</span><h3>Excellence</h3><p>Striving for quality, professionalism and continuous improvement.</p></article>
+            <article className="value-card"><span>02</span><h3>Innovation</h3><p>Welcoming creative ideas and practical solutions to solve real-world problems.</p></article>
+            <article className="value-card"><span>03</span><h3>Compassion</h3><p>Showing concern, respect and care for people and communities.</p></article>
+            <article className="value-card"><span>04</span><h3>Integrity</h3><p>Living our values and leading with character.</p></article>
+          </div>
+        </section>
+
         <section className="mission-band">
-          <label>{t("OUR MANDATE")}</label><h2>{t("Raising leaders. Raising entrepreneurs.")}<br />{t("Raising nation builders.")}</h2>
+          <label>OUR SHARED COMMITMENT</label><h2>Raising leaders. Raising entrepreneurs.<br />Raising nation builders.</h2>
+          <p>Developing people. Creating opportunities. Transforming communities.</p>
           <button onClick={() => go("Contact")}>{t("Get in touch")} <ChevronRight size={18} /></button>
         </section>
       </>}
