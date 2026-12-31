@@ -1354,7 +1354,9 @@ function AdminPanel({ session, profile, language="en" }) {
       rr.error && "Registration requests: " + rr.error.message,
       pr.error && "Programme enrolments: " + pr.error.message,
       rf.error && "Student referrals: " + rf.error.message,
-      cm.error && "Referral commissions: " + cm.error.message,\n      careR.error && "CARE referrals: " + careR.error.message,\n      careC.error && "CARE commissions: " + careC.error.message,
+      cm.error && "Referral commissions: " + cm.error.message,
+      careR.error && "CARE referrals: " + careR.error.message,
+      careC.error && "CARE commissions: " + careC.error.message,
       l.error && "Lessons: " + l.error.message
     ].filter(Boolean);
     setNotice(errors.length ? errors.join(" | ") : "All records loaded successfully.");
