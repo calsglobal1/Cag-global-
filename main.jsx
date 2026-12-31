@@ -1342,8 +1342,22 @@ function AdminPanel({ session, profile, language="en" }) {
     const programmeExams=(pe.data||[]).map(ex=>({...ex,programme_exam_questions:(pq.data||[]).filter(q=>q.exam_id===ex.id)}));
     const programmeRows=(ap.data||[]).map(programme=>({...programme,programme_exams:programmeExams.filter(ex=>ex.programme_id===programme.id)}));
     setCourses(c.data||[]); setPayments(p.data||[]); setMessages(m.data||[]); setExams(x.data||[]); setProgrammeSubmissions(ps.data||[]); setAcademicProgrammes(programmeRows); setStudentProfiles(sp.data||[]); setRegistrationRequests(rr.data||[]); setProgrammeEnrollments(pr.data||[]); setReferralRows(rf.data||[]);setCommissionRows(cm.data||[]);setCareReferralRows(careR.data||[]);setCareCommissionRows(careC.data||[]);
-    const l = await supabase.from("lessons").select("*").order("position",{ascending:true});
-    setLessons(l.data||[]);
+    let l = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        l = await supabase.from("lessons")
+          .select("id,course_id,title,content,video_url,position,translations")
+          .order("position", { ascending: true });
+      } catch (error) {
+        l = { data: null, error };
+      }
+      if (!l?.error) break;
+      const lessonErrorMessage = String(l.error?.message || l.error);
+      if (attempt === 2 || !/failed to fetch|network|timeout/i.test(lessonErrorMessage)) break;
+      await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+    }
+    if (!l) l = { data: null, error: new Error("Lesson request did not return a response.") };
+    setLessons(l.data || []);
     const errors = [
       c.error && "Courses: " + c.error.message,
       p.error && "Payments: " + p.error.message,
