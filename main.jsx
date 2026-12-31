@@ -1335,8 +1335,8 @@ function AdminPanel({ session, profile, language="en" }) {
       supabase.from("programme_enrollments").select("id,student_id,programme_id,status,payment_status,enrolled_at,academic_programmes(title,department,level)").order("enrolled_at",{ascending:false}),
       supabase.from("student_referrals").select("*").order("created_at",{ascending:false}),
       supabase.from("referral_commissions").select("*").order("created_at",{ascending:false}),
-      supabase.from("care_student_referrals").select("*,profiles!care_student_referrals_referrer_student_id_fkey(full_name,referral_code)").order("created_at",{ascending:false}),
-      supabase.from("care_referral_commissions").select("*,profiles!care_referral_commissions_referrer_student_id_fkey(full_name),care_student_referrals(client_name)").order("created_at",{ascending:false})
+      supabase.from("care_student_referrals").select("*").order("created_at",{ascending:false}),
+      supabase.from("care_referral_commissions").select("*").order("created_at",{ascending:false})
     ]);
     const programmeExams=(pe.data||[]).map(ex=>({...ex,programme_exam_questions:(pq.data||[]).filter(q=>q.exam_id===ex.id)}));
     const programmeRows=(ap.data||[]).map(programme=>({...programme,programme_exams:programmeExams.filter(ex=>ex.programme_id===programme.id)}));
