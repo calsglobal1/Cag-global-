@@ -1986,21 +1986,51 @@ Successful change combines a clear reason, participation, practical planning, ho
     setBusy(false);setNotice(error?"CARE referral update failed: "+error.message:"CARE referral status and administrator note saved.");
     if(!error)await refresh();
   }
-  async function recordCareCommission(row) {
+  async function recordCareCommission(row,file,inputElement) {
+    if(!file)return;
+    const allowed=["application/pdf","image/jpeg","image/png"];
+    if(!allowed.includes(file.type)||file.size>10*1024*1024){
+      setNotice("Upload a PDF, JPG or PNG evidence file no larger than 10 MB.");
+      if(inputElement)inputElement.value="";
+      return;
+    }
     const fee=window.prompt("Enter the actual CARE service fee received (not property value or total rent):");
-    if(fee===null)return;
+    if(fee===null){if(inputElement)inputElement.value="";return;}
     const amount=Number(fee);
-    if(!Number.isFinite(amount)||amount<=0){setNotice("Enter a valid service fee greater than zero.");return;}
-    const currency=(window.prompt("Currency (for example XAF):","XAF")||"XAF").trim().toUpperCase();
-    const noteInput=window.prompt("Required: enter the receipt number, transaction reference, or evidence record ID confirming CARE received this service fee (minimum 8 characters):","");
-    if(noteInput===null)return;
+    if(!Number.isFinite(amount)||amount<=0){setNotice("Enter a valid service fee greater than zero.");if(inputElement)inputElement.value="";return;}
+    const currencyInput=window.prompt("Currency (for example XAF):","XAF");
+    if(currencyInput===null){if(inputElement)inputElement.value="";return;}
+    const currency=currencyInput.trim().toUpperCase()||"XAF";
+    const noteInput=window.prompt("Enter the receipt number or transaction reference shown on the evidence (minimum 8 characters):","");
+    if(noteInput===null){if(inputElement)inputElement.value="";return;}
     const note=noteInput.trim();
-    if(note.length<8){setNotice("A valid receipt or transaction evidence reference of at least 8 characters is required.");return;}
-    if(!window.confirm("Confirm CARE has actually received this service fee and that the evidence reference is accurate? Record a 10% student commission based on "+amount.toLocaleString()+" "+currency+"?"))return;
+    if(note.length<8){setNotice("A valid receipt or transaction reference of at least 8 characters is required.");if(inputElement)inputElement.value="";return;}
+    if(!window.confirm("Confirm CARE received this service fee and the uploaded receipt proves it. Record a 10% commission of "+(amount*0.1).toLocaleString()+" "+currency+"?")){if(inputElement)inputElement.value="";return;}
+    setBusy(true);setNotice("Uploading private CARE fee evidence...");
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"receipt";
+    const path=session.user.id+"/"+row.id+"/"+Date.now()+"-"+safeName;
+    const {error:uploadError}=await supabase.storage.from("care-service-fee-evidence").upload(path,file,{upsert:false,contentType:file.type});
+    if(uploadError){setBusy(false);setNotice("Evidence upload failed: "+uploadError.message);if(inputElement)inputElement.value="";return;}
+    const {error}=await supabase.rpc("record_care_referral_commission",{
+      p_referral_id:row.id,p_collected_service_fee:amount,p_evidence_path:path,p_currency:currency,p_admin_note:note
+    });
+    if(error){
+      const {error:cleanupError}=await supabase.storage.from("care-service-fee-evidence").remove([path]);
+      setBusy(false);
+      setNotice("CARE commission could not be recorded: "+error.message+(cleanupError?" Evidence file cleanup also needs admin attention.":""));
+    }else{
+      setBusy(false);setNotice("CARE commission recorded at 10% with private receipt evidence attached.");
+      await refresh();
+    }
+    if(inputElement)inputElement.value="";
+  }
+  async function openCareEvidence(path){
+    if(!path)return;
     setBusy(true);setNotice("");
-    const {error}=await supabase.rpc("record_care_referral_commission",{p_referral_id:row.id,p_collected_service_fee:amount,p_currency:currency,p_admin_note:note});
-    setBusy(false);setNotice(error?"CARE commission could not be recorded: "+error.message:"CARE commission recorded at 10% of the collected service fee.");
-    if(!error)await refresh();
+    const {data,error}=await supabase.storage.from("care-service-fee-evidence").createSignedUrl(path,300);
+    setBusy(false);
+    if(error){setNotice("Could not open CARE fee evidence: "+error.message);return;}
+    window.open(data.signedUrl,"_blank","noopener,noreferrer");
   }
   async function markCareCommissionPaid(id) {
     const method=window.prompt("Payment method: enter Muni Dinero, MTN Mobile Money, or Other","Muni Dinero");
@@ -2085,13 +2115,13 @@ Successful change combines a clear reason, participation, practical planning, ho
       </div>
       <h3>CARE Student Property Ambassador referrals</h3>
       <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Client</th><th>Phone</th><th>Service</th><th>Location</th><th>Date</th><th>Status</th><th>Admin Note</th><th>Review</th></tr></thead><tbody>
-        {careReferralRows.map(row=><tr key={row.id}><td>{studentProfiles.find(p=>p.id===row.referrer_student_id)?.full_name||row.referrer_student_id.slice(0,8)}</td><td>{row.client_name}</td><td>{row.client_phone}</td><td>{row.service_type}</td><td>{row.property_location}</td><td>{new Date(row.created_at).toLocaleDateString()}</td><td>{row.status}</td><td><label className="muted">Administrator note<textarea rows="2" maxLength="1000" value={careAdminNotes[row.id]??row.admin_note??""} onChange={e=>setCareAdminNotes(v=>({...v,[row.id]:e.target.value}))} placeholder="Add review notes for this referral"/></label></td><td>{(({submitted:["contacted","rejected","duplicate"],contacted:["qualified","rejected","duplicate"],qualified:["converted","rejected","duplicate"]})[row.status]||[]).length?<div className="admin-actions">{(({submitted:["contacted","rejected","duplicate"],contacted:["qualified","rejected","duplicate"],qualified:["converted","rejected","duplicate"]})[row.status]||[]).map(action=><button key={action} className={action==="rejected"||action==="duplicate"?"secondary":""} disabled={busy} onClick={()=>reviewCareReferral(row,action)}>{({contacted:"Contacted",qualified:"Qualified",converted:"Converted",rejected:"Reject",duplicate:"Duplicate"})[action]}</button>)}</div>:"—"}</td></tr>)}
+        {careReferralRows.map(row=><tr key={row.id}><td>{studentProfiles.find(p=>p.id===row.referrer_student_id)?.full_name||row.referrer_student_id.slice(0,8)}</td><td>{row.client_name}</td><td>{row.client_phone}</td><td>{row.service_type}</td><td>{row.property_location}</td><td>{new Date(row.created_at).toLocaleDateString()}</td><td>{row.status}</td><td><label className="muted">Administrator note<textarea rows="2" maxLength="1000" value={careAdminNotes[row.id]??row.admin_note??""} onChange={e=>setCareAdminNotes(v=>({...v,[row.id]:e.target.value}))} placeholder="Add review notes for this referral"/></label></td><td>{(({submitted:["contacted","rejected","duplicate"],contacted:["qualified","rejected","duplicate"],qualified:["converted","rejected","duplicate"]})[row.status]||[]).length?<div className="admin-actions">{(({submitted:["contacted","rejected","duplicate"],contacted:["qualified","rejected","duplicate"],qualified:["converted","rejected","duplicate"]})[row.status]||[]).map(action=><button key={action} className={action==="rejected"||action==="duplicate"?"secondary":""} disabled={busy} onClick={()=>reviewCareReferral(row,action)}>{({contacted:"Contacted",qualified:"Qualified",converted:"Converted",rejected:"Reject",duplicate:"Duplicate"})[action]}</button>)}</div>:row.status==="converted"&&!careCommissionRows.some(c=>c.care_referral_id===row.id)?<label className="secondary" style={{display:"inline-block",padding:"8px",borderRadius:"8px",cursor:"pointer"}}>Upload receipt & record 10%<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} style={{display:"block",maxWidth:"190px",marginTop:"6px"}} onChange={e=>recordCareCommission(row,e.target.files?.[0],e.target)}/></label>:"—"}</td></tr>)}
         {!careReferralRows.length&&<tr><td colSpan="9">No CARE referrals submitted yet.</td></tr>}
       </tbody></table></div>
       <h3>CARE commission ledger & manual payment control</h3>
-      <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Client</th><th>CARE service fee received</th><th>Commission (10%)</th><th>Status</th><th>Payment method</th><th>Reference</th><th>Action</th></tr></thead><tbody>
-        {careCommissionRows.map(c=>{const lead=careReferralRows.find(r=>r.id===c.care_referral_id);return <tr key={c.id}><td>{studentProfiles.find(p=>p.id===c.referrer_student_id)?.full_name||c.referrer_student_id.slice(0,8)}</td><td>{lead?.client_name||c.care_referral_id.slice(0,8)}</td><td>{Number(c.collected_service_fee).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status}</td><td>{c.payout_method||"—"}</td><td>{c.payout_reference||"—"}</td><td>{c.status==="earned"?<button disabled={busy} onClick={()=>markCareCommissionPaid(c.id)}>Record payment</button>:"—"}</td></tr>;})}
-        {!careCommissionRows.length&&<tr><td colSpan="8">No CARE commissions recorded yet.</td></tr>}
+      <div className="student-table-wrap"><table className="student-directory-table"><thead><tr><th>Student</th><th>Client</th><th>CARE service fee received</th><th>Commission (10%)</th><th>Status</th><th>Payment method</th><th>Reference</th><th>Receipt evidence</th><th>Action</th></tr></thead><tbody>
+        {careCommissionRows.map(c=>{const lead=careReferralRows.find(r=>r.id===c.care_referral_id);return <tr key={c.id}><td>{studentProfiles.find(p=>p.id===c.referrer_student_id)?.full_name||c.referrer_student_id.slice(0,8)}</td><td>{lead?.client_name||c.care_referral_id.slice(0,8)}</td><td>{Number(c.collected_service_fee).toLocaleString()} {c.currency}</td><td>{Number(c.commission_amount).toLocaleString()} {c.currency}</td><td>{c.status}</td><td>{c.payout_method||"—"}</td><td>{c.payout_reference||"—"}</td><td>{c.evidence_path?<button className="secondary" disabled={busy} onClick={()=>openCareEvidence(c.evidence_path)}>View receipt</button>:"Missing"}</td><td>{c.status==="earned"?<button disabled={busy} onClick={()=>markCareCommissionPaid(c.id)}>Record payment</button>:"—"}</td></tr>;})}
+        {!careCommissionRows.length&&<tr><td colSpan="9">No CARE commissions recorded yet.</td></tr>}
       </tbody></table></div>
       <h3>Combined CAG earnings snapshot</h3>
       <div className="cards">
