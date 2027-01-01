@@ -2286,7 +2286,44 @@ function ProgrammeCatalogue({ session, language="en", onLogin }) {
   const t = (text) => translations[language]?.[text] || text;
   const [programmes,setProgrammes]=useState([]); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState(""); const [assignmentFiles,setAssignmentFiles]=useState({}); const [openingFile,setOpeningFile]=useState("");
   const [selectedPaid,setSelectedPaid]=useState(null); const [country,setCountry]=useState("Equatorial Guinea"); const [transactionReference,setTransactionReference]=useState(""); const [proofFile,setProofFile]=useState(null); const [myPayments,setMyPayments]=useState([]);
+  const [displayCurrency,setDisplayCurrency]=useState("XAF"); const [exchangeRates,setExchangeRates]=useState(null); const [rateUpdated,setRateUpdated]=useState(""); const [rateNotice,setRateNotice]=useState("Loading exchange rates...");
+  const currencyOptions=[["XAF","Central African CFA franc"],["NGN","Nigerian naira"],["GHS","Ghanaian cedi"],["USD","US dollar"],["EUR","Euro"],["GBP","British pound"],["ZAR","South African rand"],["KES","Kenyan shilling"],["UGX","Ugandan shilling"],["CAD","Canadian dollar"],["AUD","Australian dollar"],["INR","Indian rupee"]];
   useEffect(()=>{load();},[]);
+  useEffect(()=>{
+    let active=true;
+    const cacheKey="cag_xaf_currency_rates_v1";
+    async function loadRates(){
+      try{
+        const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+        if(cached?.rates?.XAF&&cached?.rates?.NGN&&cached?.nextUpdate>Date.now()){
+          if(active){setExchangeRates(cached.rates);setRateUpdated(cached.updated||"");setRateNotice("");}
+          return;
+        }
+      }catch(_){}
+      try{
+        const response=await fetch("https://open.er-api.com/v6/latest/USD");
+        if(!response.ok)throw new Error("Exchange-rate service is temporarily unavailable.");
+        const payload=await response.json();
+        if(payload.result!=="success"||!payload.rates?.XAF||!payload.rates?.NGN)throw new Error("Exchange-rate data is incomplete.");
+        const next={rates:payload.rates,updated:payload.time_last_update_utc||"",nextUpdate:(Number(payload.time_next_update_unix)||0)*1000};
+        try{localStorage.setItem(cacheKey,JSON.stringify(next));}catch(_){}
+        if(active){setExchangeRates(next.rates);setRateUpdated(next.updated);setRateNotice("");}
+      }catch(error){if(active)setRateNotice("Exchange rates could not be loaded. Official prices remain available in XAF.");}
+    }
+    loadRates();
+    return ()=>{active=false;};
+  },[]);
+  function convertXaf(amount,currency=displayCurrency){
+    if(currency==="XAF")return Number(amount||0);
+    const xafPerUsd=Number(exchangeRates?.XAF||0),targetPerUsd=Number(exchangeRates?.[currency]||0);
+    return xafPerUsd>0&&targetPerUsd>0?Number(amount||0)*targetPerUsd/xafPerUsd:null;
+  }
+  function formatLocalPrice(amount,currency=displayCurrency){
+    const converted=convertXaf(amount,currency);
+    if(converted===null)return "Rate unavailable";
+    try{return new Intl.NumberFormat(language==="fr"?"fr-FR":language==="es"?"es-ES":language==="pt"?"pt-PT":"en-US",{style:"currency",currency,maximumFractionDigits:currency==="XAF"?0:2}).format(converted);}
+    catch(_){return converted.toLocaleString()+" "+currency;}
+  }
   useEffect(()=>{if(session)loadMyPayments();},[session]);
   async function loadMyPayments(){const {data}=await supabase.from("payment_submissions").select("id,programme_id,course_title,amount,currency,status,transaction_reference,created_at").eq("user_id",session.user.id).not("programme_id","is",null).order("created_at",{ascending:false});setMyPayments(data||[]);}
   async function load(){
@@ -2316,12 +2353,13 @@ function ProgrammeCatalogue({ session, language="en", onLogin }) {
     setSelectedPaid(null);setTransactionReference("");setProofFile(null);loadMyPayments();
   }
   return <section className="programme-panel"><h2>{t("Unified Department Programmes")}</h2><p className="muted">{t("Each department has one Beginner, Intermediate and Master Class pathway. Each level has one shared examination and one certificate.")}</p>
+    <article className="programme-card currency-display-card"><h3>International course price display</h3><p>All CALS programme fees remain officially set in XAF. Choose a currency to see an estimated equivalent using the latest available daily reference rate.</p><label htmlFor="cals-display-currency">Display course prices in</label><select id="cals-display-currency" value={displayCurrency} onChange={e=>setDisplayCurrency(e.target.value)}>{currencyOptions.map(([code,name])=><option key={code} value={code}>{name} ({code})</option>)}</select>{rateNotice?<p className="muted">{rateNotice}</p>:<p className="muted">Rates updated: {rateUpdated}. Estimates only; your bank or payment provider may apply a different rate or fees. Rates by <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">ExchangeRate-API</a>.</p>}</article>
     {notice&&<p className="message">{notice}</p>}
-    {selectedPaid&&<article className="programme-card payment-card"><h3>Payment for {selectedPaid.title}</h3><p>Send <b>{selectedPaid.fee_amount} {selectedPaid.fee_currency||"XAF"}</b> to the account below. Account holder: <b>Awah Clinton Akwa</b>.</p><label>Country</label><select value={country} onChange={e=>setCountry(e.target.value)}><option>Equatorial Guinea</option><option>Cameroon</option></select><p><b>{country==="Cameroon"?"MTN Mobile Money":"Muni Dinero"}:</b> {country==="Cameroon"?"+237 653 702 005":"+240 555 536 051"}</p><label>Transaction reference</label><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Enter transfer transaction reference"/><label>Upload receipt or proof of payment</label><input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={e=>setProofFile(e.target.files?.[0]||null)}/><p className="muted">Never enter your mobile money PIN or OTP. CAG will review your receipt before activating access.</p><button disabled={busy} onClick={submitProgrammePayment}>{busy?"Submitting...":"Submit payment for verification"}</button><button className="secondary" disabled={busy} onClick={()=>setSelectedPaid(null)}>Cancel</button></article>}
+    {selectedPaid&&<article className="programme-card payment-card"><h3>Payment for {selectedPaid.title}</h3><p>Official course fee: <b>{Number(selectedPaid.fee_amount).toLocaleString()} {selectedPaid.fee_currency||"XAF"}</b>{(selectedPaid.fee_currency||"XAF")==="XAF"&&displayCurrency!=="XAF"&&<> · Estimated equivalent: <b>{formatLocalPrice(selectedPaid.fee_amount)}</b></>}</p><p className="muted">The amount due and recorded by CAG remains the official XAF price. The converted amount is an estimate only.</p><p>Account holder: <b>Awah Clinton Akwa</b>.</p><label>Country</label><select value={country} onChange={e=>setCountry(e.target.value)}><option>Equatorial Guinea</option><option>Cameroon</option></select><p><b>{country==="Cameroon"?"MTN Mobile Money":"Muni Dinero"}:</b> {country==="Cameroon"?"+237 653 702 005":"+240 555 536 051"}</p><label>Transaction reference</label><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Enter transfer transaction reference"/><label>Upload receipt or proof of payment</label><input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={e=>setProofFile(e.target.files?.[0]||null)}/><p className="muted">Never enter your mobile money PIN or OTP. CAG will review your receipt before activating access.</p><button disabled={busy} onClick={submitProgrammePayment}>{busy?"Submitting...":"Submit payment for verification"}</button><button className="secondary" disabled={busy} onClick={()=>setSelectedPaid(null)}>Cancel</button></article>}
     {myPayments.length>0&&<article className="programme-card"><h3>Your payment submissions</h3>{myPayments.map(x=><p key={x.id}><b>{programmes.find(p=>p.id===x.programme_id)?.title||x.course_title||"Programme"}</b> — {Number(x.amount||0).toLocaleString()} {x.currency||"XAF"} — <b>{x.status==="pending"?"Awaiting verification":x.status==="approved"?"Approved":x.status==="rejected"?"Rejected":x.status}</b><br/><small>Reference: {x.transaction_reference||"Not provided"} · {new Date(x.created_at).toLocaleDateString()}</small></p>)}</article>}
     {programmes.length===0?<p className="muted">{t("No programmes have been released yet.")}</p>:programmes.map(p=><article className="programme-card" key={p.id}>
       <div className="programme-card-head"><span className="badge level">{p.level}</span><span className={Number(p.fee_amount||0)===0?"badge free":"badge paid"}>{Number(p.fee_amount||0)===0?"FREE":"PAID PROGRAMME"}</span></div>
-      <h3>{p.title}</h3><p>{p.description}</p><p><b>{p.programme_courses?.length||0} courses in this pathway</b> · Pass mark: {p.pass_mark}%</p>
+      <h3>{p.title}</h3><p>{p.description}</p><p><b>{p.programme_courses?.length||0} courses in this pathway</b> · Pass mark: {p.pass_mark}%</p>{Number(p.fee_amount||0)>0&&<p className="programme-price"><b>Course fee: {Number(p.fee_amount).toLocaleString()} {p.fee_currency||"XAF"}</b>{(p.fee_currency||"XAF")==="XAF"&&displayCurrency!=="XAF"&&<> · Approx. {formatLocalPrice(p.fee_amount)}</>}</p>}
       <ul>{(p.programme_courses||[]).sort((a,b)=>a.position-b.position).map(x=><li key={x.course_id}>{x.courses?.translations?.[language]?.title || x.courses?.title}</li>)}</ul>
       <button disabled={busy} onClick={()=>Number(p.fee_amount||0)===0?enrol(p):(session?setSelectedPaid(p):onLogin())}>{Number(p.fee_amount||0)===0?"Enrol in free programme":"Pay and submit receipt"}</button>
     </article>)}
